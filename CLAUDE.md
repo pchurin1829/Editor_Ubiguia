@@ -7,6 +7,31 @@ Editor UBIGUIA
 Sistema para administrar y generar el contenido turístico utilizado por UBIGUIA.
 
 El objetivo principal es producir contenido de alta calidad y administrar los POIs de manera segura y consistente.
+# Metodología de trabajo
+
+## Principio de decisión
+
+Antes de responder una consulta de arquitectura, diseño o estrategia:
+
+- Analizar internamente todas las alternativas necesarias.
+- Presentar únicamente la recomendación considerada mejor.
+- Explicar brevemente por qué.
+- No presentar mejoras incrementales o cambios de rumbo salvo que exista:
+  - nueva evidencia objetiva;
+  - cambio de objetivos;
+  - error demostrado.
+
+PRINCIPIO DE CONCRECIÓN
+
+La calidad de una decisión se mide por su capacidad de ser ejecutada.
+
+Una buena decisión aplicada vale más que una decisión marginalmente mejor que retrasa el proyecto.
+
+En caso de duda, priorizar la concreción del MVP.
+
+Las decisiones aprobadas se consideran cerradas y no se reabren sin una causa objetiva.
+
+El objetivo del proyecto es ejecutar, no rediseñar continuamente.
 
 ---
 

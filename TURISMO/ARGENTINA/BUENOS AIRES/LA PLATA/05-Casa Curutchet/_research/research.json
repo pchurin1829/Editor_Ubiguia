@@ -1,0 +1,302 @@
+{
+  "schema_version": "1.0",
+  "entity_type": "POI",
+  "entity_id": "a1683fa5-64db-52ea-b179-c49e9a276758",
+  "state": "EN_REVISION",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5",
+  "created_at": "2026-07-27T22:59:38",
+  "updated_at": "2026-07-27T23:01:52",
+  "approved_at": null,
+  "exported_at": null,
+  "export_zip": null,
+  "sources": [
+    {
+      "id": "src-01",
+      "title": "Casa Curutchet",
+      "url": "https://es.wikipedia.org/wiki/Casa_Curutchet",
+      "site": "Wikipedia",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Identificación",
+        "Origen e historia",
+        "Importancia cultural",
+        "Estado y uso actual",
+        "Contradicciones"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Contiene al menos una afirmación inconsistente con otras fuentes sobre el origen del encargo a Le Corbusier.",
+      "contradictions": []
+    },
+    {
+      "id": "src-02",
+      "title": "Docteur Curutchet's House, La Plata, Argentina, 1949",
+      "url": "https://www.fondationlecorbusier.fr/en/work-architecture/achievements-docteur-curutchets-house-la-plata-argentina-1949/",
+      "site": "Fondation Le Corbusier",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Origen e historia",
+        "Personajes e instituciones relacionadas",
+        "Estado y uso actual"
+      ],
+      "confidence": "ALTA",
+      "notes": "Fuente institucional directamente vinculada al arquitecto y su obra.",
+      "contradictions": []
+    },
+    {
+      "id": "src-03",
+      "title": "Casa Curutchet",
+      "url": "https://www.argentina.gob.ar/capital-humano/cultura/monumentos/casa-curutchet",
+      "site": "Argentina.gob.ar",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Origen e historia",
+        "Identificación"
+      ],
+      "confidence": "ALTA",
+      "notes": "Fuente oficial del gobierno argentino.",
+      "contradictions": []
+    },
+    {
+      "id": "src-04",
+      "title": "Sitios del Patrimonio Mundial: Casa Curutchet y La obra arquitectural de Le Corbusier",
+      "url": "https://www.educ.ar/recursos/158579/sitios-del-patrimonio-mundial-casa-curutchet-y-la-obra-arqui",
+      "site": "educ.ar",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Importancia cultural",
+        "Identificación"
+      ],
+      "confidence": "ALTA",
+      "notes": "Recurso educativo oficial elaborado con la Comisión Nacional Argentina de Cooperación con la UNESCO.",
+      "contradictions": []
+    },
+    {
+      "id": "src-05",
+      "title": "Clásicos de Arquitectura: Casa Curutchet / Le Corbusier",
+      "url": "https://www.archdaily.com/es/02-63754/clasicos-de-arquitectura-casa-curutchet-le-corbusier",
+      "site": "ArchDaily en Español",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Origen e historia",
+        "Características arquitectónicas",
+        "Contradicciones"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Publicación especializada en arquitectura.",
+      "contradictions": []
+    },
+    {
+      "id": "src-06",
+      "title": "Casa Curutchet es declarada Patrimonio de la Humanidad por la UNESCO",
+      "url": "https://www.archdaily.cl/cl/787598/casa-curutchet-patrimonio-mundial-de-la-unesco",
+      "site": "ArchDaily Chile",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Importancia cultural"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Cubre el proceso de declaración UNESCO 2016.",
+      "contradictions": []
+    },
+    {
+      "id": "src-07",
+      "title": "La génesis de la Casa Curutchet, la obra maestra de Le Corbusier en La Plata",
+      "url": "https://www.lanacion.com.ar/conversaciones-de-domingo/la-genesis-de-la-casa-curutchet-la-obra-maestra-de-le-corbusier-en-la-plata-nid25082024/",
+      "site": "La Nación",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Origen e historia",
+        "Personajes e instituciones relacionadas"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Medio periodístico reconocido, artículo extenso con detalles biográficos del doctor Curutchet.",
+      "contradictions": []
+    },
+    {
+      "id": "src-08",
+      "title": "Casa Curutchet, la obra maestra de Le Corbusier en La Plata",
+      "url": "https://www.lanacion.com.ar/turismo/casa-curutchet-casa-obra-maestra-le-corbusier-nid2429399/",
+      "site": "La Nación",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Características arquitectónicas",
+        "Qué observar",
+        "Curiosidades",
+        "Contradicciones"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Incluye declaraciones del director de Casa Curutchet, Julio Santana.",
+      "contradictions": []
+    },
+    {
+      "id": "src-09",
+      "title": "Tardó 5 años en ser terminada y apenas fue habitada: cómo son las visitas a una de las casas más icónicas de la Argentina",
+      "url": "https://www.lanacion.com.ar/que-sale/como-son-las-visitas-a-una-de-las-casas-mas-celebres-de-la-argentina-que-tardo-5-anos-en-ser-nid20102025/",
+      "site": "La Nación",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Características arquitectónicas",
+        "Curiosidades",
+        "Estado y uso actual"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Artículo reciente sobre modalidad de visitas.",
+      "contradictions": []
+    },
+    {
+      "id": "src-10",
+      "title": "La Casa Curutchet es declarada acervo de la humanidad",
+      "url": "https://www.lanacion.com.ar/cultura/la-casa-curutchet-es-declarada-acervo-de-la-humanidad-nid1919453/",
+      "site": "La Nación",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Importancia cultural"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Cobertura de la declaración UNESCO 2016 en Estambul.",
+      "contradictions": []
+    },
+    {
+      "id": "src-11",
+      "title": "La historia de la Casa Curutchet: la icónica obra de Le Corbu",
+      "url": "https://www.pagina12.com.ar/779253-la-historia-de-la-casa-curutchet-la-iconica-obra-de-le-corbu/",
+      "site": "Página/12",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Origen e historia"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Medio periodístico reconocido.",
+      "contradictions": []
+    },
+    {
+      "id": "src-12",
+      "title": "Casa Curutchet: la joya platense construida por cartas que es patrimonio de la humanidad",
+      "url": "https://www.0221.com.ar/nota/2023-5-14-10-53-0-casa-curutchet-la-joya-platense-construida-por-cartas-que-es-patrimonio-de-la-humanidad",
+      "site": "0221.com.ar",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Origen e historia",
+        "Qué observar"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Medio regional platense.",
+      "contradictions": []
+    },
+    {
+      "id": "src-13",
+      "title": "La Casa Curutchet ya luce la placa de patrimonio mundial de Unesco",
+      "url": "https://www.eldia.com/nota/2016-12-15-la-casa-curutchet-ya-luce-la-placa-de-patrimonio-mundial-de-unesco",
+      "site": "El Día (La Plata)",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Importancia cultural"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Medio local de La Plata; cobertura del acto de colocación de placas UNESCO y Escudo Azul.",
+      "contradictions": []
+    },
+    {
+      "id": "src-14",
+      "title": "Casa Curutchet",
+      "url": "https://www.capbacs.com/casa-curutchet",
+      "site": "CAPBA / CAUBA",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Identificación",
+        "Estado y uso actual",
+        "Importancia cultural"
+      ],
+      "confidence": "ALTA",
+      "notes": "Institución que gestiona actualmente el inmueble.",
+      "contradictions": []
+    },
+    {
+      "id": "src-15",
+      "title": "Casa Curutchet - Ficha, Fotos y Planos",
+      "url": "https://es.wikiarquitectura.com/edificio/casa-curutchet/",
+      "site": "WikiArquitectura",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Características arquitectónicas"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Fuente especializada en documentación arquitectónica, con detalle técnico sobre brise-soleil y Modulor.",
+      "contradictions": []
+    },
+    {
+      "id": "src-16",
+      "title": "Venden la casa de la película 'El hombre de al lado', la obra maestra de Le Corbusier que seguirá siendo museo",
+      "url": "https://www.infobae.com/economia/2024/11/01/venden-la-casa-de-la-pelicula-el-hombre-de-al-lado-la-obra-maestra-de-le-corbusier-que-seguira-siendo-museo/",
+      "site": "Infobae",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Características arquitectónicas",
+        "Estado y uso actual"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Medio periodístico reconocido.",
+      "contradictions": []
+    },
+    {
+      "id": "src-17",
+      "title": "Casa Curutchet, memoria descriptiva",
+      "url": "https://tecnne.com/arquitectura/casa-curutchet-memoria-descriptiva/",
+      "site": "Tecnne",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Características arquitectónicas"
+      ],
+      "confidence": "ALTA",
+      "notes": "Transcripción de la carta descriptiva original de Le Corbusier sobre el proyecto (1949), fuente primaria.",
+      "contradictions": []
+    },
+    {
+      "id": "src-18",
+      "title": "whc.unesco.org (documento de nominación / antecedentes)",
+      "url": "https://whc.unesco.org/document/190838",
+      "site": "UNESCO World Heritage Centre",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Importancia cultural"
+      ],
+      "confidence": "ALTA",
+      "notes": "Documento oficial de la UNESCO relacionado con el proceso de nominación.",
+      "contradictions": []
+    },
+    {
+      "id": "src-19",
+      "title": "Casa Curutchet de Le Corbusier, ciudad de La Plata",
+      "url": "https://tripin.travel/casa-curutchet-la-plata/",
+      "site": "Tripin Travel",
+      "consulted_at": "2026-07-28",
+      "supports_sections": [
+        "Características arquitectónicas",
+        "Estado y uso actual"
+      ],
+      "confidence": "MEDIA",
+      "notes": "Fuente de turismo con descripción detallada de la distribución interior.",
+      "contradictions": []
+    }
+  ],
+  "contradictions_detected": [
+    {
+      "topic": "Año de finalización de la construcción de la Casa Curutchet",
+      "sources": [
+        "F1 (Wikipedia: 1949-1953)",
+        "F5 y F8 (ArchDaily / La Nación: finalizada en 1955)",
+        "F2 (Fondation Le Corbusier: construction 1949-1954)"
+      ],
+      "detail": "Las fuentes consultadas ofrecen tres años distintos de finalización de obra: 1953, 1954 y 1955. No se encontró una fuente primaria única que resuelva definitivamente la discrepancia; se recomienda consultar archivos oficiales de la Fondation Le Corbusier o del CAPBA."
+    },
+    {
+      "topic": "Origen del encargo del proyecto (quién contactó a quién)",
+      "sources": [
+        "F1 (Wikipedia, afirmación aislada)",
+        "F2, F5, F7, F8, F3 (versión mayoritaria)"
+      ],
+      "detail": "Wikipedia contiene una frase que atribuye a Amancio Williams el encargo inicial a Le Corbusier, mientras que todas las demás fuentes consultadas, incluida la Fondation Le Corbusier, coinciden en que el encargo directo provino del doctor Pedro Curutchet, y que Williams fue posteriormente designado por Le Corbusier para dirigir la obra en el sitio. Se prioriza la versión mayoritaria por estar respaldada por más fuentes independientes, incluida una institucional directamente vinculada al arquitecto."
+    }
+  ]
+}
