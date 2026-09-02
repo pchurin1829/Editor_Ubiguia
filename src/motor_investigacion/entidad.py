@@ -238,6 +238,36 @@ class ResultadoInvestigacion:
 
 
 @dataclass
+class ResultadoEtapaConocimiento:
+    """Resultado de ETAPA 1 (Investigación) del pipeline turístico
+    (M7.2A2). `conocimiento` trae las 10 colecciones que produce esta
+    etapa (`poi`, más las de
+    `motor_investigacion.poi_package.contrato_etapas.COLECCIONES_ETAPA1`)
+    ya combinadas -- quien llama no necesita saber que, puertas
+    adentro, un proveedor real las obtuvo con dos llamadas HTTP
+    separadas (`ESQUEMA_ETAPA1A_ESTRUCTURA` + `ESQUEMA_ETAPA1B_EPISTEMOLOGIA`,
+    ver `contrato_etapas.py`) en vez de una. `metricas` trae una
+    entrada por cada llamada HTTP real que haya hecho el proveedor
+    (una para un proveedor simulado, dos para el real)."""
+
+    conocimiento: dict
+    metadatos_proveedor: MetadatosProveedor | None = None
+    metricas: list[MetricasInvestigacion] = field(default_factory=list)
+
+
+@dataclass
+class ResultadoEtapaExperiencia:
+    """Resultado de ETAPA 2 (Experiencia turística) del pipeline
+    turístico (M7.2A2). `experiencia` trae las colecciones de
+    `contrato_etapas.COLECCIONES_ETAPA2` (`contenidos`,
+    `juegos_observacion`)."""
+
+    experiencia: dict
+    metadatos_proveedor: MetadatosProveedor | None = None
+    metricas: MetricasInvestigacion | None = None
+
+
+@dataclass
 class CandidatoPOI:
     """Candidato propuesto por descubrir_entidades(). No se usa en la
     Etapa 1 (el descubrimiento no está implementado todavía)."""

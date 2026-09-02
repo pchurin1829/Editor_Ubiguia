@@ -89,17 +89,20 @@ Pendiente únicamente la validación manual definitiva del modal de Categoría.
 
 ✔ POI_PACKAGE v1.0 (M7.2A) -- resultado estructurado granular compatible con el contrato real implementado en UBIGUIA
 
-## Motor anterior vs. Motor nuevo (M7.2A)
+## Motor anterior vs. Motor nuevo (M7.2A2)
 
 ```text
-Motor anterior (v1.0):
+Motor legado (v1.0, PROMPT_MAESTRO_INVESTIGACION_v1.0.md):
 Research Agent → POI_MASTER_BORRADOR.md (texto narrativo, sin trazabilidad granular)
+(sigue existiendo tal cual, ejecutar_investigacion() / btn "Investigar POI")
 
-Motor nuevo (v2.0, M7.2A):
-Research Agent
-      ↓
-POI_PACKAGE (conocimiento granular: afirmaciones + evidencia + fuentes tipadas)
-      ↓
+Pipeline turístico (M7.2A2, 3 etapas, PROMPT_ETAPA1/2_*.md):
+ETAPA 1: Investigación (Anthropic real + Web Search, 2 llamadas HTTP internas)
+      ↓ research_knowledge.json
+ETAPA 2: Experiencia turística (Anthropic real, sin Web Search)
+      ↓ research_experience.json
+ETAPA 3: Ensamblado (código local, determinista, sin IA)
+      ↓ poi_package.json + POI_MASTER_BORRADOR.md/fuentes.md derivados
 validación local básica (motor_investigacion/poi_package/validador.py)
       ↓
 revisión humana (pestañas "POI_PACKAGE" y "Validación" en la ventana de revisión)
@@ -107,7 +110,9 @@ revisión humana (pestañas "POI_PACKAGE" y "Validación" en la ventana de revis
 (futuro M7.2B) Backend UBIGUIA -- POST /api/v1/internal/poi-packages
 ```
 
-`POI_MASTER.md`/`POI_MASTER_BORRADOR.md` se siguen produciendo en paralelo durante la transición (no se eliminaron); `poi_package.json` es, desde M7.2A, el resultado estructurado canónico de una investigación, guardado como artefacto separado de `research.json` (que sigue siendo únicamente metadata de ejecución -- estado, proveedor, fuentes planas, contradicciones).
+`POI_MASTER.md`/`POI_MASTER_BORRADOR.md` se siguen produciendo (en el flujo legado, redactados por Claude; en el pipeline turístico, derivados deterministamente del `poi_package` ya ensamblado); `poi_package.json` es el resultado estructurado canónico, guardado como artefacto separado de `research.json` (que sigue siendo únicamente metadata de ejecución -- estado, proveedor, fuentes planas, contradicciones).
+
+**M7.2A intentó** que `ProveedorInvestigacionAnthropic` (llamada única) produjera el `poi_package` completo de 17 colecciones en la misma llamada que el borrador narrativo -- revertido en M7.2A2 tras confirmar que la API de Anthropic rechaza ese esquema (`400 "The compiled grammar is too large"`). `ProveedorInvestigacionAnthropic.investigar_entidad()` volvió a su alcance original (solo narrativo, `PROMPT_MAESTRO_INVESTIGACION_v1.0.md` de nuevo operativo); el resultado granular real ahora se obtiene exclusivamente por el pipeline de 3 etapas de abajo.
 
 ## Estado actual
 
@@ -121,7 +126,7 @@ Cada intento de investigación (exitoso o fallido, en cualquier fase) genera una
 
 ### M7.2A — POI_PACKAGE v1.0 en el Motor de Investigación
 
-Implementado (sin enviar nada a ningún backend -- ver `Docs/prompts/PROMPT_MAESTRO_INVESTIGACION_v2.0.md` y `src/motor_investigacion/poi_package/`):
+Implementado (sin enviar nada a ningún backend -- ver `src/motor_investigacion/poi_package/`). `PROMPT_MAESTRO_INVESTIGACION_v2.0.md` (mencionado en la implementación original de esta sección) quedó histórico: nunca operativo para una llamada real de punta a punta (ver M7.2A2) -- su metodología unificada sí se reutilizó para escribir `PROMPT_ETAPA1_INVESTIGACION_v1.0.md`/`PROMPT_ETAPA2_EXPERIENCIA_v1.0.md`.
 
 - `motor_investigacion/poi_package/contrato.py`: espejo local, de solo lectura, del contrato real `app/api/v1/schemas/poi_package.py` de UBIGUIA (verificado línea por línea contra el commit `fbbb0304774baeabc01bbe3512bf3e38056d31b0` de la rama `pablo-v1`) -- enums fijos, JSON Schema de las 17 colecciones, y una foto orientativa de los catálogos ya sembrados (`CATALOGOS_CONOCIDOS`, M5.2/M6.2).
 - `motor_investigacion/poi_package/normalizacion.py`: punto único de generación de `codigo` (`normalizar_codigo()`, `hacer_codigo_unico()`) -- ningún otro archivo implementa su propia variante.
@@ -129,15 +134,35 @@ Implementado (sin enviar nada a ningún backend -- ver `Docs/prompts/PROMPT_MAES
 - `entidad.ResultadoInvestigacion.paquete_poi`, `adaptador.escribir_poi_package()`/`leer_poi_package()`: `_research/poi_package.json`, artefacto separado de `research.json`.
 - `motor.ejecutar_investigacion()`: escribe `poi_package.json`, corre la validación local y registra un evento `PACKAGE_VALIDATED` (o `PACKAGE_MISSING`) en `historial.json` -- nunca bloquea la investigación por errores de validación (la revisión humana es la instancia que decide).
 - `ProveedorInvestigacionSimulado`: produce un POI_PACKAGE mínimo pero íntegramente válido (ejercita toda la tubería sin red).
-- `ProveedorInvestigacionAnthropic`: `ESQUEMA_RESPUESTA_ESTRUCTURADA` extendido con `poi_package` (Structured Outputs); prompt operativo cambiado a `PROMPT_MAESTRO_INVESTIGACION_v2.0.md` (unifica la voz editorial de v1.0 con la metodología epistemológica de `PROMPT_MAESTRO_INVESTIGACION_v1.1.md` de UBIGUIA, usando los nombres de campo reales del contrato).
+- `ProveedorInvestigacionAnthropic`: intentó `ESQUEMA_RESPUESTA_ESTRUCTURADA` extendido con `poi_package` en una sola llamada -- **revertido en M7.2A2** (ver esa sección más abajo); `investigar_entidad()` volvió a su alcance narrativo original.
 - UI (`ui_investigacion.py`): dos pestañas nuevas en la ventana de revisión -- "POI_PACKAGE" (JSON formateado) y "Validación" (tabla de errores/advertencias) -- sin tocar `ui_main.py`.
 - Tests nuevos: `test_poi_package_normalizacion.py`, `test_poi_package_validador.py`, `test_poi_package_golden_case.py` (golden case Sarmiento, guardado/reapertura sin pérdida, `research.json` independiente de `poi_package.json`) -- **45 pruebas nuevas**, más ajustes en 3 archivos existentes (`test_proveedor_anthropic.py`, `test_motor_investigacion.py`, `test_ui_investigacion.py`) cuyos fixtures ahora incluyen `poi_package`.
 
-**Límite real descubierto en la prueba controlada (2026-09-02, cero tokens facturados):** la API de Anthropic rechaza el esquema completo de 17 colecciones en una sola llamada estructurada — `400 invalid_request_error: "The compiled grammar is too large..."`. Confirmado por bisección manual que no es un problema de `MAX_TOKENS_RESPUESTA` sino del tamaño/complejidad del JSON Schema para constrained decoding (el subconjunto de 9 colecciones estructurales solo, ~3200 caracteres, sí compila; agregar el sobre legado de 5 campos, ~4260 caracteres, ya vuelve a fallar). **`ProveedorInvestigacionAnthropic` real todavía no funciona de punta a punta contra la API real con este esquema** -- solo `ProveedorInvestigacionSimulado` (offline) ejercita el flujo completo hoy. Deuda explícita para el próximo incremento: dividir la llamada estructurada en 2-3 pasos secuenciales, o resignar `output_config.format` estricto para el sobre completo y apoyarse más en `poi_package/validador.py`. Ver comentario extenso en `proveedor_anthropic.py` junto a `ESQUEMA_RESPUESTA_ESTRUCTURADA`.
+**Límite real descubierto en la prueba controlada (2026-09-02, cero tokens facturados):** la API de Anthropic rechaza el esquema completo de 17 colecciones en una sola llamada estructurada — `400 invalid_request_error: "The compiled grammar is too large..."`. **Resuelto en M7.2A2** (ver esa sección) dividiendo la generación en un pipeline de 3 etapas más chicas, en vez de seguir intentando que quepan en una sola llamada.
+
+### M7.2A2 — Pipeline turístico de 3 etapas (resuelve el límite de M7.2A)
+
+Implementado, sin enviar nada a UBIGUIA (sección 20 del incremento -- `POST /api/v1/internal/poi-packages[/validate]` sigue sin llamarse):
+
+- **Diagnóstico previo**: medición empírica adicional (preflight, cero tokens) confirmó que ni siquiera subconjuntos de 9-11 colecciones compilan cuando se agrega la herramienta `web_search` (el presupuesto de "compiled grammar" lo comparten el esquema Y la herramienta) -- ver `motor_investigacion/poi_package/contrato_etapas.py` para el detalle exacto de qué combinaciones sí/no compilan.
+- **ETAPA 1 (Investigación)**: `motor.ejecutar_etapa1_investigacion()` -- con `web_search` real, hace 2 llamadas Structured Outputs puertas adentro (`ESQUEMA_ETAPA1A_ESTRUCTURA`: poi/obras/elementos/subelementos/personas/simbolos/relaciones -- sin historias/acontecimientos, ver justificación en `contrato_etapas.py`; `ESQUEMA_ETAPA1B_EPISTEMOLOGIA`: fuentes/evidencias/afirmaciones/discrepancias, con el resultado de la 1A inyectado en el prompt para que reutilice los mismos `codigo` -- bug real encontrado y corregido en la primera prueba real, ver más abajo). Persiste `_research/research_knowledge.json`.
+- **ETAPA 2 (Experiencia turística)**: `motor.ejecutar_etapa2_experiencia()` -- 1 llamada Structured Outputs, sin `web_search`, recibe el conocimiento de ETAPA 1 completo como contexto y produce `contenidos`/`juegos_observacion` con criterio editorial turístico explícito (80-150 palabras el PRINCIPAL, 60-150 cada SABER_MAS, 0-3 SABER_MAS, 0-2 juegos -- orientativo, no rígido). Persiste `_research/research_experience.json`.
+- **ETAPA 3 (Ensamblado)**: `motor.ejecutar_etapa3_ensamblado()` + `poi_package/ensamblador.py` -- código local, determinista, sin IA. Rechaza (`ReferenciaEtapaInvalidaError`) si ETAPA 2 referenció un `codigo` que no existe en el conocimiento de ETAPA 1 (contenido/juego con claim o entidad inexistente). Deriva `POI_MASTER_BORRADOR.md`, `fuentes.md` y las claves legado de `research.json` directamente del `poi_package` ya ensamblado (ya no los redacta Claude en esta vía).
+- `ProveedorEtapas` (`proveedor_etapas.py`, contrato agnóstico), `ProveedorAnthropicPorEtapas` (real, reutiliza `_crear_cliente`/`_construir_metricas`/traducción de errores de `ProveedorInvestigacionAnthropic` sin reescribirlos), `ProveedorEtapasSimulado` (offline).
+- Prompts nuevos: `PROMPT_ETAPA1_INVESTIGACION_v1.0.md`, `PROMPT_ETAPA2_EXPERIENCIA_v1.0.md` (unifican la metodología de v1.0/v1.1/v2.0, con foco explícito en selección editorial turística -- v2.0 queda histórico).
+- UI: botón "Generar experiencia turística", con las 3 fases visibles (`Investigando...`/`Creando experiencia turística...`/`Validando...`).
+- Reintentos: `ejecutar_etapa2_experiencia()` nunca vuelve a llamar a ETAPA 1 -- lee `research_knowledge.json` ya persistido (verificado con un proveedor espía que confirma 0 llamadas adicionales).
+- Golden case Sarmiento (M7.2A) adaptado: partido en conocimiento+experiencia y reensamblado -- produce **exactamente** el mismo `poi_package` original, sin agregar contenido.
+
+**Bug real encontrado y corregido durante la primera prueba real** (no en tests offline): la llamada 1B (epistemología) no recibía el resultado de la 1A, así que inventaba variantes de `codigo` ligeramente distintas (`elemento-x` en vez de `obra-x`) -- ~9 de 18 afirmaciones quedaban con `entidad_ref` roto. Corregido inyectando el resultado real de la 1A en el prompt de la 1B (mismo criterio que ETAPA 2); confirmado con una segunda corrida real: 0 referencias rotas.
+
+**Prueba real (Plaza Moreno, La Plata; en memoria, nunca escrita en ningún POI del repositorio; Claude Sonnet 5 + Web Search real + Structured Outputs real, 2026-09-02):** ETAPA 1 (2 llamadas, 6 búsquedas web exitosas) + ETAPA 2 (1 llamada) completas sin error; ensamblado con **0 errores bloqueantes**, 15 advertencias (todas de catálogo desconocido -- Plaza Moreno no es un cementerio, ningún catálogo real le corresponde todavía). Costo total estimado: **USD 0.59** (ETAPA 1: ~USD 0.53 en 2 llamadas + 6 búsquedas; ETAPA 2: ~USD 0.07). Contenido resultante evaluado como genuinamente turístico: PRINCIPAL de 99 palabras que abre con "Estás parado en el punto exacto donde nació La Plata"; 3 SABER_MAS de 79-89 palabras cada uno con ángulos distintos (una cápsula del tiempo, una estatua ausente 90 años, una leyenda urbana explícitamente desmentida en el propio texto -- "no tiene fundamento de ningún tipo"); 2 juegos de observación simples ("Buscá al Arquero Divino: notarás que le falta algo importante").
+
+Tests nuevos: `test_pipeline_turistico.py` (ensamblador, referencias entre etapas, códigos estables, reintentos, guardar/reabrir, golden case adaptado) + 7 pruebas de UI en `test_ui_investigacion.py` -- **26 pruebas nuevas**. Regresión confirmada: `POI_MASTER_BORRADOR.md` legado sigue existiendo, `research.json` sigue funcionando, `ProveedorInvestigacionSimulado` (flujo legado) sigue funcionando sin cambios, la investigación real preexistente de Casa Curutchet sigue siendo legible sin haberse tocado.
 
 Total de pruebas automatizadas:
 
-201 pruebas — todas aprobadas (156 previas a M7.2A + 45 nuevas).
+227 pruebas — todas aprobadas (156 previas a M7.2A + 45 de M7.2A + 26 de M7.2A2).
 
 ---
 
@@ -157,11 +182,10 @@ FASE 3 — Motor de Investigación
 
 ## Motor de Investigación
 
-- **M7.2A.1 (bloqueante para investigación real con POI_PACKAGE):** dividir `ESQUEMA_RESPUESTA_ESTRUCTURADA` en 2-3 llamadas estructuradas secuenciales dentro de `ProveedorInvestigacionAnthropic.investigar_entidad()` -- el esquema completo de 17 colecciones excede el límite de "compiled grammar" de Anthropic (ver hallazgo M7.2A arriba). Sin esto, ninguna investigación real (solo el proveedor simulado) puede producir un `poi_package.json`.
-- Repetir la validación real controlada de Casa Curutchet (única llamada, con telemetría y costo ahora registrados en `_research/metricas.json`) -- una vez resuelto M7.2A.1.
-- Paso 5B: integrar la búsqueda web ya disponible en una investigación completa (POI_MASTER definitivo, contradicciones reales, nivel de confianza calculado).
-- Validarlo utilizando POIs reales.
-- M7.2B: integrar el envío real de `poi_package.json` al endpoint `POST /api/v1/internal/poi-packages` de UBIGUIA (fuera de alcance de M7.2A).
+- **M7.2B**: integrar el envío real de `poi_package.json` (ya ensamblado por el pipeline turístico de M7.2A2) al endpoint `POST /api/v1/internal/poi-packages` de UBIGUIA -- validate primero, ingesta real después. Fuera de alcance de M7.2A2 (regla explícita: "PROHIBIDO llamar" a ese endpoint en ese incremento).
+- Cargar un segundo/tercer POI piloto real con el pipeline turístico (M7.2A2 solo probó Plaza Moreno, en memoria, sin persistir en TURISMO) para seguir calibrando calidad turística antes de M7.2B.
+- Repetir la validación real controlada de Casa Curutchet con el flujo legado de una sola llamada (`ejecutar_investigacion()`, sigue intacto) si se lo sigue necesitando en paralelo al pipeline turístico.
+- Paso 5B (flujo legado): integrar la búsqueda web en una investigación completa de POI_MASTER definitivo.
 
 ---
 

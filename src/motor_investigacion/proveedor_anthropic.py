@@ -75,7 +75,6 @@ from motor_investigacion.entidad import (
     UsoBusquedaWeb,
     UsoTokens,
 )
-from motor_investigacion.poi_package import contrato as contrato_poi_package
 from motor_investigacion.prompts import PromptNoEncontradoError, cargar_prompt
 from motor_investigacion.proveedor import ErrorProveedorInvestigacion, ProveedorInvestigacion
 
@@ -117,15 +116,20 @@ MAX_TOKENS_RESPUESTA = 21000
 # de respaldo interno: si el archivo no existe, cargar_prompt() lanza
 # PromptNoEncontradoError (ver _construir_prompt).
 #
-# M7.2A: v2.0 reemplaza a v1.0 como prompt operativo -- v1.0 se
-# conserva en disco sin modificar (histórico, ver PROJECT_STATUS.md),
-# pero ya no es el que usa este proveedor. v2.0 unifica la metodología
-# de v1.0 (voz editorial, estilo turístico, criterios de fuentes) con
-# la de `PROMPT_MAESTRO_INVESTIGACION_v1.1.md` de UBIGUIA (claims
-# tipados, evidencia, jerarquía POI/OBRA/ELEMENTO/SUBELEMENTO) y pide
-# el resultado granular compatible con POI_PACKAGE v1.0 real (ver
-# ESQUEMA_RESPUESTA_ESTRUCTURADA más abajo).
-NOMBRE_PROMPT_INVESTIGACION = "PROMPT_MAESTRO_INVESTIGACION_v2.0.md"
+# M7.2A intentó reemplazar este prompt por v2.0 y pedirle a
+# investigar_entidad() el POI_PACKAGE granular completo en una sola
+# llamada -- revertido en M7.2A2: la API de Anthropic rechaza ese
+# esquema completo (`400 "The compiled grammar is too large"`,
+# confirmado empíricamente, cero tokens facturados). Este método
+# vuelve a su alcance original (Etapa 1-4: solo el borrador narrativo
+# POI_MASTER_BORRADOR.md + fuentes/contradicciones/confianza planas),
+# con v1.0 como prompt operativo otra vez. El resultado granular
+# POI_PACKAGE ahora se produce por un pipeline de 2 llamadas más
+# pequeñas -- ver `motor_investigacion/proveedor_etapas.py` y
+# `motor_investigacion/proveedor_anthropic_etapas.py` (M7.2A2).
+# v2.0 se conserva en disco (histórico): su metodología unificada
+# alimentó los dos prompts nuevos de ese pipeline.
+NOMBRE_PROMPT_INVESTIGACION = "PROMPT_MAESTRO_INVESTIGACION_v1.0.md"
 
 # Cantidad de secciones numeradas obligatorias definidas por la
 # estructura del POI_MASTER_BORRADOR.md en el Prompt Maestro operativo
@@ -192,44 +196,14 @@ ESQUEMA_CONTRADICCION = {
     "additionalProperties": False,
 }
 
-# M7.2A: además del sobre legado (borrador_markdown/fuentes/
-# contradicciones/observaciones/nivel_confianza -- se mantiene para no
-# romper research.json/POI_MASTER_BORRADOR.md durante la transición,
-# sección 16 del incremento), la respuesta ahora exige "poi_package":
-# el resultado granular completo compatible con POI_PACKAGE v1.0 real
-# de UBIGUIA (ver motor_investigacion/poi_package/contrato.py, espejo
-# verificado línea por línea contra el backend).
-#
-# LÍMITE REAL DESCUBIERTO EMPÍRICAMENTE (M7.2A, prueba real controlada,
-# 2026-09-02, cero tokens facturados -- todas las respuestas fallaron
-# en el preflight de validación de esquema, antes de generar nada):
-# la API de Anthropic rechaza este esquema completo con
-# `400 invalid_request_error: "The compiled grammar is too large,
-# which would cause performance issues. Simplify your tool schemas or
-# reduce the number of strict tools."` -- NO es un problema de
-# MAX_TOKENS_RESPUESTA (la respuesta nunca llega a generarse) sino del
-# tamaño/complejidad del JSON Schema en sí para constrained decoding.
-# Confirmado mediante bisección manual: el subconjunto "estructura +
-# conocimiento reutilizable + relaciones" (9 colecciones, ~3200
-# caracteres de JSON Schema) SÍ compila solo; agregar aunque sea el
-# sobre legado de 5 campos encima (~4260 caracteres) ya vuelve a
-# fallar. Es decir, el presupuesto real de grammar es demasiado
-# angosto para las 17 colecciones en una sola llamada estructurada tal
-# como está diseñado hoy este esquema.
-#
-# Por eso ESQUEMA_RESPUESTA_ESTRUCTURADA queda tal como el contrato
-# M7.2A lo pide (fiel al diseño), pero investigar_entidad() con
-# ProveedorInvestigacionAnthropic real HOY NO FUNCIONA de punta a
-# punta contra la API real -- solo ProveedorInvestigacionSimulado
-# (sin llamadas de red) ejercita el flujo completo. Deuda explícita
-# para el próximo incremento: dividir la llamada estructurada en 2-3
-# pasos secuenciales (por ejemplo: legado+estructura: por un lado,
-# epistemología+contenido+juegos+imágenes por otro), o resignar el
-# `output_config.format` estricto para el sobre completo y apoyarse
-# más en la validación local (`poi_package/validador.py`, ya
-# implementada e independiente de este archivo) como red de seguridad
-# -- decisión de diseño que corresponde a un incremento posterior, no
-# a M7.2A. Ver informe M7.2A, sección "Prueba IA real".
+# Alcance original (Etapa 1-4): solo el borrador narrativo +
+# fuentes/contradicciones/confianza planas de research.json -- sin
+# conocimiento granular. M7.2A intentó agregar aquí mismo un campo
+# "poi_package" con las 17 colecciones; revertido en M7.2A2 tras
+# confirmar empíricamente que la API de Anthropic rechaza ese esquema
+# completo (`400 "The compiled grammar is too large"`, cero tokens
+# facturados). El resultado granular ahora se produce por un pipeline
+# de 2 llamadas más chicas -- ver `proveedor_etapas.py`.
 ESQUEMA_RESPUESTA_ESTRUCTURADA = {
     "type": "object",
     "properties": {
@@ -238,9 +212,8 @@ ESQUEMA_RESPUESTA_ESTRUCTURADA = {
         "contradicciones": {"type": "array", "items": ESQUEMA_CONTRADICCION},
         "observaciones": {"type": "string"},
         "nivel_confianza": {"type": "string", "enum": list(NIVELES_CONFIANZA_VALIDOS)},
-        "poi_package": contrato_poi_package.ESQUEMA_POI_PACKAGE,
     },
-    "required": ["borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza", "poi_package"],
+    "required": ["borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza"],
     "additionalProperties": False,
 }
 
@@ -273,7 +246,6 @@ La respuesta debe tener estas claves:
 - "contradicciones": lista de objetos; cada uno con las claves "topic", "sources" (lista) y "detail".
 - "observaciones": texto libre con las observaciones para el editor (sección 13, "Observaciones para el editor").
 - "nivel_confianza": uno de "ALTO", "MEDIO" o "BAJO" (nivel de confianza general, sección 13).
-- "poi_package": el conocimiento granular de esta investigación, con la forma exacta de POI_PACKAGE v1.0 (17 colecciones: poi, obras, elementos, subelementos, personas, historias, acontecimientos, simbolos, relaciones, fuentes, evidencias, afirmaciones, discrepancias, contenidos, imagenes, zonas_imagen, juegos_observacion). Un array vacío es válido cuando la investigación no produjo filas para esa colección -- no completes con datos inventados solo para no dejarla vacía.
 """
 
 
@@ -315,9 +287,7 @@ def _validar_respuesta_estructurada(datos) -> None:
     if not isinstance(datos, dict):
         raise ErrorProveedorAnthropic("La respuesta de la API de Anthropic no es un objeto JSON.")
 
-    claves_obligatorias = (
-        "borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza", "poi_package",
-    )
+    claves_obligatorias = ("borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza")
     faltantes = [clave for clave in claves_obligatorias if clave not in datos]
     if faltantes:
         raise ErrorProveedorAnthropic(
@@ -352,22 +322,6 @@ def _validar_respuesta_estructurada(datos) -> None:
             f"El campo 'nivel_confianza' de la respuesta debe ser uno de {NIVELES_CONFIANZA_VALIDOS} "
             f"(se recibió: {datos['nivel_confianza']!r})."
         )
-
-    # Chequeo estructural mínimo (¿es un dict con las 17 colecciones
-    # como listas?): la validación SEMÁNTICA completa (códigos
-    # duplicados, referencias, claims sin evidencia, etc.) la hace
-    # motor_investigacion.poi_package.validador después de persistir
-    # el resultado -- no es responsabilidad de este proveedor.
-    paquete = datos["poi_package"]
-    if not isinstance(paquete, dict):
-        raise ErrorProveedorAnthropic("El campo 'poi_package' de la respuesta no es un objeto JSON.")
-    for coleccion in ("obras", "elementos", "subelementos", "personas", "historias",
-                      "acontecimientos", "simbolos", "relaciones", "fuentes", "evidencias",
-                      "afirmaciones", "discrepancias", "contenidos", "imagenes",
-                      "zonas_imagen", "juegos_observacion"):
-        _validar_lista_de_objetos(paquete.get(coleccion, []), f"poi_package.{coleccion}")
-    if not isinstance(paquete.get("poi"), dict):
-        raise ErrorProveedorAnthropic("El campo 'poi_package.poi' de la respuesta no es un objeto JSON.")
 
 
 def _validar_sin_errores_de_busqueda_web(respuesta) -> None:
@@ -728,5 +682,4 @@ class ProveedorInvestigacionAnthropic(ProveedorInvestigacion):
             observaciones=datos["observaciones"],
             nivel_confianza=datos["nivel_confianza"],
             metadatos_proveedor=MetadatosProveedor(nombre=self.nombre, modelo=self.modelo),
-            paquete_poi=datos["poi_package"],
         )

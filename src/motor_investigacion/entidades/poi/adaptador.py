@@ -27,6 +27,13 @@ ESQUEMA_METRICAS = "1.0"
 # estados.py). POI_MASTER.md/POI_MASTER_BORRADOR.md siguen siendo la
 # vista humana/legado durante la transición (no se eliminan).
 ARCHIVO_POI_PACKAGE = "poi_package.json"
+# M7.2A2: artefactos intermedios del pipeline de 3 etapas -- el máximo
+# permitido por el incremento (sección 12: "como máximo
+# research_knowledge.json, research_experience.json"). Persistir
+# research_knowledge.json ANTES de intentar ETAPA 2 es lo que permite
+# reintentar solo ETAPA 2 sin repetir ETAPA 1 (sección 13).
+ARCHIVO_CONOCIMIENTO = "research_knowledge.json"
+ARCHIVO_EXPERIENCIA = "research_experience.json"
 
 
 def ruta_research(poi_dir: Path) -> Path:
@@ -110,6 +117,41 @@ def leer_poi_package(poi_dir: Path) -> dict | None:
     investigación de este POI todavía no produjo uno (por ejemplo, una
     investigación previa a M7.2A)."""
     ruta = ruta_poi_package(poi_dir)
+    if not ruta.exists():
+        return None
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def ruta_conocimiento(poi_dir: Path) -> Path:
+    return ruta_research(poi_dir) / ARCHIVO_CONOCIMIENTO
+
+
+def escribir_conocimiento(poi_dir: Path, conocimiento: dict) -> None:
+    """Persiste el resultado de ETAPA 1 (`research_knowledge.json`)
+    ANTES de intentar ETAPA 2 -- es lo que permite reintentar ETAPA 2
+    sola si falla, sin repetir ETAPA 1 (M7.2A2 sección 13)."""
+    asegurar_carpeta_research(poi_dir)
+    escribir_archivo_atomico(ruta_conocimiento(poi_dir), json.dumps(conocimiento, ensure_ascii=False, indent=2))
+
+
+def leer_conocimiento(poi_dir: Path) -> dict | None:
+    ruta = ruta_conocimiento(poi_dir)
+    if not ruta.exists():
+        return None
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def ruta_experiencia(poi_dir: Path) -> Path:
+    return ruta_research(poi_dir) / ARCHIVO_EXPERIENCIA
+
+
+def escribir_experiencia(poi_dir: Path, experiencia: dict) -> None:
+    asegurar_carpeta_research(poi_dir)
+    escribir_archivo_atomico(ruta_experiencia(poi_dir), json.dumps(experiencia, ensure_ascii=False, indent=2))
+
+
+def leer_experiencia(poi_dir: Path) -> dict | None:
+    ruta = ruta_experiencia(poi_dir)
     if not ruta.exists():
         return None
     return json.loads(ruta.read_text(encoding="utf-8"))

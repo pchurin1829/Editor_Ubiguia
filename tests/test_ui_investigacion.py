@@ -223,6 +223,102 @@ class PruebasUIInvestigacion(unittest.TestCase):
         self.assertEqual(datos["provider"], "simulado")
 
 
+class PruebasUIPipelineTuristico(unittest.TestCase):
+    """M7.2A2: botón "Generar experiencia turística" -- mismo patrón
+    que PruebasUIInvestigacion, para el pipeline de 3 etapas."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._raiz = tk.Tk()
+        cls._raiz.withdraw()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._raiz.destroy()
+        gc.collect()
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.poi_dir = _crear_poi_de_prueba(Path(self._tmp.name))
+        self.editor = EditorFalso(self._raiz, self.poi_dir)
+        self.addCleanup(self.editor.destroy)
+
+    def _esperar_finalizacion(self, timeout=5.0):
+        inicio = time.monotonic()
+        while time.monotonic() - inicio < timeout:
+            self.editor.update()
+            if estados.EN_REVISION in self.editor.status_var.get():
+                return
+            time.sleep(0.02)
+        raise AssertionError("El pipeline turístico no terminó dentro del tiempo esperado.")
+
+    def _ejecutar_y_esperar(self):
+        self.editor.seleccionar_poi_de_prueba()
+        self.editor.update_status()
+        with (
+            mock.patch.object(ui_investigacion.messagebox, "showinfo") as mock_showinfo,
+            mock.patch.object(ui_investigacion.messagebox, "showerror") as mock_showerror,
+        ):
+            self.editor.generar_experiencia_turistica_seleccionada()
+            self._esperar_finalizacion()
+        return mock_showinfo, mock_showerror
+
+    def test_boton_visible(self):
+        self.assertTrue(hasattr(self.editor, "btn_pipeline_turistico"))
+        self.assertIsInstance(self.editor.btn_pipeline_turistico, ttk.Button)
+
+    def test_boton_deshabilitado_sin_poi_seleccionado(self):
+        self.editor.deseleccionar()
+        self.editor.update_status()
+        self.assertEqual(str(self.editor.btn_pipeline_turistico["state"]), "disabled")
+
+    def test_boton_habilitado_con_poi_seleccionado(self):
+        self.editor.seleccionar_poi_de_prueba()
+        self.editor.update_status()
+        self.assertEqual(str(self.editor.btn_pipeline_turistico["state"]), "normal")
+
+    def test_ejecucion_con_proveedor_simulado_crea_los_artefactos_del_pipeline(self):
+        self._ejecutar_y_esperar()
+        carpeta = adaptador_poi.ruta_research(self.poi_dir)
+        for nombre in ("research.json", "research_knowledge.json", "research_experience.json",
+                       "poi_package.json", "POI_MASTER_BORRADOR.md", "fuentes.md"):
+            self.assertTrue((carpeta / nombre).exists(), f"falta {nombre}")
+
+    def test_resumen_muestra_validacion_local_sin_error(self):
+        mock_showinfo, mock_showerror = self._ejecutar_y_esperar()
+        mock_showinfo.assert_called_once()
+        mock_showerror.assert_not_called()
+        texto = mock_showinfo.call_args[0][1]
+        self.assertIn("Validación local", texto)
+        self.assertIn(estados.EN_REVISION, texto)
+
+    def test_boton_no_bloqueado_al_terminar(self):
+        self._ejecutar_y_esperar()
+        self.assertEqual(str(self.editor.btn_pipeline_turistico["state"]), "normal")
+
+    def test_investigacion_ya_existente_muestra_error_y_no_corre_pipeline(self):
+        self.editor.seleccionar_poi_de_prueba()
+        self.editor.update_status()
+        # ejecuta primero el flujo legado para dejar una investigación existente
+        with mock.patch.object(ui_investigacion.messagebox, "showinfo"):
+            self.editor.investigar_poi_seleccionado()
+            inicio = time.monotonic()
+            while time.monotonic() - inicio < 5.0:
+                self.editor.update()
+                if estados.EN_REVISION in self.editor.status_var.get():
+                    break
+                time.sleep(0.02)
+
+        with mock.patch.object(ui_investigacion.messagebox, "showerror") as mock_showerror:
+            self.editor.generar_experiencia_turistica_seleccionada()
+        mock_showerror.assert_called_once()
+        self.assertIn("ya existente", mock_showerror.call_args[0][0].lower())
+        # No debe haber creado los artefactos del pipeline turístico.
+        carpeta = adaptador_poi.ruta_research(self.poi_dir)
+        self.assertFalse((carpeta / "research_knowledge.json").exists())
+
+
 class PruebasVentanaRevision(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

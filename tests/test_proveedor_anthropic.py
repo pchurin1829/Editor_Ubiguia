@@ -74,36 +74,6 @@ def _borrador_markdown_valido(nombre_poi: str = "POI de Prueba") -> str:
     return f"# {nombre_poi}\n\n{secciones}\n"
 
 
-def _poi_package_valido(**overrides) -> dict:
-    """POI_PACKAGE mínimo pero completo e internamente válido (mismo
-    criterio que `_paquete_poi_simulado()` en `proveedor_simulado.py`):
-    un POI, una OBRA, una AFIRMACION con su EVIDENCIA/FUENTE."""
-    datos = {
-        "schema_version": "1.0",
-        "poi": {"codigo": "poi-de-prueba", "tipo": "DESCONOCIDO", "nombre": "POI de Prueba"},
-        "obras": [{"codigo": "poi-de-prueba-obra", "poi_ref": "poi-de-prueba", "tipo": "DESCONOCIDO", "nombre": "Obra"}],
-        "elementos": [], "subelementos": [], "personas": [], "historias": [],
-        "acontecimientos": [], "simbolos": [], "relaciones": [],
-        "fuentes": [{
-            "codigo": "fuente-de-prueba", "tipo_fuente": "OTRO", "titulo": "Fuente de prueba",
-            "autor_institucion": "", "url": "https://ejemplo.invalid/fuente", "referencia": "",
-            "fecha": None, "fecha_consulta": "", "calidad": "D", "notas": "",
-        }],
-        "evidencias": [{
-            "codigo": "evidencia-de-prueba", "fuente_ref": "fuente-de-prueba", "tipo": "OTRO",
-            "detalle": "Evidencia de prueba.", "ubicacion_en_fuente": "",
-        }],
-        "afirmaciones": [{
-            "codigo": "afirmacion-de-prueba", "entidad_ref": "poi-de-prueba-obra", "tipo": "HIPOTESIS",
-            "texto": "Afirmación de prueba.", "certeza": "BAJA",
-            "evidencias": [{"evidencia_ref": "evidencia-de-prueba", "stance": "APOYA"}],
-        }],
-        "discrepancias": [], "contenidos": [], "imagenes": [], "zonas_imagen": [], "juegos_observacion": [],
-    }
-    datos.update(overrides)
-    return datos
-
-
 def _datos_respuesta_valida(**overrides) -> dict:
     datos = {
         "borrador_markdown": _borrador_markdown_valido(),
@@ -124,7 +94,6 @@ def _datos_respuesta_valida(**overrides) -> dict:
         ],
         "observaciones": "Observación de prueba para el editor.",
         "nivel_confianza": "MEDIO",
-        "poi_package": _poi_package_valido(),
     }
     datos.update(overrides)
     return datos
@@ -349,7 +318,7 @@ class PruebasProveedorAnthropicUsaSistemaDePrompts(unittest.TestCase):
             ClienteFalso.return_value.messages.create.return_value = _respuesta_estructurada_valida()
             ProveedorInvestigacionAnthropic().investigar_entidad(_contexto_de_prueba())
 
-        mock_cargar.assert_called_once_with("PROMPT_MAESTRO_INVESTIGACION_v2.0.md")
+        mock_cargar.assert_called_once_with("PROMPT_MAESTRO_INVESTIGACION_v1.0.md")
 
     def test_el_contenido_cargado_llega_completo_al_proveedor(self):
         texto_prompt_de_prueba = "TEXTO_DE_PRUEBA_DEL_PROMPT_CARGADO_98765\ncon varias líneas\ny acentos: ó ñ"
@@ -373,7 +342,7 @@ class PruebasProveedorAnthropicUsaSistemaDePrompts(unittest.TestCase):
         # (mockeada) de Anthropic. Ninguna llamada de red ocurre.
         from motor_investigacion.prompts import cargar_prompt as cargar_prompt_real
 
-        contenido_real = cargar_prompt_real("PROMPT_MAESTRO_INVESTIGACION_v2.0.md")
+        contenido_real = cargar_prompt_real("PROMPT_MAESTRO_INVESTIGACION_v1.0.md")
 
         with mock.patch("motor_investigacion.proveedor_anthropic.anthropic.Anthropic") as ClienteFalso:
             ClienteFalso.return_value.messages.create.return_value = _respuesta_estructurada_valida()
@@ -398,12 +367,12 @@ class PruebasProveedorAnthropicUsaSistemaDePrompts(unittest.TestCase):
 
         with mock.patch(
             "motor_investigacion.proveedor_anthropic.cargar_prompt",
-            side_effect=PromptNoEncontradoError("no se encontró PROMPT_MAESTRO_INVESTIGACION_v2.0.md"),
+            side_effect=PromptNoEncontradoError("no se encontró PROMPT_MAESTRO_INVESTIGACION_v1.0.md"),
         ):
             with self.assertRaises(ErrorProveedorAnthropic) as ctx:
                 ProveedorInvestigacionAnthropic().investigar_entidad(_contexto_de_prueba())
         self.assertNotIsInstance(ctx.exception, PromptNoEncontradoError)
-        self.assertIn("PROMPT_MAESTRO_INVESTIGACION_v2.0.md", str(ctx.exception))
+        self.assertIn("PROMPT_MAESTRO_INVESTIGACION_v1.0.md", str(ctx.exception))
 
     def test_prompt_faltante_nunca_llama_a_la_api(self):
         # Si el Prompt Maestro no se puede cargar, no debe existir ningún
@@ -414,7 +383,7 @@ class PruebasProveedorAnthropicUsaSistemaDePrompts(unittest.TestCase):
         with (
             mock.patch(
                 "motor_investigacion.proveedor_anthropic.cargar_prompt",
-                side_effect=PromptNoEncontradoError("no se encontró PROMPT_MAESTRO_INVESTIGACION_v2.0.md"),
+                side_effect=PromptNoEncontradoError("no se encontró PROMPT_MAESTRO_INVESTIGACION_v1.0.md"),
             ),
             mock.patch("motor_investigacion.proveedor_anthropic.anthropic.Anthropic") as ClienteFalso,
         ):
@@ -622,7 +591,7 @@ class PruebasRespuestaEstructurada(unittest.TestCase):
 
     # 7: falta de campo obligatorio -> error claro.
     def test_falta_de_campo_obligatorio_produce_error_claro(self):
-        for campo in ("borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza", "poi_package"):
+        for campo in ("borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza"):
             with self.subTest(campo=campo):
                 datos = _datos_respuesta_valida()
                 del datos[campo]
@@ -1030,7 +999,7 @@ class PruebasStructuredOutputs(unittest.TestCase):
     def test_el_esquema_incluye_todos_los_campos_obligatorios(self):
         self.assertEqual(
             set(ESQUEMA_RESPUESTA_ESTRUCTURADA["required"]),
-            {"borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza", "poi_package"},
+            {"borrador_markdown", "fuentes", "contradicciones", "observaciones", "nivel_confianza"},
         )
         self.assertEqual(
             set(ESQUEMA_FUENTE["required"]),

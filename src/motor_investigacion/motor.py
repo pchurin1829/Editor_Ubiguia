@@ -9,8 +9,10 @@ from pathlib import Path
 
 from motor_investigacion import estados
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
+from motor_investigacion.poi_package import ensamblador
 from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
 from motor_investigacion.proveedor import ErrorProveedorInvestigacion, ProveedorInvestigacion
+from motor_investigacion.proveedor_etapas import ProveedorEtapas
 
 
 def ejecutar_investigacion(poi_dir: Path, proveedor: ProveedorInvestigacion, actor: str = "agent") -> dict:
@@ -158,3 +160,144 @@ def promover_a_master(poi_dir: Path, actor: str = "editor") -> tuple[dict, str]:
         raise
 
     return datos, nombre_backup
+
+
+# ===========================================================================
+# Pipeline turístico de 3 etapas (M7.2A2): Investigación -> Experiencia
+# turística -> Ensamblado. No reemplaza a ejecutar_investigacion() (que
+# sigue intacta, sección 2 del incremento) -- es un flujo nuevo,
+# paralelo, para el conocimiento granular compatible con POI_PACKAGE
+# v1.0 que ese flujo legado no produce con el proveedor real (ver
+# proveedor_anthropic_etapas.py).
+# ===========================================================================
+
+def _persistir_metricas(poi_dir: Path, metricas) -> None:
+    """Acepta tanto una única MetricasInvestigacion como una lista --
+    ETAPA 1 real hace 2 llamadas HTTP puertas adentro (ver
+    proveedor_anthropic_etapas.py) y puede necesitar persistir
+    telemetría de ambas aunque la etapa termine en error."""
+    if metricas is None:
+        return
+    lista = metricas if isinstance(metricas, list) else [metricas]
+    for una in lista:
+        adaptador_poi.registrar_metricas(poi_dir, una)
+
+
+def iniciar_pipeline_turistico(poi_dir: Path, proveedor: ProveedorEtapas) -> None:
+    """Crea research.json en BORRADOR para el pipeline turístico, si
+    todavía no existe uno. Separado de ejecutar_etapa1_investigacion()
+    para que ETAPA 1 se pueda reintentar sola (por ejemplo tras un
+    error de red) sin volver a crear el estado inicial. Lanza
+    ValueError si el POI ya tiene una investigación en curso (mismo
+    criterio que ejecutar_investigacion())."""
+    carpeta_research = adaptador_poi.asegurar_carpeta_research(poi_dir)
+    if estados.leer_estado(carpeta_research) is not None:
+        raise ValueError(
+            f"Ya existe una investigación para '{poi_dir.name}'; iniciar_pipeline_turistico() "
+            "solo aplica a investigaciones nuevas."
+        )
+    contexto = adaptador_poi.construir_contexto(poi_dir)
+    estados.crear_estado_inicial(
+        carpeta_research, entity_type=contexto.tipo_entidad, entity_id=contexto.id_entidad,
+        provider=proveedor.nombre, model=proveedor.modelo,
+    )
+    adaptador_poi.inicializar_observaciones(poi_dir)
+
+
+def ejecutar_etapa1_investigacion(poi_dir: Path, proveedor: ProveedorEtapas) -> dict:
+    """ETAPA 1. Requiere que ya exista research.json (ver
+    iniciar_pipeline_turistico()). Persiste research_knowledge.json y
+    su telemetría; nunca transiciona el estado por sí sola -- eso
+    ocurre recién al final de ETAPA 3."""
+    carpeta_research = adaptador_poi.ruta_research(poi_dir)
+    if estados.leer_estado(carpeta_research) is None:
+        raise ValueError(f"'{poi_dir.name}' no tiene research.json; llamar a iniciar_pipeline_turistico() primero.")
+
+    contexto = adaptador_poi.construir_contexto(poi_dir)
+    try:
+        resultado = proveedor.investigar_conocimiento(contexto)
+    except ErrorProveedorInvestigacion as exc:
+        _persistir_metricas(poi_dir, exc.metricas)
+        raise
+
+    _persistir_metricas(poi_dir, resultado.metricas)
+    adaptador_poi.escribir_conocimiento(poi_dir, resultado.conocimiento)
+    return resultado.conocimiento
+
+
+def ejecutar_etapa2_experiencia(poi_dir: Path, proveedor: ProveedorEtapas) -> dict:
+    """ETAPA 2. Reutiliza `research_knowledge.json` ya persistido por
+    ETAPA 1 -- nunca vuelve a llamar a `investigar_conocimiento()`
+    (M7.2A2 sección 13: reintentar ETAPA 2 no debe repetir ETAPA 1).
+    Lanza ValueError si ETAPA 1 todavía no corrió."""
+    conocimiento = adaptador_poi.leer_conocimiento(poi_dir)
+    if conocimiento is None:
+        raise ValueError(f"'{poi_dir.name}' no tiene research_knowledge.json; ejecutar ETAPA 1 primero.")
+
+    contexto = adaptador_poi.construir_contexto(poi_dir)
+    try:
+        resultado = proveedor.crear_experiencia_turistica(contexto, conocimiento)
+    except ErrorProveedorInvestigacion as exc:
+        _persistir_metricas(poi_dir, exc.metricas)
+        raise
+
+    _persistir_metricas(poi_dir, resultado.metricas)
+    adaptador_poi.escribir_experiencia(poi_dir, resultado.experiencia)
+    return resultado.experiencia
+
+
+def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
+    """ETAPA 3: código local, determinista, sin llamadas a ningún
+    proveedor de IA. Ensambla `poi_package.json` a partir de
+    `research_knowledge.json` + `research_experience.json` ya
+    persistidos, corre el validador local (nunca bloquea por sus
+    resultados -- mismo criterio que `ejecutar_investigacion()`),
+    deriva `POI_MASTER_BORRADOR.md`/`fuentes.md`/`research.json` y
+    transiciona el estado a EN_REVISION. Lanza
+    `ensamblador.ReferenciaEtapaInvalidaError` si ETAPA 2 referenció
+    algo que no existe en el conocimiento de ETAPA 1 -- en ese caso no
+    escribe ningún artefacto nuevo."""
+    carpeta_research = adaptador_poi.ruta_research(poi_dir)
+    conocimiento = adaptador_poi.leer_conocimiento(poi_dir)
+    experiencia = adaptador_poi.leer_experiencia(poi_dir)
+    if conocimiento is None or experiencia is None:
+        faltante = "research_knowledge.json" if conocimiento is None else "research_experience.json"
+        raise ValueError(f"'{poi_dir.name}' no tiene {faltante}; ejecutar las etapas anteriores primero.")
+
+    paquete = ensamblador.ensamblar_poi_package(conocimiento, experiencia)
+
+    contexto = adaptador_poi.construir_contexto(poi_dir)
+    borrador = ensamblador.derivar_borrador_markdown(paquete, contexto)
+    fuentes_md = ensamblador.derivar_fuentes_md(paquete)
+    fuentes_json = ensamblador.derivar_fuentes_legacy(paquete)
+    contradicciones_json = ensamblador.derivar_contradicciones_legacy(paquete)
+
+    adaptador_poi.escribir_poi_package(poi_dir, paquete)
+    estados.escribir_archivo_atomico(adaptador_poi.ruta_borrador_master(poi_dir), borrador)
+    estados.escribir_archivo_atomico(adaptador_poi.ruta_fuentes(poi_dir), fuentes_md)
+
+    problemas = validar_poi_package(paquete)
+    estados.registrar_evento_historial(carpeta_research, {
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+        "event": "PACKAGE_VALIDATED",
+        "actor": actor,
+        "errores": sum(1 for p in problemas if p.nivel == "ERROR"),
+        "advertencias": sum(1 for p in problemas if p.nivel == "ADVERTENCIA"),
+        "bloqueante": tiene_errores(problemas),
+    })
+
+    estados.actualizar_datos_investigacion(carpeta_research, fuentes_json, contradicciones_json)
+    return estados.cambiar_estado(carpeta_research, estados.EN_REVISION, actor=actor)
+
+
+def ejecutar_pipeline_turistico(poi_dir: Path, proveedor: ProveedorEtapas, actor: str = "agent") -> dict:
+    """Conveniencia: corre las 3 etapas en secuencia sobre un POI sin
+    investigación previa. Para reintentar solo ETAPA 2 o ETAPA 3 tras
+    un error (sección 13 del incremento), llamar directamente a
+    `ejecutar_etapa2_experiencia()`/`ejecutar_etapa3_ensamblado()` en
+    vez de esta función -- ETAPA 1 no vuelve a ejecutarse porque su
+    resultado ya quedó persistido en `research_knowledge.json`."""
+    iniciar_pipeline_turistico(poi_dir, proveedor)
+    ejecutar_etapa1_investigacion(poi_dir, proveedor)
+    ejecutar_etapa2_experiencia(poi_dir, proveedor)
+    return ejecutar_etapa3_ensamblado(poi_dir, actor=actor)

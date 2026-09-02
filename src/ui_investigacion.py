@@ -19,10 +19,11 @@ from tkinter.scrolledtext import ScrolledText
 import json
 
 from motor_investigacion import estados
+from motor_investigacion import motor
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
 from motor_investigacion.motor import ejecutar_investigacion, promover_a_master
 from motor_investigacion.poi_package.validador import validar_poi_package
-from motor_investigacion.proveedor_activo import crear_proveedor
+from motor_investigacion.proveedor_activo import crear_proveedor, crear_proveedor_etapas
 
 ARCHIVOS_RESEARCH = (
     "research.json",
@@ -32,6 +33,12 @@ ARCHIVOS_RESEARCH = (
     "historial.json",
     "poi_package.json",
 )
+
+# M7.2A2: fases visibles del pipeline turístico (sección 19: "Mostrar
+# Investigando... / Creando experiencia turística... / Validando...").
+FASE_INVESTIGANDO = "Investigando..."
+FASE_EXPERIENCIA = "Creando experiencia turística..."
+FASE_VALIDANDO = "Validando..."
 
 
 def apply_investigacion_ui(EditorClass):
@@ -53,6 +60,13 @@ def apply_investigacion_ui(EditorClass):
             state="disabled",
         )
         self.btn_investigar_poi.pack(side="left", padx=5, pady=5)
+        self.btn_pipeline_turistico = ttk.Button(
+            box,
+            text="Generar experiencia turística",
+            command=lambda: self.generar_experiencia_turistica_seleccionada(),
+            state="disabled",
+        )
+        self.btn_pipeline_turistico.pack(side="left", padx=5, pady=5)
         self.btn_revisar_investigacion = ttk.Button(
             box,
             text="Revisar investigación",
@@ -73,10 +87,12 @@ def apply_investigacion_ui(EditorClass):
         nombres = self.selected_names()
         if not nombres:
             self.btn_investigar_poi.config(state="disabled")
+            self.btn_pipeline_turistico.config(state="disabled")
             self.btn_revisar_investigacion.config(state="disabled")
             self.btn_aprobar_investigacion.config(state="disabled")
             return
         self.btn_investigar_poi.config(state="normal")
+        self.btn_pipeline_turistico.config(state="normal")
         poi_dir = self.current_city_path() / nombres[0]
         carpeta_research = adaptador_poi.ruta_research(poi_dir)
         datos = estados.leer_estado(carpeta_research)
@@ -148,6 +164,83 @@ def apply_investigacion_ui(EditorClass):
 
         self.after(150, verificar)
 
+    def generar_experiencia_turistica_seleccionada(self):
+        """Corre el pipeline turístico de 3 etapas (M7.2A2) sobre el
+        POI seleccionado, mostrando en qué fase está
+        (Investigando.../Creando experiencia turística.../Validando...,
+        sección 19 del incremento). No envía nada a UBIGUIA -- solo
+        produce los artefactos locales (research_knowledge.json,
+        research_experience.json, poi_package.json, etc.)."""
+        poi_dir = self.selected_path()
+        if not poi_dir:
+            return
+
+        carpeta_research = adaptador_poi.ruta_research(poi_dir)
+        estado_previo = estados.leer_estado(carpeta_research)
+        estado_previo_texto = estado_previo["state"] if estado_previo else "(sin investigar)"
+
+        if estado_previo is not None:
+            messagebox.showerror(
+                "Investigación ya existente",
+                f"'{poi_dir.name}' ya tiene una investigación en estado {estado_previo_texto}.\n\n"
+                "El pipeline turístico solo admite la primera investigación de un POI.",
+            )
+            return
+
+        self.btn_pipeline_turistico.config(state="disabled")
+        fase_actual = {"texto": FASE_INVESTIGANDO}
+        ventana_progreso, etiqueta_fase = _abrir_ventana_progreso_fases(self, fase_actual["texto"])
+
+        resultado = {}
+
+        def trabajar():
+            inicio = time.monotonic()
+            try:
+                proveedor = crear_proveedor_etapas()
+                motor.iniciar_pipeline_turistico(poi_dir, proveedor)
+                motor.ejecutar_etapa1_investigacion(poi_dir, proveedor)
+                fase_actual["texto"] = FASE_EXPERIENCIA
+                motor.ejecutar_etapa2_experiencia(poi_dir, proveedor)
+                fase_actual["texto"] = FASE_VALIDANDO
+                resultado["datos"] = motor.ejecutar_etapa3_ensamblado(poi_dir)
+            except Exception as exc:  # noqa: BLE001 — se reporta al editor, no se silencia
+                resultado["error"] = exc
+            resultado["duracion"] = time.monotonic() - inicio
+
+        hilo = threading.Thread(target=trabajar, daemon=True)
+        hilo.start()
+
+        def verificar():
+            if hilo.is_alive():
+                if etiqueta_fase.winfo_exists():
+                    etiqueta_fase.config(text=fase_actual["texto"])
+                self.after(150, verificar)
+                return
+
+            ventana_progreso.destroy()
+            self.btn_pipeline_turistico.config(state="normal")
+
+            if "error" in resultado:
+                messagebox.showerror("Error en el pipeline turístico", str(resultado["error"]))
+                self.update_status()
+                return
+
+            datos = resultado["datos"]
+            paquete = adaptador_poi.leer_poi_package(poi_dir)
+            problemas = validar_poi_package(paquete) if paquete else []
+            errores = sum(1 for p in problemas if p.nivel == "ERROR")
+            advertencias = sum(1 for p in problemas if p.nivel == "ADVERTENCIA")
+            messagebox.showinfo(
+                "Pipeline turístico completo",
+                f"Estado anterior: {estado_previo_texto}\n"
+                f"Estado actual: {datos['state']}\n\n"
+                f"Validación local: {errores} error(es), {advertencias} advertencia(s)\n\n"
+                f"Tiempo de ejecución: {resultado['duracion']:.1f} s",
+            )
+            self.update_status()
+
+        self.after(150, verificar)
+
     def revisar_investigacion_seleccionada(self):
         poi_dir = self.selected_path()
         if not poi_dir:
@@ -212,6 +305,7 @@ def apply_investigacion_ui(EditorClass):
     EditorClass.build_ui = build_ui
     EditorClass.update_status = update_status
     EditorClass.investigar_poi_seleccionado = investigar_poi_seleccionado
+    EditorClass.generar_experiencia_turistica_seleccionada = generar_experiencia_turistica_seleccionada
     EditorClass.revisar_investigacion_seleccionada = revisar_investigacion_seleccionada
     EditorClass.aprobar_investigacion_seleccionada = aprobar_investigacion_seleccionada
     EditorClass._investigacion_ui_applied = True
@@ -229,6 +323,25 @@ def _abrir_ventana_progreso(parent):
     y = parent.winfo_rooty() + (parent.winfo_height() - ventana.winfo_height()) // 2
     ventana.geometry(f"+{x}+{y}")
     return ventana
+
+
+def _abrir_ventana_progreso_fases(parent, texto_inicial: str):
+    """Igual que `_abrir_ventana_progreso()`, pero con una etiqueta que
+    el llamador puede actualizar (`.config(text=...)`) para reflejar en
+    qué fase del pipeline turístico está (M7.2A2 sección 19). Devuelve
+    `(ventana, etiqueta)`."""
+    ventana = tk.Toplevel(parent)
+    ventana.title("Pipeline turístico")
+    ventana.resizable(False, False)
+    ventana.transient(parent)
+    etiqueta = ttk.Label(ventana, text=texto_inicial, padding=24)
+    etiqueta.pack()
+    ventana.protocol("WM_DELETE_WINDOW", lambda: None)
+    ventana.update_idletasks()
+    x = parent.winfo_rootx() + (parent.winfo_width() - ventana.winfo_width()) // 2
+    y = parent.winfo_rooty() + (parent.winfo_height() - ventana.winfo_height()) // 2
+    ventana.geometry(f"+{x}+{y}")
+    return ventana, etiqueta
 
 
 def _abrir_ventana_revision(parent, poi_dir):
