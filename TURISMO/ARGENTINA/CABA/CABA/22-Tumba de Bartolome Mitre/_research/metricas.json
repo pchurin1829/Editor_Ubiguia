@@ -1,0 +1,263 @@
+{
+  "schema_version": "1.0",
+  "intentos": [
+    {
+      "id_intento": "bd7c1987b19f4340a7303f365f4f994e",
+      "iniciado_en": "2026-09-02T13:02:37",
+      "finalizado_en": "2026-09-02T13:03:18",
+      "duracion_ms": 41781,
+      "proveedor": "anthropic",
+      "modelo": "claude-sonnet-5",
+      "resultado": "OK",
+      "fase_error": null,
+      "codigo_error": null,
+      "mensaje_error": null,
+      "llamadas_logicas_api": 1,
+      "reintentos_transporte": 0,
+      "stop_reason": "end_turn",
+      "tokens": {
+        "entrada": 63163,
+        "salida": 1858,
+        "cache_escritura": 0,
+        "cache_lectura": 0,
+        "total_facturable_estimado": 65021
+      },
+      "busqueda_web": {
+        "solicitudes_reportadas": 3,
+        "busquedas_exitosas": 3,
+        "busquedas_con_error": 0,
+        "codigos_error": []
+      },
+      "costos_usd": {
+        "tokens_entrada": "0.126326",
+        "tokens_salida": "0.018580",
+        "cache_escritura": "0.000000",
+        "cache_lectura": "0.000000",
+        "busqueda_web": "0.030000",
+        "total_estimado": "0.174906",
+        "costo_completo": true
+      },
+      "tarifa": {
+        "moneda": "USD",
+        "modelo": "claude-sonnet-5",
+        "vigente_desde": "2026-01-01",
+        "fuente": "https://platform.claude.com/docs/en/about-claude/pricing (precio introductorio de Claude Sonnet 5, vigente hasta el 2026-08-31; consultado el 2026-07-26)"
+      }
+    },
+    {
+      "id_intento": "57d5c0d32bd746829ea4222de760fa79",
+      "iniciado_en": "2026-09-02T13:03:18",
+      "finalizado_en": "2026-09-02T13:04:16",
+      "duracion_ms": 57750,
+      "proveedor": "anthropic",
+      "modelo": "claude-sonnet-5",
+      "resultado": "OK",
+      "fase_error": null,
+      "codigo_error": null,
+      "mensaje_error": null,
+      "llamadas_logicas_api": 1,
+      "reintentos_transporte": 0,
+      "stop_reason": "end_turn",
+      "tokens": {
+        "entrada": 35197,
+        "salida": 7170,
+        "cache_escritura": 0,
+        "cache_lectura": 0,
+        "total_facturable_estimado": 42367
+      },
+      "busqueda_web": {
+        "solicitudes_reportadas": 2,
+        "busquedas_exitosas": 2,
+        "busquedas_con_error": 0,
+        "codigos_error": []
+      },
+      "costos_usd": {
+        "tokens_entrada": "0.070394",
+        "tokens_salida": "0.071700",
+        "cache_escritura": "0.000000",
+        "cache_lectura": "0.000000",
+        "busqueda_web": "0.020000",
+        "total_estimado": "0.162094",
+        "costo_completo": true
+      },
+      "tarifa": {
+        "moneda": "USD",
+        "modelo": "claude-sonnet-5",
+        "vigente_desde": "2026-01-01",
+        "fuente": "https://platform.claude.com/docs/en/about-claude/pricing (precio introductorio de Claude Sonnet 5, vigente hasta el 2026-08-31; consultado el 2026-07-26)"
+      }
+    },
+    {
+      "id_intento": "f723520d425e41b0b7302a5e906def26",
+      "iniciado_en": "2026-09-02T13:04:16",
+      "finalizado_en": "2026-09-02T13:04:31",
+      "duracion_ms": 14328,
+      "proveedor": "anthropic",
+      "modelo": "claude-sonnet-5",
+      "resultado": "OK",
+      "fase_error": null,
+      "codigo_error": null,
+      "mensaje_error": null,
+      "llamadas_logicas_api": 1,
+      "reintentos_transporte": 0,
+      "stop_reason": "end_turn",
+      "tokens": {
+        "entrada": 13111,
+        "salida": 1263,
+        "cache_escritura": 0,
+        "cache_lectura": 0,
+        "total_facturable_estimado": 14374
+      },
+      "busqueda_web": {
+        "solicitudes_reportadas": null,
+        "busquedas_exitosas": 0,
+        "busquedas_con_error": 0,
+        "codigos_error": []
+      },
+      "costos_usd": {
+        "tokens_entrada": "0.026222",
+        "tokens_salida": "0.012630",
+        "cache_escritura": "0.000000",
+        "cache_lectura": "0.000000",
+        "busqueda_web": "0.000000",
+        "total_estimado": "0.038852",
+        "costo_completo": true
+      },
+      "tarifa": {
+        "moneda": "USD",
+        "modelo": "claude-sonnet-5",
+        "vigente_desde": "2026-01-01",
+        "fuente": "https://platform.claude.com/docs/en/about-claude/pricing (precio introductorio de Claude Sonnet 5, vigente hasta el 2026-08-31; consultado el 2026-07-26)"
+      }
+    },
+    {
+      "id_intento": "7c8449b8907d4c65b331ada63291705b",
+      "iniciado_en": "2026-09-02T13:06:18",
+      "finalizado_en": "2026-09-02T13:06:48",
+      "duracion_ms": 29766,
+      "proveedor": "anthropic",
+      "modelo": "claude-sonnet-5",
+      "resultado": "OK",
+      "fase_error": null,
+      "codigo_error": null,
+      "mensaje_error": null,
+      "llamadas_logicas_api": 1,
+      "reintentos_transporte": 0,
+      "stop_reason": "end_turn",
+      "tokens": {
+        "entrada": 67062,
+        "salida": 2180,
+        "cache_escritura": 0,
+        "cache_lectura": 0,
+        "total_facturable_estimado": 69242
+      },
+      "busqueda_web": {
+        "solicitudes_reportadas": 3,
+        "busquedas_exitosas": 3,
+        "busquedas_con_error": 0,
+        "codigos_error": []
+      },
+      "costos_usd": {
+        "tokens_entrada": "0.134124",
+        "tokens_salida": "0.021800",
+        "cache_escritura": "0.000000",
+        "cache_lectura": "0.000000",
+        "busqueda_web": "0.030000",
+        "total_estimado": "0.185924",
+        "costo_completo": true
+      },
+      "tarifa": {
+        "moneda": "USD",
+        "modelo": "claude-sonnet-5",
+        "vigente_desde": "2026-01-01",
+        "fuente": "https://platform.claude.com/docs/en/about-claude/pricing (precio introductorio de Claude Sonnet 5, vigente hasta el 2026-08-31; consultado el 2026-07-26)"
+      }
+    },
+    {
+      "id_intento": "9d8de2d67ce84ac3bacc786b566ae88c",
+      "iniciado_en": "2026-09-02T13:06:48",
+      "finalizado_en": "2026-09-02T13:07:56",
+      "duracion_ms": 68421,
+      "proveedor": "anthropic",
+      "modelo": "claude-sonnet-5",
+      "resultado": "OK",
+      "fase_error": null,
+      "codigo_error": null,
+      "mensaje_error": null,
+      "llamadas_logicas_api": 1,
+      "reintentos_transporte": 0,
+      "stop_reason": "end_turn",
+      "tokens": {
+        "entrada": 36908,
+        "salida": 8505,
+        "cache_escritura": 0,
+        "cache_lectura": 0,
+        "total_facturable_estimado": 45413
+      },
+      "busqueda_web": {
+        "solicitudes_reportadas": 2,
+        "busquedas_exitosas": 2,
+        "busquedas_con_error": 0,
+        "codigos_error": []
+      },
+      "costos_usd": {
+        "tokens_entrada": "0.073816",
+        "tokens_salida": "0.085050",
+        "cache_escritura": "0.000000",
+        "cache_lectura": "0.000000",
+        "busqueda_web": "0.020000",
+        "total_estimado": "0.178866",
+        "costo_completo": true
+      },
+      "tarifa": {
+        "moneda": "USD",
+        "modelo": "claude-sonnet-5",
+        "vigente_desde": "2026-01-01",
+        "fuente": "https://platform.claude.com/docs/en/about-claude/pricing (precio introductorio de Claude Sonnet 5, vigente hasta el 2026-08-31; consultado el 2026-07-26)"
+      }
+    },
+    {
+      "id_intento": "27a9fa68b3424c439413d6f438e870b4",
+      "iniciado_en": "2026-09-02T13:08:18",
+      "finalizado_en": "2026-09-02T13:08:33",
+      "duracion_ms": 14905,
+      "proveedor": "anthropic",
+      "modelo": "claude-sonnet-5",
+      "resultado": "OK",
+      "fase_error": null,
+      "codigo_error": null,
+      "mensaje_error": null,
+      "llamadas_logicas_api": 1,
+      "reintentos_transporte": 0,
+      "stop_reason": "end_turn",
+      "tokens": {
+        "entrada": 15001,
+        "salida": 1198,
+        "cache_escritura": 0,
+        "cache_lectura": 0,
+        "total_facturable_estimado": 16199
+      },
+      "busqueda_web": {
+        "solicitudes_reportadas": null,
+        "busquedas_exitosas": 0,
+        "busquedas_con_error": 0,
+        "codigos_error": []
+      },
+      "costos_usd": {
+        "tokens_entrada": "0.030002",
+        "tokens_salida": "0.011980",
+        "cache_escritura": "0.000000",
+        "cache_lectura": "0.000000",
+        "busqueda_web": "0.000000",
+        "total_estimado": "0.041982",
+        "costo_completo": true
+      },
+      "tarifa": {
+        "moneda": "USD",
+        "modelo": "claude-sonnet-5",
+        "vigente_desde": "2026-01-01",
+        "fuente": "https://platform.claude.com/docs/en/about-claude/pricing (precio introductorio de Claude Sonnet 5, vigente hasta el 2026-08-31; consultado el 2026-07-26)"
+      }
+    }
+  ]
+}

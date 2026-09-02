@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "entity_type": "POI",
+  "entity_id": "c33864a6-828b-591f-b312-e3c1c3fc3df7",
+  "state": "EN_REVISION",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5",
+  "created_at": "2026-09-02T13:02:37",
+  "updated_at": "2026-09-02T13:08:33",
+  "approved_at": null,
+  "exported_at": null,
+  "export_zip": null,
+  "sources": [
+    {
+      "id": "src-01",
+      "title": "Cementerio de la Recoleta: Bartolomé Mitre",
+      "url": "http://recoletarhmbuenosaires.blogspot.com/2010/04/bartolome-mitre.html",
+      "site": "Recoleta RHM Buenos Aires (blog especializado)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Sitio especializado en el cementerio de la Recoleta, sin autoría institucional formal pero con datos consistentes con otras fuentes; usado como apoyo, sujeto a contraste.",
+      "contradictions": []
+    },
+    {
+      "id": "src-02",
+      "title": "Las joyas arquitectónicas del Cementerio de la Recoleta: un viaje al corazón de la belle époque porteña",
+      "url": "https://buenosaires.gob.ar/noticias/las-joyas-arquitectonicas-del-cementerio-de-la-recoleta-un-viaje-al-corazon-de-la-belle",
+      "site": "Gobierno de la Ciudad Autónoma de Buenos Aires",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "B",
+      "notes": "Fuente oficial del gobierno de la ciudad, aunque de carácter divulgativo/turístico más que académico.",
+      "contradictions": []
+    },
+    {
+      "id": "src-03",
+      "title": "Recorrido por las tumbas de los escultores más célebres del cementerio de la Recoleta",
+      "url": "https://www.lanacion.com.ar/revista-lugares/recorrido-por-las-tumbas-de-los-escultores-mas-celebres-del-cementerio-de-la-recoleta-nid09012023/",
+      "site": "La Nación (Revista Lugares)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Periodismo con autoría institucional (La Nación), enfocado en escultores; confirma autoría de Rubino en el sepulcro de Mitre.",
+      "contradictions": []
+    },
+    {
+      "id": "src-04",
+      "title": "El monumento a Bartolomé Mitre en Recoleta: arte y definición de identidad",
+      "url": "https://www.mdzol.com/sociedad/2025/5/25/el-monumento-bartolome-mitre-en-recoleta-arte-definicion-de-identidad-1211550.html",
+      "site": "MDZ Online",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Se refiere al MONUMENTO ecuestre en Plaza Mitre, no al mausoleo del Cementerio de la Recoleta; útil para no confundir ambas obras y para verificar biografías de los escultores/arquitecto.",
+      "contradictions": []
+    },
+    {
+      "id": "src-05",
+      "title": "Monumento a Bartolomé Mitre",
+      "url": "https://es.wikipedia.org/wiki/Monumento_a_Bartolom%C3%A9_Mitre",
+      "site": "Wikipedia",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "D",
+      "notes": "Contenido sin autoría verificable, usado solo como pista adicional; confirma que el monumento ecuestre (obra distinta al mausoleo) es de Calandra y Rubino.",
+      "contradictions": []
+    },
+    {
+      "id": "src-06",
+      "title": "Escultura - Bartolomé Mitre",
+      "url": "https://www.argentina.gob.ar/escultura-bartolome-mitre",
+      "site": "Argentina.gob.ar (Comisión Nacional de Monumentos, Lugares y Bienes Históricos / catálogo oficial)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "A",
+      "notes": "Fuente oficial institucional; refiere al monumento ecuestre en Plaza Mitre (obra distinta del mausoleo de Recoleta), útil para verificar biografías y roles de Calandra/Rubino/Gianotti.",
+      "contradictions": []
+    },
+    {
+      "id": "src-07",
+      "title": "Dardo Rocha y la maldición que nació con La Plata: el misterio que persiste 144 años después",
+      "url": "https://www.canal26.com/historia/2026/09/01/dardo-rocha-y-la-maldicion-que-nacio-con-la-plata-el-misterio-que-persiste-144-anos-despues/",
+      "site": "Canal 26",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Periodismo de divulgación histórica; no menciona el mausoleo de Mitre específicamente, sino el Cementerio de la Recoleta en general.",
+      "contradictions": []
+    },
+    {
+      "id": "src-08",
+      "title": "368. dardo rocha – AfterLife",
+      "url": "https://recoletacemetery.com/?p=1187",
+      "site": "Recoleta Cemetery (sitio especializado en inglés sobre el cementerio)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Fuente especializada en el cementerio; indica explícitamente que Rocha fue sepultado en la bóveda familiar Rocha, contradiciendo la idea de que estuvo en el mausoleo de Mitre.",
+      "contradictions": []
+    },
+    {
+      "id": "src-09",
+      "title": "Cripta de Dardo Rocha: misterios y odisea de la sepultura que marcó una época",
+      "url": "https://www.0221.com.ar/nota/2021-9-5-8-47-0-cripta-de-dardo-rocha-misterios-y-odisea-de-la-sepultura-que-marco-una-epoca",
+      "site": "0221 (medio de La Plata)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Confirma que Rocha fue inhumado en la bóveda familiar Rocha en Recoleta, no en el mausoleo de Mitre; refuerza la discrepancia con la afirmación turística de que estuvo en la tumba de Mitre.",
+      "contradictions": []
+    },
+    {
+      "id": "src-10",
+      "title": "Antecedentes y construcción de la cripta de Dardo Rocha y Paula Arana de Rocha en la catedral de La Plata",
+      "url": "https://repositoriosdigitales.mincyt.gob.ar/vufind/Record/CICBA_064af91f0e77fb60278d220050846219",
+      "site": "Repositorios Digitales MINCyT / CIC Buenos Aires",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "A",
+      "notes": "Fuente institucional/académica que confirma que los restos de Rocha se depositaron en la bóveda familiar Rocha, no en la de Mitre, contradiciendo cualquier vínculo directo con el mausoleo de Mitre.",
+      "contradictions": []
+    }
+  ],
+  "contradictions_detected": [
+    {
+      "topic": "Ubicación de los restos de Dardo Rocha entre 1921 y 1940",
+      "sources": [
+        "afirm-rocha-recoleta-inicial-boveda-propia",
+        "afirm-rocha-vinculo-mausoleo-mitre-no-verificado"
+      ],
+      "detail": "Algunas fuentes turísticas de divulgación general afirman o sugieren que los restos de Dardo Rocha fueron depositados temporalmente en el mausoleo de Bartolomé Mitre antes de su traslado a La Plata en 1940. Sin embargo, fuentes especializadas en el Cementerio de la Recoleta, periodísticas y un documento técnico-patrimonial (repositorio MINCyT) coinciden en que Rocha fue inhumado en la bóveda de su PROPIA familia (familia Rocha), junto a su esposa Paula Arana, y no en el mausoleo de Mitre. No se halló ninguna fuente de calidad A o B que confirme el vínculo directo con la tumba de Mitre."
+    }
+  ]
+}

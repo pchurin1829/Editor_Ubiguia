@@ -1,0 +1,543 @@
+{
+  "poi": {
+    "codigo": "poi-tumba-mitre-recoleta",
+    "tipo": "CEMENTERIO",
+    "nombre": "Tumba de Bartolomé Mitre, Cementerio de la Recoleta"
+  },
+  "obras": [
+    {
+      "codigo": "obra-mausoleo-mitre",
+      "poi_ref": "poi-tumba-mitre-recoleta",
+      "tipo": "TUMBA",
+      "nombre": "Mausoleo de Bartolomé Mitre"
+    }
+  ],
+  "elementos": [
+    {
+      "codigo": "elemento-escultura-libertad",
+      "obra_ref": "obra-mausoleo-mitre",
+      "tipo": "ESCULTURA",
+      "nombre": "Figura alegórica de la Libertad",
+      "observable": true
+    },
+    {
+      "codigo": "elemento-escultura-deber",
+      "obra_ref": "obra-mausoleo-mitre",
+      "tipo": "ESCULTURA",
+      "nombre": "Figura alegórica del Deber",
+      "observable": true
+    },
+    {
+      "codigo": "elemento-escultura-justicia",
+      "obra_ref": "obra-mausoleo-mitre",
+      "tipo": "ESCULTURA",
+      "nombre": "Figura alegórica de la Justicia",
+      "observable": true
+    },
+    {
+      "codigo": "elemento-figuras-aladas-nombre",
+      "obra_ref": "obra-mausoleo-mitre",
+      "tipo": "ELEMENTO_ARQUITECTONICO",
+      "nombre": "Figuras aladas que enmarcan el nombre de Mitre en la parte superior del mausoleo",
+      "observable": true
+    },
+    {
+      "codigo": "elemento-inscripcion-nombre-mitre",
+      "obra_ref": "obra-mausoleo-mitre",
+      "tipo": "INSCRIPCION",
+      "nombre": "Inscripción con el nombre de Bartolomé Mitre",
+      "observable": true
+    }
+  ],
+  "subelementos": [],
+  "personas": [
+    {
+      "codigo": "persona-bartolome-mitre",
+      "nombre": "Bartolomé Mitre",
+      "nombre_alternativo": "General Bartolomé Mitre",
+      "resumen_identificacion": "Militar, periodista, historiador y político argentino (1821-1906), presidente de la Nación Argentina entre 1862 y 1868, fundador del diario La Nación."
+    },
+    {
+      "codigo": "persona-delfina-vedia",
+      "nombre": "Delfina de Vedia",
+      "nombre_alternativo": "Delfina Vedia de Mitre",
+      "resumen_identificacion": "Esposa de Bartolomé Mitre, sus restos descansan también en el mismo mausoleo familiar del Cementerio de la Recoleta."
+    },
+    {
+      "codigo": "persona-eduardo-rubino",
+      "nombre": "Edoardo Rubino",
+      "nombre_alternativo": "Eduardo Rubino",
+      "resumen_identificacion": "Escultor y diseñador italiano (1871-1954), nacido en Turín, autor de las esculturas en mármol del mausoleo de Mitre en el Cementerio de la Recoleta."
+    },
+    {
+      "codigo": "persona-david-calandra",
+      "nombre": "Davide Calandra",
+      "nombre_alternativo": "David Calandra",
+      "resumen_identificacion": "Escultor italiano (1856-1915) de la escuela turinesa, contratado inicialmente para el monumento a Mitre; su temprana muerte hizo que Rubino continuara la obra."
+    },
+    {
+      "codigo": "persona-eduardo-gianotti",
+      "nombre": "Eduardo Gianotti",
+      "nombre_alternativo": "Edoardo Gianotti",
+      "resumen_identificacion": "Arquitecto de origen italiano que proyectó el pedestal del monumento a Bartolomé Mitre (obra distinta, en la actual Plaza Mitre, no debe confundirse con el mausoleo de Recoleta)."
+    },
+    {
+      "codigo": "persona-dardo-rocha",
+      "nombre": "Dardo Rocha",
+      "nombre_alternativo": "Juan José Dardo Rocha",
+      "resumen_identificacion": "Militar, político y fundador de la ciudad de La Plata (1838-1921); según algunas fuentes turísticas sus restos fueron depositados temporalmente en el mausoleo de Mitre antes de ser trasladados a La Plata, dato que presenta discrepancias con otras fuentes."
+    }
+  ],
+  "simbolos": [
+    {
+      "codigo": "simbolo-libertad-alegorica",
+      "nombre": "Alegoría de la Libertad",
+      "descripcion_general": "Figura femenina que personifica la Libertad, motivo recurrente en el arte funerario y monumental de fines del siglo XIX y principios del XX, asociado a ideales republicanos y de emancipación."
+    },
+    {
+      "codigo": "simbolo-figura-alada",
+      "nombre": "Figura alada",
+      "descripcion_general": "Motivo iconográfico de figura con alas, frecuente en el arte funerario como representación de la Fama, la Victoria o de genios protectores que enmarcan inscripciones conmemorativas."
+    }
+  ],
+  "relaciones": [
+    {
+      "codigo": "rel-mitre-enterrado",
+      "tipo": "ENTERRADO_EN",
+      "origen_ref": "persona-bartolome-mitre",
+      "destino_ref": "obra-mausoleo-mitre"
+    },
+    {
+      "codigo": "rel-delfina-enterrada",
+      "tipo": "ENTERRADO_EN",
+      "origen_ref": "persona-delfina-vedia",
+      "destino_ref": "obra-mausoleo-mitre"
+    },
+    {
+      "codigo": "rel-escultura-libertad-representa",
+      "tipo": "REPRESENTA",
+      "origen_ref": "elemento-escultura-libertad",
+      "destino_ref": "simbolo-libertad-alegorica"
+    },
+    {
+      "codigo": "rel-figuras-aladas-representa",
+      "tipo": "REPRESENTA",
+      "origen_ref": "elemento-figuras-aladas-nombre",
+      "destino_ref": "simbolo-figura-alada"
+    }
+  ],
+  "fuentes": [
+    {
+      "codigo": "fuente-recoleta-blogspot-mitre",
+      "tipo_fuente": "WEB",
+      "titulo": "Cementerio de la Recoleta: Bartolomé Mitre",
+      "autor_institucion": "Recoleta RHM Buenos Aires (blog especializado)",
+      "url": "http://recoletarhmbuenosaires.blogspot.com/2010/04/bartolome-mitre.html",
+      "referencia": "Entrada de blog dedicada a la bóveda de Bartolomé Mitre en el Cementerio de la Recoleta",
+      "fecha": {
+        "anio": 2010,
+        "mes": 4,
+        "dia": null
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Sitio especializado en el cementerio de la Recoleta, sin autoría institucional formal pero con datos consistentes con otras fuentes; usado como apoyo, sujeto a contraste."
+    },
+    {
+      "codigo": "fuente-buenosaires-gob-joyas-recoleta",
+      "tipo_fuente": "OFICIAL_INSTITUCIONAL",
+      "titulo": "Las joyas arquitectónicas del Cementerio de la Recoleta: un viaje al corazón de la belle époque porteña",
+      "autor_institucion": "Gobierno de la Ciudad Autónoma de Buenos Aires",
+      "url": "https://buenosaires.gob.ar/noticias/las-joyas-arquitectonicas-del-cementerio-de-la-recoleta-un-viaje-al-corazon-de-la-belle",
+      "referencia": "Nota institucional sobre mausoleos destacados del Cementerio de la Recoleta, incluyendo el de Mitre",
+      "fecha": {
+        "anio": null,
+        "mes": null,
+        "dia": null
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "B",
+      "notas": "Fuente oficial del gobierno de la ciudad, aunque de carácter divulgativo/turístico más que académico."
+    },
+    {
+      "codigo": "fuente-lanacion-escultores-recoleta",
+      "tipo_fuente": "PRENSA",
+      "titulo": "Recorrido por las tumbas de los escultores más célebres del cementerio de la Recoleta",
+      "autor_institucion": "La Nación (Revista Lugares)",
+      "url": "https://www.lanacion.com.ar/revista-lugares/recorrido-por-las-tumbas-de-los-escultores-mas-celebres-del-cementerio-de-la-recoleta-nid09012023/",
+      "referencia": "Artículo periodístico sobre escultores destacados del Cementerio de la Recoleta, menciona el sepulcro de Mitre obra de Edoardo Rubino",
+      "fecha": {
+        "anio": 2023,
+        "mes": 1,
+        "dia": 9
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Periodismo con autoría institucional (La Nación), enfocado en escultores; confirma autoría de Rubino en el sepulcro de Mitre."
+    },
+    {
+      "codigo": "fuente-mdzol-monumento-mitre",
+      "tipo_fuente": "PRENSA",
+      "titulo": "El monumento a Bartolomé Mitre en Recoleta: arte y definición de identidad",
+      "autor_institucion": "MDZ Online",
+      "url": "https://www.mdzol.com/sociedad/2025/5/25/el-monumento-bartolome-mitre-en-recoleta-arte-definicion-de-identidad-1211550.html",
+      "referencia": "Artículo sobre el monumento ecuestre a Mitre en Plaza Mitre (obra distinta del mausoleo), detalla la participación de Calandra, Rubino y Gianotti",
+      "fecha": {
+        "anio": 2025,
+        "mes": 5,
+        "dia": 25
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Se refiere al MONUMENTO ecuestre en Plaza Mitre, no al mausoleo del Cementerio de la Recoleta; útil para no confundir ambas obras y para verificar biografías de los escultores/arquitecto."
+    },
+    {
+      "codigo": "fuente-wikipedia-monumento-mitre",
+      "tipo_fuente": "WEB",
+      "titulo": "Monumento a Bartolomé Mitre",
+      "autor_institucion": "Wikipedia",
+      "url": "https://es.wikipedia.org/wiki/Monumento_a_Bartolom%C3%A9_Mitre",
+      "referencia": "Artículo enciclopédico sobre el monumento ecuestre a Mitre en Plaza Mitre",
+      "fecha": {
+        "anio": 2025,
+        "mes": 9,
+        "dia": 16
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "D",
+      "notas": "Contenido sin autoría verificable, usado solo como pista adicional; confirma que el monumento ecuestre (obra distinta al mausoleo) es de Calandra y Rubino."
+    },
+    {
+      "codigo": "fuente-argentina-gob-escultura-mitre",
+      "tipo_fuente": "OFICIAL_INSTITUCIONAL",
+      "titulo": "Escultura - Bartolomé Mitre",
+      "autor_institucion": "Argentina.gob.ar (Comisión Nacional de Monumentos, Lugares y Bienes Históricos / catálogo oficial)",
+      "url": "https://www.argentina.gob.ar/escultura-bartolome-mitre",
+      "referencia": "Ficha oficial sobre el monumento ecuestre a Mitre, con descripción técnica de materiales y autoría",
+      "fecha": {
+        "anio": 2024,
+        "mes": 9,
+        "dia": 20
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "A",
+      "notas": "Fuente oficial institucional; refiere al monumento ecuestre en Plaza Mitre (obra distinta del mausoleo de Recoleta), útil para verificar biografías y roles de Calandra/Rubino/Gianotti."
+    },
+    {
+      "codigo": "fuente-canal26-dardo-rocha",
+      "tipo_fuente": "PRENSA",
+      "titulo": "Dardo Rocha y la maldición que nació con La Plata: el misterio que persiste 144 años después",
+      "autor_institucion": "Canal 26",
+      "url": "https://www.canal26.com/historia/2026/09/01/dardo-rocha-y-la-maldicion-que-nacio-con-la-plata-el-misterio-que-persiste-144-anos-despues/",
+      "referencia": "Artículo sobre Dardo Rocha, detalla que sus restos fueron depositados inicialmente en el Cementerio de la Recoleta antes de ser trasladados a la Catedral de La Plata en 1940",
+      "fecha": {
+        "anio": 2026,
+        "mes": 9,
+        "dia": 1
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Periodismo de divulgación histórica; no menciona el mausoleo de Mitre específicamente, sino el Cementerio de la Recoleta en general."
+    },
+    {
+      "codigo": "fuente-recoletacemetery-dardo-rocha",
+      "tipo_fuente": "WEB",
+      "titulo": "368. dardo rocha – AfterLife",
+      "autor_institucion": "Recoleta Cemetery (sitio especializado en inglés sobre el cementerio)",
+      "url": "https://recoletacemetery.com/?p=1187",
+      "referencia": "Ficha biográfica de Dardo Rocha en el contexto del Cementerio de la Recoleta, detalla que fue inhumado en la bóveda familiar Rocha, no en la de Mitre",
+      "fecha": {
+        "anio": null,
+        "mes": null,
+        "dia": null
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Fuente especializada en el cementerio; indica explícitamente que Rocha fue sepultado en la bóveda familiar Rocha, contradiciendo la idea de que estuvo en el mausoleo de Mitre."
+    },
+    {
+      "codigo": "fuente-0221-cripta-dardo-rocha",
+      "tipo_fuente": "PRENSA",
+      "titulo": "Cripta de Dardo Rocha: misterios y odisea de la sepultura que marcó una época",
+      "autor_institucion": "0221 (medio de La Plata)",
+      "url": "https://www.0221.com.ar/nota/2021-9-5-8-47-0-cripta-de-dardo-rocha-misterios-y-odisea-de-la-sepultura-que-marco-una-epoca",
+      "referencia": "Artículo periodístico sobre el traslado de los restos de Dardo Rocha desde la bóveda familiar en Recoleta hasta la Catedral de La Plata en 1940",
+      "fecha": {
+        "anio": 2021,
+        "mes": 9,
+        "dia": 5
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Confirma que Rocha fue inhumado en la bóveda familiar Rocha en Recoleta, no en el mausoleo de Mitre; refuerza la discrepancia con la afirmación turística de que estuvo en la tumba de Mitre."
+    },
+    {
+      "codigo": "fuente-repositorio-mincyt-cripta-rocha",
+      "tipo_fuente": "OFICIAL_INSTITUCIONAL",
+      "titulo": "Antecedentes y construcción de la cripta de Dardo Rocha y Paula Arana de Rocha en la catedral de La Plata",
+      "autor_institucion": "Repositorios Digitales MINCyT / CIC Buenos Aires",
+      "url": "https://repositoriosdigitales.mincyt.gob.ar/vufind/Record/CICBA_064af91f0e77fb60278d220050846219",
+      "referencia": "Documento técnico-patrimonial sobre la cripta de Dardo Rocha, detalla que sus restos se depositaron inicialmente en la bóveda de la familia Rocha en Recoleta",
+      "fecha": {
+        "anio": null,
+        "mes": null,
+        "dia": null
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "A",
+      "notas": "Fuente institucional/académica que confirma que los restos de Rocha se depositaron en la bóveda familiar Rocha, no en la de Mitre, contradiciendo cualquier vínculo directo con el mausoleo de Mitre."
+    }
+  ],
+  "evidencias": [
+    {
+      "codigo": "ev-rubino-esculturas-mitre-blog",
+      "fuente_ref": "fuente-recoleta-blogspot-mitre",
+      "tipo": "DOCUMENTO",
+      "detalle": "El texto describe que las esculturas del mausoleo, ejecutadas en mármol por Edoardo Rubino, representan 'La Libertad' en el centro, flanqueada por 'El Deber' y 'La Justicia', y que en la parte superior el nombre del prócer está enmarcado entre figuras aladas.",
+      "ubicacion_en_fuente": "Cuerpo principal del artículo, descripción del mausoleo de Mitre"
+    },
+    {
+      "codigo": "ev-delfina-vedia-blog",
+      "fuente_ref": "fuente-recoleta-blogspot-mitre",
+      "tipo": "DOCUMENTO",
+      "detalle": "El texto indica que en el mausoleo de Mitre 'descansan también los restos de su esposa Delfina de Vedia'.",
+      "ubicacion_en_fuente": "Cuerpo principal del artículo"
+    },
+    {
+      "codigo": "ev-buenosaires-gob-alegorias",
+      "fuente_ref": "fuente-buenosaires-gob-joyas-recoleta",
+      "tipo": "DOCUMENTO",
+      "detalle": "La nota institucional confirma que las obras de mármol del mausoleo de Mitre, realizadas por Eduardo Rubino, representan 'La libertad', 'El deber' y 'La justicia', enmarcando el nombre del prócer entre figuras aladas en la parte superior.",
+      "ubicacion_en_fuente": "Sección dedicada al mausoleo de Bartolomé Mitre"
+    },
+    {
+      "codigo": "ev-lanacion-rubino-sepulcro",
+      "fuente_ref": "fuente-lanacion-escultores-recoleta",
+      "tipo": "DOCUMENTO",
+      "detalle": "El artículo atribuye explícitamente el 'Sepulcro de Bartolomé Mitre' a Edoardo Rubino, en el contexto de un recorrido por escultores destacados de la Recoleta.",
+      "ubicacion_en_fuente": "Pie de foto e introducción del artículo"
+    },
+    {
+      "codigo": "ev-mdzol-calandra-rubino-monumento",
+      "fuente_ref": "fuente-mdzol-monumento-mitre",
+      "tipo": "DOCUMENTO",
+      "detalle": "El artículo detalla que se contrató directamente a Davide Calandra para el monumento ecuestre a Mitre, y que tras su fallecimiento se sumó Eduardo Rubino como colaborador en bajorrelieves y elementos alegóricos.",
+      "ubicacion_en_fuente": "Párrafo sobre la contratación de los escultores del monumento en Plaza Mitre"
+    },
+    {
+      "codigo": "ev-mdzol-gianotti-pedestal",
+      "fuente_ref": "fuente-mdzol-monumento-mitre",
+      "tipo": "DOCUMENTO",
+      "detalle": "El texto indica que el pedestal del monumento ecuestre a Mitre, rodeado de figuras de mármol de Carrara, 'fue proyectado por el arquitecto Eduardo Gianotti, de origen italiano'.",
+      "ubicacion_en_fuente": "Párrafo sobre el diseño del pedestal del monumento en Plaza Mitre"
+    },
+    {
+      "codigo": "ev-wikipedia-calandra-rubino",
+      "fuente_ref": "fuente-wikipedia-monumento-mitre",
+      "tipo": "DOCUMENTO",
+      "detalle": "El artículo confirma que el monumento ecuestre a Mitre en Plaza Mitre 'es obra de los escultores italianos David Calandra y Edoardo Rubino'.",
+      "ubicacion_en_fuente": "Introducción del artículo"
+    },
+    {
+      "codigo": "ev-argentinagob-calandra-rubino",
+      "fuente_ref": "fuente-argentina-gob-escultura-mitre",
+      "tipo": "DOCUMENTO",
+      "detalle": "La ficha oficial atribuye la autoría del monumento ecuestre a 'CALANDRA, David y RUBINO, Eduardo', describiendo las figuras alegóricas del basamento (Victoria, Valor Militar, Familia, Valor Civil, Angustia).",
+      "ubicacion_en_fuente": "Ficha de datos del monumento, campo 'Artista' y 'Descripción'"
+    },
+    {
+      "codigo": "ev-canal26-rocha-recoleta-inicial",
+      "fuente_ref": "fuente-canal26-dardo-rocha",
+      "tipo": "DOCUMENTO",
+      "detalle": "El artículo indica que tras la muerte de Dardo Rocha en 1921 'sus restos fueron depositados inicialmente en el Cementerio de la Recoleta' antes de trasladarse a La Plata en 1940.",
+      "ubicacion_en_fuente": "Sección biográfica sobre la muerte y traslado de los restos de Rocha"
+    },
+    {
+      "codigo": "ev-recoletacemetery-rocha-boveda-familiar",
+      "fuente_ref": "fuente-recoletacemetery-dardo-rocha",
+      "tipo": "DOCUMENTO",
+      "detalle": "El texto en inglés especifica que la voluntad de Rocha establecía ser enterrado 'in the family vault in Recoleta alongside his wife', es decir la bóveda de la familia Rocha, no la de Mitre.",
+      "ubicacion_en_fuente": "Sección biográfica sobre el entierro de Dardo Rocha"
+    },
+    {
+      "codigo": "ev-0221-rocha-boveda-familiar",
+      "fuente_ref": "fuente-0221-cripta-dardo-rocha",
+      "tipo": "DOCUMENTO",
+      "detalle": "El artículo periodístico afirma que los restos de Rocha 'fueron inmediatamente inhumados en la bóveda familiar del cementerio de la Recoleta', identificándola como la bóveda de su propia familia.",
+      "ubicacion_en_fuente": "Párrafo inicial sobre el fallecimiento y sepultura de Rocha"
+    },
+    {
+      "codigo": "ev-mincyt-rocha-boveda-familia-rocha",
+      "fuente_ref": "fuente-repositorio-mincyt-cripta-rocha",
+      "tipo": "DOCUMENTO",
+      "detalle": "El documento técnico-patrimonial establece que los restos de Rocha 'se depositaron en el Cementerio de la Recoleta en la bóveda de la familia Rocha junto a los de su esposa'.",
+      "ubicacion_en_fuente": "Sección de antecedentes históricos del documento"
+    }
+  ],
+  "afirmaciones": [
+    {
+      "codigo": "afirm-esculturas-rubino-libertad-deber-justicia",
+      "entidad_ref": "elemento-escultura-libertad",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Las esculturas de mármol del mausoleo de Mitre, obra de Edoardo Rubino, representan a 'La Libertad' en el centro, flanqueada por 'El Deber' y 'La Justicia'.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-rubino-esculturas-mitre-blog",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-buenosaires-gob-alegorias",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-lanacion-rubino-sepulcro",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-figuras-aladas-nombre-mitre",
+      "entidad_ref": "elemento-figuras-aladas-nombre",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "En la parte superior del mausoleo, el nombre de Bartolomé Mitre se encuentra enmarcado entre figuras aladas.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-rubino-esculturas-mitre-blog",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-buenosaires-gob-alegorias",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-delfina-enterrada-mausoleo",
+      "entidad_ref": "persona-delfina-vedia",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "En el mausoleo de Bartolomé Mitre en el Cementerio de la Recoleta descansan también los restos de su esposa, Delfina de Vedia.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-delfina-vedia-blog",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-rubino-autor-esculturas-mausoleo",
+      "entidad_ref": "persona-eduardo-rubino",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Edoardo Rubino, escultor italiano nacido en Turín, es el autor de las esculturas de mármol del mausoleo de Bartolomé Mitre en el Cementerio de la Recoleta.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-rubino-esculturas-mitre-blog",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-lanacion-rubino-sepulcro",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-buenosaires-gob-alegorias",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-calandra-rubino-monumento-distinto",
+      "entidad_ref": "persona-david-calandra",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "David (Davide) Calandra fue contratado inicialmente para el monumento ecuestre a Mitre (obra distinta, ubicada en la actual Plaza Mitre); tras su fallecimiento en 1915, Eduardo Rubino continuó y completó ese proyecto como colaborador en bajorrelieves y elementos alegóricos.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-mdzol-calandra-rubino-monumento",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-wikipedia-calandra-rubino",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-argentinagob-calandra-rubino",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-gianotti-pedestal-monumento-no-mausoleo",
+      "entidad_ref": "persona-eduardo-gianotti",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Eduardo Gianotti, arquitecto de origen italiano, proyectó el pedestal del monumento ecuestre a Mitre en la Plaza Mitre; esta es una obra distinta y no debe confundirse con el mausoleo del Cementerio de la Recoleta.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-mdzol-gianotti-pedestal",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-rocha-recoleta-inicial-boveda-propia",
+      "entidad_ref": "persona-dardo-rocha",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Tras su muerte en 1921, los restos de Dardo Rocha fueron depositados inicialmente en el Cementerio de la Recoleta, en la bóveda de su propia familia (familia Rocha) junto a los de su esposa Paula Arana, y no en el mausoleo de Bartolomé Mitre.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-canal26-rocha-recoleta-inicial",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-recoletacemetery-rocha-boveda-familiar",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-0221-rocha-boveda-familiar",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-mincyt-rocha-boveda-familia-rocha",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-rocha-vinculo-mausoleo-mitre-no-verificado",
+      "entidad_ref": "persona-dardo-rocha",
+      "tipo": "HECHO_DISPUTADO",
+      "texto": "No se encontró respaldo en fuentes confiables de que los restos de Dardo Rocha hayan sido depositados temporalmente en el mausoleo de Bartolomé Mitre; toda la evidencia disponible indica que estuvieron en la bóveda propia de la familia Rocha en el Cementerio de la Recoleta antes de su traslado a La Plata en 1940.",
+      "certeza": "MEDIA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-recoletacemetery-rocha-boveda-familiar",
+          "stance": "CONTRADICE"
+        },
+        {
+          "evidencia_ref": "ev-0221-rocha-boveda-familiar",
+          "stance": "CONTRADICE"
+        },
+        {
+          "evidencia_ref": "ev-mincyt-rocha-boveda-familia-rocha",
+          "stance": "CONTRADICE"
+        }
+      ]
+    }
+  ],
+  "discrepancias": [
+    {
+      "codigo": "disc-rocha-boveda-mitre-o-propia",
+      "tema": "Ubicación de los restos de Dardo Rocha entre 1921 y 1940",
+      "detalle": "Algunas fuentes turísticas de divulgación general afirman o sugieren que los restos de Dardo Rocha fueron depositados temporalmente en el mausoleo de Bartolomé Mitre antes de su traslado a La Plata en 1940. Sin embargo, fuentes especializadas en el Cementerio de la Recoleta, periodísticas y un documento técnico-patrimonial (repositorio MINCyT) coinciden en que Rocha fue inhumado en la bóveda de su PROPIA familia (familia Rocha), junto a su esposa Paula Arana, y no en el mausoleo de Mitre. No se halló ninguna fuente de calidad A o B que confirme el vínculo directo con la tumba de Mitre.",
+      "estado": "ABIERTA",
+      "afirmaciones_ref": [
+        "afirm-rocha-recoleta-inicial-boveda-propia",
+        "afirm-rocha-vinculo-mausoleo-mitre-no-verificado"
+      ]
+    }
+  ]
+}

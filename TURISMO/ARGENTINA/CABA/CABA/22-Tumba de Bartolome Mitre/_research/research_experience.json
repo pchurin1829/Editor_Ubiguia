@@ -1,0 +1,69 @@
+{
+  "contenidos": [
+    {
+      "codigo": "contenido-principal-mausoleo-mitre",
+      "entidad_ref": "obra-mausoleo-mitre",
+      "tipo": "PRINCIPAL",
+      "titulo": null,
+      "texto": {
+        "es": "Este es el mausoleo de Bartolomé Mitre, militar, periodista, historiador y presidente argentino entre 1862 y 1868, fundador del diario La Nación. Junto a él descansan los restos de su esposa, Delfina de Vedia. La tumba está coronada por tres figuras de mármol: en el centro, la Libertad, flanqueada por el Deber y la Justicia, obra del escultor italiano Edoardo Rubino. Más arriba, el nombre de Mitre aparece enmarcado por un par de figuras aladas, un motivo clásico del arte funerario para honrar a los grandes hombres."
+      },
+      "orden": 1,
+      "afirmaciones_ref": [
+        "afirm-esculturas-rubino-libertad-deber-justicia",
+        "afirm-delfina-enterrada-mausoleo",
+        "afirm-figuras-aladas-nombre-mitre"
+      ]
+    },
+    {
+      "codigo": "saber-mas-esculturas-rubino",
+      "entidad_ref": "obra-mausoleo-mitre",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "El escultor de la Libertad"
+      },
+      "texto": {
+        "es": "Las tres esculturas de mármol que rodean la tumba de Mitre son obra de Edoardo Rubino, escultor italiano nacido en Turín en 1871. Rubino trabajó también en el gran monumento ecuestre a Mitre que hoy se encuentra en la Plaza Mitre, aunque esa es una obra completamente distinta a este mausoleo. Allí colaboró junto a otro escultor, David Calandra, quien murió antes de terminar el proyecto, dejando a Rubino a cargo de completarlo."
+      },
+      "orden": 1,
+      "afirmaciones_ref": [
+        "afirm-rubino-autor-esculturas-mausoleo",
+        "afirm-calandra-rubino-monumento-distinto"
+      ]
+    }
+  ],
+  "juegos_observacion": [
+    {
+      "codigo": "juego-encontrar-tres-figuras",
+      "entidad_ref": "obra-mausoleo-mitre",
+      "tipo": "ENCONTRAR",
+      "consigna": {
+        "es": "Mirá bien la tumba: ¿podés identificar las tres figuras de mármol y adivinar qué representa cada una?"
+      },
+      "pista": {
+        "es": "La del centro sostiene algo relacionado con la libertad; las otras dos representan valores como la justicia y el deber."
+      },
+      "explicacion_post_respuesta": {
+        "es": "En el centro está la Libertad, y a los costados el Deber y la Justicia, todas obra del escultor Edoardo Rubino."
+      },
+      "orden": 1,
+      "zonas_imagen_ref": []
+    },
+    {
+      "codigo": "juego-encontrar-figuras-aladas",
+      "entidad_ref": "elemento-figuras-aladas-nombre",
+      "tipo": "ENCONTRAR",
+      "consigna": {
+        "es": "Buscá en la parte más alta del mausoleo: ¿ves las figuras con alas que enmarcan el nombre de Mitre?"
+      },
+      "pista": {
+        "es": "Están justo arriba, a los lados del nombre grabado."
+      },
+      "explicacion_post_respuesta": {
+        "es": "Son figuras aladas, un símbolo típico del arte funerario de la época que suele representar la fama o la gloria eterna."
+      },
+      "orden": 2,
+      "zonas_imagen_ref": []
+    }
+  ]
+}
