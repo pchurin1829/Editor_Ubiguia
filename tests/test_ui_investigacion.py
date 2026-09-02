@@ -31,6 +31,7 @@ from motor_investigacion import estados  # noqa: E402
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi  # noqa: E402
 from motor_investigacion.motor import ejecutar_investigacion, promover_a_master  # noqa: E402
 from motor_investigacion.proveedor_simulado import ProveedorInvestigacionSimulado  # noqa: E402
+from motor_investigacion import ubiguia_client  # noqa: E402
 
 
 def _crear_poi_de_prueba(base_dir: Path) -> Path:
@@ -458,6 +459,168 @@ class PruebasVentanaRevision(unittest.TestCase):
         self.addCleanup(self.editor.ventana_revision.destroy)
         self.assertIsNotNone(self.editor.ventana_revision.resumen_datos)
         self.assertEqual(self.editor.ventana_revision.resumen_datos["state"], estados.EN_REVISION)
+
+
+class PruebasIntegracionUbiguia(unittest.TestCase):
+    """M7.2B: botones "Validar en UBIGUIA"/"Guardar en UBIGUIA" en la
+    ventana de revisión. Todas mockean `crear_cliente_desde_env` --
+    ninguna llama a la red real ni requiere UBIGUIA levantado."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._raiz = tk.Tk()
+        cls._raiz.withdraw()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._raiz.destroy()
+        gc.collect()
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.poi_dir = _crear_poi_investigado(Path(self._tmp.name))
+        self.editor = EditorFalso(self._raiz, self.poi_dir)
+        self.addCleanup(self.editor.destroy)
+        self.editor.seleccionar_poi_de_prueba()
+        self.editor.update_status()
+        self.editor.revisar_investigacion_seleccionada()
+        self.addCleanup(self.editor.ventana_revision.destroy)
+        self.ventana = self.editor.ventana_revision
+
+    def _esperar_boton_habilitado(self, boton, timeout=5.0):
+        inicio = time.monotonic()
+        while time.monotonic() - inicio < timeout:
+            self.editor.update()
+            if str(boton["state"]) == "normal":
+                return
+            time.sleep(0.02)
+        raise AssertionError("El botón no volvió a habilitarse a tiempo.")
+
+    def test_botones_visibles_y_estado_inicial(self):
+        self.assertTrue(hasattr(self.ventana, "btn_validar_ubiguia"))
+        self.assertTrue(hasattr(self.ventana, "btn_guardar_ubiguia"))
+        self.assertEqual(self.ventana.estado_ubiguia_var.get(), ui_investigacion.ESTADO_UBIGUIA_NO_VALIDADO)
+
+    def test_validar_exitoso_actualiza_estado_a_validado(self):
+        cliente_falso = mock.Mock()
+        cliente_falso.validar_poi_package.return_value = ubiguia_client.ResultadoIngesta(
+            success=True, poi_codigo="poi-x", created=1, updated=0, reused=2,
+        )
+        with (
+            mock.patch.object(ui_investigacion, "crear_cliente_desde_env", return_value=cliente_falso),
+            mock.patch.object(ui_investigacion.messagebox, "showinfo") as mock_showinfo,
+        ):
+            self.ventana.btn_validar_ubiguia.invoke()
+            self._esperar_boton_habilitado(self.ventana.btn_validar_ubiguia)
+        self.assertEqual(self.ventana.estado_ubiguia_var.get(), ui_investigacion.ESTADO_UBIGUIA_VALIDADO)
+        mock_showinfo.assert_called_once()
+        cliente_falso.guardar_poi_package.assert_not_called()
+
+    def test_validar_con_error_remoto_de_negocio_muestra_error_legible(self):
+        cliente_falso = mock.Mock()
+        cliente_falso.validar_poi_package.return_value = ubiguia_client.ResultadoIngesta(
+            success=False, poi_codigo=None, created=0, updated=0, reused=0,
+            errors=[ubiguia_client.ErrorIngesta(path="poi", code="UNKNOWN_CATALOG_CODE", message="'PLAZA' no existe en tipos_poi.")],
+        )
+        with (
+            mock.patch.object(ui_investigacion, "crear_cliente_desde_env", return_value=cliente_falso),
+            mock.patch.object(ui_investigacion.messagebox, "showerror") as mock_showerror,
+        ):
+            self.ventana.btn_validar_ubiguia.invoke()
+            self._esperar_boton_habilitado(self.ventana.btn_validar_ubiguia)
+        self.assertEqual(self.ventana.estado_ubiguia_var.get(), ui_investigacion.ESTADO_UBIGUIA_ERROR)
+        mock_showerror.assert_called_once()
+        mensaje = mock_showerror.call_args[0][1]
+        self.assertIn("PLAZA", mensaje)
+        self.assertIn("UNKNOWN_CATALOG_CODE", mensaje)  # detalle técnico no oculto
+
+    def test_validar_con_error_de_transporte_muestra_error(self):
+        cliente_falso = mock.Mock()
+        cliente_falso.validar_poi_package.side_effect = ubiguia_client.ErrorClienteUbiguia("UBIGUIA no está disponible.")
+        with (
+            mock.patch.object(ui_investigacion, "crear_cliente_desde_env", return_value=cliente_falso),
+            mock.patch.object(ui_investigacion.messagebox, "showerror") as mock_showerror,
+        ):
+            self.ventana.btn_validar_ubiguia.invoke()
+            self._esperar_boton_habilitado(self.ventana.btn_validar_ubiguia)
+        self.assertEqual(self.ventana.estado_ubiguia_var.get(), ui_investigacion.ESTADO_UBIGUIA_ERROR)
+        mock_showerror.assert_called_once()
+
+    def test_validar_con_error_de_configuracion_muestra_error(self):
+        with (
+            mock.patch.object(
+                ui_investigacion, "crear_cliente_desde_env",
+                side_effect=ubiguia_client.ErrorConfiguracionUbiguia("Falta configurar UBIGUIA_API_URL."),
+            ),
+            mock.patch.object(ui_investigacion.messagebox, "showerror") as mock_showerror,
+        ):
+            self.ventana.btn_validar_ubiguia.invoke()
+            self._esperar_boton_habilitado(self.ventana.btn_validar_ubiguia)
+        mock_showerror.assert_called_once()
+
+    def test_guardar_pide_confirmacion_con_resumen_simple(self):
+        cliente_falso = mock.Mock()
+        cliente_falso.validar_poi_package.return_value = ubiguia_client.ResultadoIngesta(success=True, poi_codigo="poi-x", created=0, updated=0, reused=1)
+        cliente_falso.guardar_poi_package.return_value = ubiguia_client.ResultadoIngesta(success=True, poi_codigo="poi-x", created=14, updated=0, reused=3)
+        with (
+            mock.patch.object(ui_investigacion, "crear_cliente_desde_env", return_value=cliente_falso),
+            mock.patch.object(ui_investigacion.messagebox, "askyesno", return_value=True) as mock_askyesno,
+            mock.patch.object(ui_investigacion.messagebox, "showinfo"),
+        ):
+            self.ventana.btn_guardar_ubiguia.invoke()
+            self._esperar_boton_habilitado(self.ventana.btn_guardar_ubiguia)
+        mock_askyesno.assert_called_once()
+        resumen = mock_askyesno.call_args[0][1]
+        self.assertNotIn("poi_codigo", resumen)  # sin identificadores técnicos
+        self.assertNotRegex(resumen, r"\bid\b")  # sin "id" como palabra suelta (PostgreSQL)
+        self.assertIn("Principal", resumen)
+
+    def test_guardar_cancelado_por_el_usuario_no_llama_al_backend(self):
+        with (
+            mock.patch.object(ui_investigacion, "crear_cliente_desde_env") as mock_crear_cliente,
+            mock.patch.object(ui_investigacion.messagebox, "askyesno", return_value=False) as mock_askyesno,
+        ):
+            self.ventana.btn_guardar_ubiguia.invoke()
+            self.editor.update()
+        mock_askyesno.assert_called_once()
+        mock_crear_cliente.assert_not_called()
+        self.assertEqual(self.ventana.estado_ubiguia_var.get(), ui_investigacion.ESTADO_UBIGUIA_NO_VALIDADO)
+
+    def test_guardar_exitoso_valida_remoto_antes_de_persistir(self):
+        cliente_falso = mock.Mock()
+        cliente_falso.validar_poi_package.return_value = ubiguia_client.ResultadoIngesta(success=True, poi_codigo="poi-x", created=0, updated=0, reused=1)
+        cliente_falso.guardar_poi_package.return_value = ubiguia_client.ResultadoIngesta(success=True, poi_codigo="poi-x", created=14, updated=0, reused=3)
+        with (
+            mock.patch.object(ui_investigacion, "crear_cliente_desde_env", return_value=cliente_falso),
+            mock.patch.object(ui_investigacion.messagebox, "askyesno", return_value=True),
+            mock.patch.object(ui_investigacion.messagebox, "showinfo") as mock_showinfo,
+        ):
+            self.ventana.btn_guardar_ubiguia.invoke()
+            self._esperar_boton_habilitado(self.ventana.btn_guardar_ubiguia)
+        cliente_falso.validar_poi_package.assert_called_once()
+        cliente_falso.guardar_poi_package.assert_called_once()
+        self.assertEqual(self.ventana.estado_ubiguia_var.get(), ui_investigacion.ESTADO_UBIGUIA_GUARDADO)
+        mensaje = mock_showinfo.call_args[0][1]
+        self.assertIn("14", mensaje)
+        self.assertNotIn("publicado", mensaje.lower())  # guardar != publicar (sección 18)
+
+    def test_guardar_rechazado_por_validacion_remota_no_persiste(self):
+        cliente_falso = mock.Mock()
+        cliente_falso.validar_poi_package.return_value = ubiguia_client.ResultadoIngesta(
+            success=False, poi_codigo=None, created=0, updated=0, reused=0,
+            errors=[ubiguia_client.ErrorIngesta(path="afirmaciones[0]", code="CLAIM_WITHOUT_EVIDENCE", message="sin evidencia")],
+        )
+        with (
+            mock.patch.object(ui_investigacion, "crear_cliente_desde_env", return_value=cliente_falso),
+            mock.patch.object(ui_investigacion.messagebox, "askyesno", return_value=True),
+            mock.patch.object(ui_investigacion.messagebox, "showerror") as mock_showerror,
+        ):
+            self.ventana.btn_guardar_ubiguia.invoke()
+            self._esperar_boton_habilitado(self.ventana.btn_guardar_ubiguia)
+        cliente_falso.guardar_poi_package.assert_not_called()
+        self.assertEqual(self.ventana.estado_ubiguia_var.get(), ui_investigacion.ESTADO_UBIGUIA_ERROR)
+        mock_showerror.assert_called_once()
 
 
 class PruebasAprobarInvestigacion(unittest.TestCase):

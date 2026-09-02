@@ -74,6 +74,7 @@ def validar_poi_package(datos: dict) -> list[ProblemaPaquete]:
         raise TypeError("validar_poi_package() requiere un dict (poi_package ya parseado).")
 
     problemas: list[ProblemaPaquete] = []
+    problemas.extend(_validar_package_metadata(datos))
     problemas.extend(_validar_codigos_faltantes_y_duplicados(datos))
     problemas.extend(_validar_enums(datos))
     problemas.extend(_validar_referencias(datos))
@@ -81,6 +82,26 @@ def validar_poi_package(datos: dict) -> list[ProblemaPaquete]:
     problemas.extend(_validar_principal_unico(datos))
     problemas.extend(_validar_relaciones_sin_autoreferencia(datos))
     problemas.extend(_validar_imagenes(datos))
+    return problemas
+
+
+def _validar_package_metadata(datos: dict) -> list[ProblemaPaquete]:
+    """`package` (`PackageMetadata`: `source_type`/`actor`/`generated_at`)
+    es OBLIGATORIO en el contrato real -- faltaba en la salida del
+    ensamblador hasta detectarse en M7.2B al conectar con la API real
+    (ver `ensamblador.py`). Chequeo barato, evita gastar una llamada
+    HTTP para descubrir un campo faltante que se puede ver localmente."""
+    paquete = datos.get("package")
+    if not isinstance(paquete, dict):
+        return [ProblemaPaquete(NIVEL_ERROR, "package", None, "package", "falta el objeto 'package' (metadata del envío).")]
+    problemas = []
+    if paquete.get("source_type") not in contrato.TIPOS_SOURCE_VALIDOS:
+        problemas.append(ProblemaPaquete(
+            NIVEL_ERROR, "package", None, "source_type",
+            f"valor {paquete.get('source_type')!r} no está entre los permitidos {contrato.TIPOS_SOURCE_VALIDOS}.",
+        ))
+    if not (paquete.get("actor") or "").strip():
+        problemas.append(ProblemaPaquete(NIVEL_ERROR, "package", None, "actor", "'actor' no puede estar vacío."))
     return problemas
 
 

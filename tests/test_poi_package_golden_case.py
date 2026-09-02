@@ -31,6 +31,7 @@ from motor_investigacion.poi_package.validador import tiene_errores, validar_poi
 def _paquete_poi_sarmiento() -> dict:
     return {
         "schema_version": "1.0",
+        "package": {"source_type": "IMPORT", "actor": "golden-case-sarmiento", "generated_at": "2026-09-01T00:00:00"},
         "poi": {"codigo": "poi-cementerio-recoleta", "tipo": "CEMENTERIO", "nombre": "Cementerio de la Recoleta"},
         "obras": [{
             "codigo": "obra-sepulcro-sarmiento", "poi_ref": "poi-cementerio-recoleta", "tipo": "TUMBA",
@@ -74,12 +75,21 @@ def _paquete_poi_sarmiento() -> dict:
              "autor_institucion": "Los Andes",
              "url": "https://www.losandes.com.ar/cultura/el-imponente-mausoleo-masonico-domingo-faustino-sarmiento-la-recoleta-n5971745",
              "referencia": "", "fecha": None, "fecha_consulta": "2026-09-01", "calidad": "B", "notas": ""},
+            # M7.2B: agregada al conectar con la API real -- la evidencia
+            # del piso en damero (más abajo) en realidad apunta a esta
+            # fuente en la base real de UBIGUIA, no a la oficial (error
+            # de fidelidad del fixture original de M7.2A, detectado por
+            # un IMMUTABLE_STRUCTURE_CONFLICT real al validar contra UBIGUIA).
+            {"codigo": "fuente-fotos-aportadas-sarmiento-m61c", "tipo_fuente": "FUENTE_FISICA",
+             "titulo": "Fotografías aportadas para revisión visual directa (M6.1C)",
+             "autor_institucion": "Aportadas por el usuario",
+             "url": "", "referencia": "", "fecha": None, "fecha_consulta": "2026-09-01", "calidad": "B", "notas": ""},
         ],
         "evidencias": [
             {"codigo": "evidencia-sarmiento-fecha-muerte-sepultura", "fuente_ref": "fuente-argentina-gob-sepulcro-sarmiento",
              "tipo": "DOCUMENTO", "detalle": "Fallecimiento 11/09/1888; sepultura en Recoleta el 21/09/1888.",
              "ubicacion_en_fuente": ""},
-            {"codigo": "evidencia-sarmiento-piso-visual", "fuente_ref": "fuente-argentina-gob-sepulcro-sarmiento",
+            {"codigo": "evidencia-sarmiento-piso-visual", "fuente_ref": "fuente-fotos-aportadas-sarmiento-m61c",
              "tipo": "OBSERVACION", "detalle": "Piso en damero visible alrededor de la base del monumento.",
              "ubicacion_en_fuente": ""},
             {"codigo": "evidencia-sarmiento-diseno-personal-atribucion-prensa",
@@ -137,7 +147,7 @@ class PruebasGoldenCaseSarmiento(unittest.TestCase):
             "simbolos", "relaciones", "fuentes", "evidencias", "afirmaciones", "discrepancias",
             "contenidos", "imagenes", "zonas_imagen", "juegos_observacion",
         }
-        self.assertEqual(set(paquete.keys()) - {"schema_version"}, colecciones_esperadas)
+        self.assertEqual(set(paquete.keys()) - {"schema_version", "package"}, colecciones_esperadas)
 
     def test_no_produce_ningun_error_de_validacion_local(self):
         problemas = validar_poi_package(_paquete_poi_sarmiento())

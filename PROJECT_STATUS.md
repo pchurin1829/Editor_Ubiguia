@@ -89,7 +89,7 @@ Pendiente únicamente la validación manual definitiva del modal de Categoría.
 
 ✔ POI_PACKAGE v1.0 (M7.2A) -- resultado estructurado granular compatible con el contrato real implementado en UBIGUIA
 
-## Motor anterior vs. Motor nuevo (M7.2A2)
+## Motor anterior vs. Motor nuevo (M7.2B)
 
 ```text
 Motor legado (v1.0, PROMPT_MAESTRO_INVESTIGACION_v1.0.md):
@@ -107,12 +107,36 @@ validación local básica (motor_investigacion/poi_package/validador.py)
       ↓
 revisión humana (pestañas "POI_PACKAGE" y "Validación" en la ventana de revisión)
       ↓
-(futuro M7.2B) Backend UBIGUIA -- POST /api/v1/internal/poi-packages
+[Validar en UBIGUIA] -- POST /api/v1/internal/poi-packages/validate (M7.2B, ubiguia_client.py)
+      ↓
+confirmación humana explícita (resumen simple, sin IDs de PostgreSQL)
+      ↓
+[Guardar en UBIGUIA] -- POST /api/v1/internal/poi-packages (M7.2B)
 ```
 
 `POI_MASTER.md`/`POI_MASTER_BORRADOR.md` se siguen produciendo (en el flujo legado, redactados por Claude; en el pipeline turístico, derivados deterministamente del `poi_package` ya ensamblado); `poi_package.json` es el resultado estructurado canónico, guardado como artefacto separado de `research.json` (que sigue siendo únicamente metadata de ejecución -- estado, proveedor, fuentes planas, contradicciones).
 
 **M7.2A intentó** que `ProveedorInvestigacionAnthropic` (llamada única) produjera el `poi_package` completo de 17 colecciones en la misma llamada que el borrador narrativo -- revertido en M7.2A2 tras confirmar que la API de Anthropic rechaza ese esquema (`400 "The compiled grammar is too large"`). `ProveedorInvestigacionAnthropic.investigar_entidad()` volvió a su alcance original (solo narrativo, `PROMPT_MAESTRO_INVESTIGACION_v1.0.md` de nuevo operativo); el resultado granular real ahora se obtiene exclusivamente por el pipeline de 3 etapas de abajo.
+
+**Guardar en UBIGUIA NO publica nada en la App** (sección 18 de M7.2B): el contenido queda en los mismos estados editoriales seguros que ya fijaba el backend (`BORRADOR`/`PROPUESTO`) -- ninguna operación de publicación existe todavía en este circuito.
+
+### M7.2B — Editor conectado con la API POI_PACKAGE de UBIGUIA
+
+Implementado (sin tocar UBIGUIA -- el contrato ya implementado en M7.1C fue suficiente):
+
+- `motor_investigacion/ubiguia_client.py` (nuevo, aislado de `proveedor_anthropic.py`): `UbiguiaApiClient` (`validar_poi_package()`/`guardar_poi_package()`, síncrono, mismo estilo que el cliente de Anthropic), login JWT reutilizando `POST /api/v1/admin/login` (mismo mecanismo `get_current_admin` que ya protege `/admin` -- deuda de rol editorial dedicado documentada en UBIGUIA, no resuelta acá), token cacheado por instancia con un único reintento de login ante 401. `ResultadoIngesta`/`ErrorIngesta` espejan `IngestionResult`/`IngestionError` reales; `ErrorIngesta.mensaje_legible()` traduce los códigos de error conocidos (`UNKNOWN_CATALOG_CODE`, `CLAIM_WITHOUT_EVIDENCE`, `UNKNOWN_REFERENCE`, `IMMUTABLE_STRUCTURE_CONFLICT`, etc.) a mensajes humanos sin ocultar `path`/`code`/`message` técnicos.
+- Configuración en `.env.local` (gitignored, mismo archivo que ya usaba `ANTHROPIC_API_KEY`): `UBIGUIA_API_URL`, `UBIGUIA_ADMIN_EMAIL`, `UBIGUIA_ADMIN_PASSWORD`. Sin ellas, `crear_cliente_desde_env()` lanza `ErrorConfiguracionUbiguia` con un mensaje claro -- nunca las pide de forma interactiva ni inventa un valor.
+- UI (`ui_investigacion.py`, ventana de revisión): botones **"Validar en UBIGUIA"** / **"Guardar en UBIGUIA"** + estado simple (`No validado`/`Validado`/`Guardado`/`Error`). Validación LOCAL primero (si hay errores, nunca llama al backend); "Guardar" pide confirmación humana explícita con un resumen simple (POI, cantidad de Principal/Saber Más/juegos, cantidad de fuentes/afirmaciones -- sin IDs de PostgreSQL) antes de validar remoto + persistir.
+- **Bug real encontrado y corregido al conectar con la API real**: el `poi_package.json` que arma `ensamblador.py` desde M7.2A/M7.2A2 no incluía el campo `package` (`PackageMetadata`: `source_type`/`actor`/`generated_at`), OBLIGATORIO en el contrato real de UBIGUIA -- ningún test offline lo detectó porque ninguno construye el payload real contra el schema HTTP del backend. UBIGUIA rechazaba cualquier package del Editor antes de llegar siquiera al servicio de ingesta. Corregido en `ensamblador.ensamblar_poi_package()`; `contrato.py` y `validador.py` (`_validar_package_metadata`) actualizados para reflejarlo.
+- **Segundo bug real de fidelidad, encontrado en la misma prueba**: el golden case Sarmiento (`test_poi_package_golden_case.py`, escrito a mano en M7.2A) apuntaba `evidencia-sarmiento-piso-visual` a la fuente oficial en vez de a la fuente física real (`fuente-fotos-aportadas-sarmiento-m61c`) -- un `IMMUTABLE_STRUCTURE_CONFLICT` real contra UBIGUIA lo reveló; corregido con el dato verificado directamente en la base.
+- Tests offline nuevos: `test_ubiguia_client.py` (login, token cacheado/reintento en 401, error remoto de negocio vs. excepción de transporte, error de autenticación, backend no disponible, traducción de errores, configuración faltante) + 9 pruebas de UI (`PruebasIntegracionUbiguia` en `test_ui_investigacion.py`: validar exitoso/con error, guardar con confirmación/cancelación/rechazo remoto) -- **29 pruebas nuevas**, ninguna requiere UBIGUIA levantado.
+- **Prueba real de integración** (UBIGUIA local, `uvicorn` + Postgres real puerto 5433, admin sembrado con `tools/seed_admin.py`, golden case Sarmiento -- ya existente en la base real desde M6.3B/M7.1C):
+  - `validate` (dry-run): éxito, 0 errores.
+  - **Primer `ingest` real**: éxito -- 1 creado (un vínculo `contenido_afirmaciones` genuinamente nuevo, aditivo, no un duplicado), 12 actualizados (texto editorial del fixture del Editor, representativo/parafraseado desde M7.2A, difiere del texto real ya guardado en varios campos), 27 reutilizados. **0 duplicados** en todos los casos (POI/OBRA/ELEMENTO/FUENTE/EVIDENCIA/AFIRMACION resueltos correctamente por `codigo`).
+  - **Segundo `ingest` real** (mismo package, sin cambios): **0 creados, 0 actualizados, 27 reutilizados** -- idempotencia confirmada de punta a punta a través del cliente del Editor.
+  - **Update controlado**: 1 campo editorial de `simbolo-damero` modificado → exactamente 1 `UPDATE` (`{"simbolos": 1}`), 0 duplicados; revertido y reingresado para dejar la base igual que antes de la prueba.
+  - Estados editoriales verificados directamente en la base tras las tres pruebas: POI en `BORRADOR`, `contenido-sarmiento-principal` en `BORRADOR`, todas las afirmaciones de Sarmiento en `PROPUESTO` -- nada se publicó.
+- Regresión completa del Editor: **256/256**, estable en corridas consecutivas.
 
 ## Estado actual
 
@@ -162,7 +186,7 @@ Tests nuevos: `test_pipeline_turistico.py` (ensamblador, referencias entre etapa
 
 Total de pruebas automatizadas:
 
-227 pruebas — todas aprobadas (156 previas a M7.2A + 45 de M7.2A + 26 de M7.2A2).
+256 pruebas — todas aprobadas (156 previas a M7.2A + 45 de M7.2A + 26 de M7.2A2 + 29 de M7.2B).
 
 ---
 
@@ -182,8 +206,10 @@ FASE 3 — Motor de Investigación
 
 ## Motor de Investigación
 
-- **M7.2B**: integrar el envío real de `poi_package.json` (ya ensamblado por el pipeline turístico de M7.2A2) al endpoint `POST /api/v1/internal/poi-packages` de UBIGUIA -- validate primero, ingesta real después. Fuera de alcance de M7.2A2 (regla explícita: "PROHIBIDO llamar" a ese endpoint en ese incremento).
-- Cargar un segundo/tercer POI piloto real con el pipeline turístico (M7.2A2 solo probó Plaza Moreno, en memoria, sin persistir en TURISMO) para seguir calibrando calidad turística antes de M7.2B.
+- **Cargar un segundo POI real de punta a punta** (Investigar → Revisar → Validar en UBIGUIA → Guardar en UBIGUIA) -- M7.2B solo probó Sarmiento (ya existente en la base) para aislar el problema de catálogos; falta demostrar un CREATE real completo de un POI nuevo. Elegir un POI cuyos catálogos (`tipos_poi`/`tipos_obra`/`tipos_elemento`/`tipos_relacion`/`tipos_fuente`) ya existan en UBIGUIA, o coordinar la siembra de catálogo nuevo primero (sección 11 de M7.2B: el Editor nunca los crea solo).
+- Administración/sincronización de catálogos entre Editor y UBIGUIA (mencionada como fuera de alcance en M7.2A2 sección 11 y otra vez en M7.2B sección 11) -- sigue sin resolverse; cada POI de un tipo no sembrado todavía sale con advertencias locales y, si se intenta guardar, con `UNKNOWN_CATALOG_CODE` desde UBIGUIA.
+- Rol editorial dedicado en UBIGUIA (hoy el Editor se autentica como admin -- deuda documentada desde M7.1C, sigue sin resolverse).
+- Cargar Mitre/Rufina como próximos POIs reales (explícitamente fuera de alcance de M7.2B).
 - Repetir la validación real controlada de Casa Curutchet con el flujo legado de una sola llamada (`ejecutar_investigacion()`, sigue intacto) si se lo sigue necesitando en paralelo al pipeline turístico.
 - Paso 5B (flujo legado): integrar la búsqueda web en una investigación completa de POI_MASTER definitivo.
 

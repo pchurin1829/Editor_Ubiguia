@@ -31,6 +31,7 @@ def _package_valido() -> dict:
     este dict y lo rompe de una forma puntual."""
     return {
         "schema_version": "1.0",
+        "package": {"source_type": "IMPORT", "actor": "test", "generated_at": None},
         "poi": {"codigo": "poi-test", "tipo": "CEMENTERIO", "nombre": "POI de prueba"},
         "obras": [{"codigo": "obra-test", "poi_ref": "poi-test", "tipo": "TUMBA", "nombre": "Obra de prueba"}],
         "elementos": [{
@@ -86,6 +87,7 @@ class PruebasPackageValido(unittest.TestCase):
         no debe producir ningún error (M7.2A sección 4)."""
         datos = {
             "schema_version": "1.0",
+            "package": {"source_type": "IMPORT", "actor": "test", "generated_at": None},
             "poi": {"codigo": "poi-min", "tipo": "CEMENTERIO", "nombre": "Mínimo"},
             "obras": [], "elementos": [], "subelementos": [], "personas": [], "historias": [],
             "acontecimientos": [], "simbolos": [], "relaciones": [],

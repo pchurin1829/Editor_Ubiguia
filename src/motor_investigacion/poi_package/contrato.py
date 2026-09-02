@@ -151,6 +151,21 @@ _FECHA_PARCIAL = {
     "additionalProperties": False,
 }
 
+# `PackageMetadata` -- campo `package`, OBLIGATORIO en `POIPackage`
+# real (se pasó por alto al escribir este archivo en M7.2A; detectado
+# recién en M7.2B al conectar con la API real -- ver `ensamblador.py`).
+TIPOS_SOURCE_VALIDOS = ("EDITOR", "RESEARCH_AGENT", "IMPORT")
+_PACKAGE_METADATA = {
+    "type": "object",
+    "properties": {
+        "source_type": {"type": "string", "enum": list(TIPOS_SOURCE_VALIDOS)},
+        "actor": {"type": "string"},
+        "generated_at": {"type": ["string", "null"]},
+    },
+    "required": ["source_type", "actor", "generated_at"],
+    "additionalProperties": False,
+}
+
 _POI = {
     "type": "object",
     "properties": {
@@ -419,6 +434,7 @@ ESQUEMA_POI_PACKAGE = {
     "type": "object",
     "properties": {
         "schema_version": {"type": "string"},
+        "package": _PACKAGE_METADATA,
         "poi": _POI,
         "obras": {"type": "array", "items": _OBRA},
         "elementos": {"type": "array", "items": _ELEMENTO},
@@ -438,7 +454,7 @@ ESQUEMA_POI_PACKAGE = {
         "juegos_observacion": {"type": "array", "items": _JUEGO_OBSERVACION},
     },
     "required": [
-        "schema_version", "poi", "obras", "elementos", "subelementos",
+        "schema_version", "package", "poi", "obras", "elementos", "subelementos",
         "personas", "historias", "acontecimientos", "simbolos", "relaciones",
         "fuentes", "evidencias", "afirmaciones", "discrepancias",
         "contenidos", "imagenes", "zonas_imagen", "juegos_observacion",

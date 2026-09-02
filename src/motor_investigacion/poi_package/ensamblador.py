@@ -84,11 +84,23 @@ def _validar_referencias_cruzadas(conocimiento: dict, experiencia: dict) -> None
 def ensamblar_poi_package(conocimiento: dict, experiencia: dict) -> dict:
     """ETAPA 3. Lanza `ReferenciaEtapaInvalidaError` si `experiencia`
     referencia algo que no existe en `conocimiento` -- no ensambla un
-    package con referencias rotas."""
+    package con referencias rotas.
+
+    Incluye el objeto `package` (metadata del envío -- `source_type`/
+    `actor`/`generated_at`, campo `PackageMetadata` real y OBLIGATORIO
+    de `POIPackage` en UBIGUIA): faltaba en M7.2A/M7.2A2, y recién se
+    detectó en M7.2B al probar el envío real contra la API -- sin él,
+    UBIGUIA rechaza el package entero con un error de validación antes
+    de llegar siquiera al servicio de ingesta."""
     _validar_referencias_cruzadas(conocimiento, experiencia)
 
     return {
         "schema_version": "1.0",
+        "package": {
+            "source_type": "RESEARCH_AGENT",
+            "actor": "editor-ubiguia-pipeline-turistico",
+            "generated_at": datetime.now().isoformat(timespec="seconds"),
+        },
         "poi": conocimiento["poi"],
         "obras": conocimiento.get("obras", []),
         "elementos": conocimiento.get("elementos", []),

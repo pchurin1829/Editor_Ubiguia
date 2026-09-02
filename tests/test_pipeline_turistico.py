@@ -88,9 +88,15 @@ class PruebasGoldenCaseSarmientoPipeline(unittest.TestCase):
         """No aumentar artificialmente el contenido de Sarmiento
         (M7.2A2 sección 15): ensamblar conocimiento+experiencia debe
         dar EXACTAMENTE el mismo poi_package que M7.2A construía a
-        mano de una sola vez."""
+        mano de una sola vez -- salvo `package.generated_at`, que el
+        ensamblador siempre estampa con la hora real (M7.2B)."""
         ensamblado = ensamblador.ensamblar_poi_package(_conocimiento_sarmiento(), _experiencia_sarmiento())
-        self.assertEqual(ensamblado, _paquete_poi_sarmiento())
+        original = _paquete_poi_sarmiento()
+        # `package` (metadata del envío) lo genera siempre el
+        # ensamblador con la hora/actor reales -- no es parte del
+        # "contenido" de Sarmiento que este test protege.
+        ensamblado["package"] = original["package"]
+        self.assertEqual(ensamblado, original)
 
     def test_package_ensamblado_no_produce_errores(self):
         ensamblado = ensamblador.ensamblar_poi_package(_conocimiento_sarmiento(), _experiencia_sarmiento())
@@ -126,7 +132,7 @@ class PruebasEnsamblador(unittest.TestCase):
             "simbolos", "relaciones", "fuentes", "evidencias", "afirmaciones", "discrepancias",
             "contenidos", "imagenes", "zonas_imagen", "juegos_observacion",
         }
-        self.assertEqual(set(paquete.keys()) - {"schema_version"}, colecciones_esperadas)
+        self.assertEqual(set(paquete.keys()) - {"schema_version", "package"}, colecciones_esperadas)
         self.assertEqual(paquete["historias"], [])
         self.assertEqual(paquete["acontecimientos"], [])
         self.assertEqual(paquete["imagenes"], [])

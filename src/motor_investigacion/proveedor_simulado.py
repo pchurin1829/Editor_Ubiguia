@@ -42,6 +42,7 @@ def _paquete_poi_simulado(contexto: ContextoEntidad) -> dict:
 
     return {
         "schema_version": "1.0",
+        "package": {"source_type": "IMPORT", "actor": "proveedor-simulado", "generated_at": None},
         "poi": {"codigo": codigo_poi, "tipo": "DESCONOCIDO", "nombre": contexto.nombre},
         "obras": [{"codigo": codigo_obra, "poi_ref": codigo_poi, "tipo": "DESCONOCIDO", "nombre": contexto.nombre}],
         "elementos": [], "subelementos": [], "personas": [], "historias": [],

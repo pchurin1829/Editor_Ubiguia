@@ -22,8 +22,9 @@ from motor_investigacion import estados
 from motor_investigacion import motor
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
 from motor_investigacion.motor import ejecutar_investigacion, promover_a_master
-from motor_investigacion.poi_package.validador import validar_poi_package
+from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
 from motor_investigacion.proveedor_activo import crear_proveedor, crear_proveedor_etapas
+from motor_investigacion.ubiguia_client import ErrorClienteUbiguia, ErrorConfiguracionUbiguia, crear_cliente_desde_env
 
 ARCHIVOS_RESEARCH = (
     "research.json",
@@ -39,6 +40,14 @@ ARCHIVOS_RESEARCH = (
 FASE_INVESTIGANDO = "Investigando..."
 FASE_EXPERIENCIA = "Creando experiencia turística..."
 FASE_VALIDANDO = "Validando..."
+
+# M7.2B: estado simple de la integración con UBIGUIA por ventana de
+# revisión (sección 19: "No validado / Validado / Guardado / Error").
+# No se persiste en disco -- se resetea cada vez que se abre la ventana.
+ESTADO_UBIGUIA_NO_VALIDADO = "No validado"
+ESTADO_UBIGUIA_VALIDADO = "Validado"
+ESTADO_UBIGUIA_GUARDADO = "Guardado"
+ESTADO_UBIGUIA_ERROR = "Error"
 
 
 def apply_investigacion_ui(EditorClass):
@@ -374,7 +383,199 @@ def _abrir_ventana_revision(parent, poi_dir):
     ventana.tabla_validacion = _agregar_pestana_validacion(notebook, poi_dir)
     ventana.tabla_historial = _agregar_pestana_historial(notebook, carpeta_research)
 
+    _agregar_barra_ubiguia(parent, ventana, poi_dir)
+
     return ventana
+
+
+def _agregar_barra_ubiguia(parent, ventana, poi_dir):
+    """M7.2B: acciones "Validar en UBIGUIA" / "Guardar en UBIGUIA" +
+    estado simple (sección 19). `parent` es el Editor (para `.after()`
+    en el polling del hilo de trabajo, mismo patrón que
+    `investigar_poi_seleccionado()`)."""
+    barra = ttk.Frame(ventana)
+    barra.pack(fill="x", padx=10, pady=(0, 10))
+
+    ttk.Label(barra, text="UBIGUIA:").pack(side="left")
+    ventana.estado_ubiguia_var = tk.StringVar(value=ESTADO_UBIGUIA_NO_VALIDADO)
+    ttk.Label(barra, textvariable=ventana.estado_ubiguia_var).pack(side="left", padx=(4, 16))
+
+    ventana.btn_validar_ubiguia = ttk.Button(
+        barra, text="Validar en UBIGUIA", command=lambda: _validar_en_ubiguia(parent, ventana, poi_dir)
+    )
+    ventana.btn_validar_ubiguia.pack(side="left", padx=4)
+    ventana.btn_guardar_ubiguia = ttk.Button(
+        barra, text="Guardar en UBIGUIA", command=lambda: _guardar_en_ubiguia(parent, ventana, poi_dir)
+    )
+    ventana.btn_guardar_ubiguia.pack(side="left", padx=4)
+
+
+def _formatear_errores_legibles(errores) -> str:
+    if not errores:
+        return "(UBIGUIA no envió detalle de errores.)"
+    lineas = []
+    for error in errores:
+        lineas.append(f"- {error.mensaje_legible()}\n  (código técnico: {error.code}, ruta: {error.path})")
+    return "\n".join(lineas)
+
+
+def _resumen_para_confirmacion(paquete: dict) -> str:
+    """Sección 8 del incremento: resumen simple, sin IDs de PostgreSQL,
+    antes de pedir confirmación humana para guardar."""
+    principal = sum(1 for c in paquete.get("contenidos", []) if c.get("tipo") == "PRINCIPAL")
+    saber_mas = sum(1 for c in paquete.get("contenidos", []) if c.get("tipo") == "SABER_MAS")
+    juegos = len(paquete.get("juegos_observacion", []))
+    fuentes = len(paquete.get("fuentes", []))
+    afirmaciones = len(paquete.get("afirmaciones", []))
+    return (
+        f"POI:\n{paquete['poi']['nombre']}\n\n"
+        f"Contenido:\n{principal} Principal\n{saber_mas} Saber Más\n{juegos} juegos\n\n"
+        f"Conocimiento:\n{fuentes} fuentes\n{afirmaciones} afirmaciones"
+    )
+
+
+def _leer_package_o_avisar(poi_dir) -> dict | None:
+    paquete = adaptador_poi.leer_poi_package(poi_dir)
+    if paquete is None:
+        messagebox.showwarning("Sin POI_PACKAGE", "Esta investigación todavía no produjo poi_package.json.")
+    return paquete
+
+
+def _bloqueado_por_validacion_local(ventana, paquete: dict) -> bool:
+    """Sección 6: si hay errores de validación LOCAL, no se llama a
+    UBIGUIA -- ni para validar ni para guardar."""
+    problemas = validar_poi_package(paquete)
+    if not tiene_errores(problemas):
+        return False
+    ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+    detalle = "\n".join(f"- {p.mensaje}" for p in problemas if p.nivel == "ERROR")
+    messagebox.showerror(
+        "Errores de validación local",
+        f"Hay errores de validación local -- no se llamó a UBIGUIA:\n\n{detalle}",
+    )
+    return True
+
+
+def _validar_en_ubiguia(parent, ventana, poi_dir):
+    paquete = _leer_package_o_avisar(poi_dir)
+    if paquete is None:
+        return
+    if _bloqueado_por_validacion_local(ventana, paquete):
+        return
+
+    ventana.btn_validar_ubiguia.config(state="disabled")
+    ventana.btn_guardar_ubiguia.config(state="disabled")
+    ventana_progreso, _ = _abrir_ventana_progreso_fases(parent, "Validando en UBIGUIA...")
+
+    resultado = {}
+
+    def trabajar():
+        try:
+            cliente = crear_cliente_desde_env()
+            resultado["datos"] = cliente.validar_poi_package(paquete)
+        except (ErrorConfiguracionUbiguia, ErrorClienteUbiguia) as exc:
+            resultado["error"] = exc
+
+    hilo = threading.Thread(target=trabajar, daemon=True)
+    hilo.start()
+
+    def verificar():
+        if hilo.is_alive():
+            parent.after(150, verificar)
+            return
+
+        ventana_progreso.destroy()
+        ventana.btn_validar_ubiguia.config(state="normal")
+        ventana.btn_guardar_ubiguia.config(state="normal")
+
+        if "error" in resultado:
+            ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            messagebox.showerror("Error al validar en UBIGUIA", str(resultado["error"]))
+            return
+
+        datos = resultado["datos"]
+        if not datos.success:
+            ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            messagebox.showerror("UBIGUIA rechazó el package", _formatear_errores_legibles(datos.errors))
+            return
+
+        ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_VALIDADO)
+        messagebox.showinfo(
+            "Validación OK",
+            "UBIGUIA validó el package correctamente (no se persistió nada -- es una prueba).\n\n"
+            f"Se crearían: {datos.created}\nSe actualizarían: {datos.updated}\nSe reutilizarían: {datos.reused}",
+        )
+
+    parent.after(150, verificar)
+
+
+def _guardar_en_ubiguia(parent, ventana, poi_dir):
+    paquete = _leer_package_o_avisar(poi_dir)
+    if paquete is None:
+        return
+    if _bloqueado_por_validacion_local(ventana, paquete):
+        return
+
+    continuar = messagebox.askyesno(
+        "Confirmar guardado en UBIGUIA", _resumen_para_confirmacion(paquete) + "\n\n¿Guardar en UBIGUIA?"
+    )
+    if not continuar:
+        return
+
+    ventana.btn_validar_ubiguia.config(state="disabled")
+    ventana.btn_guardar_ubiguia.config(state="disabled")
+    ventana_progreso, _ = _abrir_ventana_progreso_fases(parent, "Guardando en UBIGUIA...")
+
+    resultado = {}
+
+    def trabajar():
+        try:
+            cliente = crear_cliente_desde_env()
+            # Sección 7: validación remota antes del guardado real.
+            validacion = cliente.validar_poi_package(paquete)
+            if not validacion.success:
+                resultado["rechazado"] = validacion
+                return
+            resultado["datos"] = cliente.guardar_poi_package(paquete)
+        except (ErrorConfiguracionUbiguia, ErrorClienteUbiguia) as exc:
+            resultado["error"] = exc
+
+    hilo = threading.Thread(target=trabajar, daemon=True)
+    hilo.start()
+
+    def verificar():
+        if hilo.is_alive():
+            parent.after(150, verificar)
+            return
+
+        ventana_progreso.destroy()
+        ventana.btn_validar_ubiguia.config(state="normal")
+        ventana.btn_guardar_ubiguia.config(state="normal")
+
+        if "error" in resultado:
+            ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            messagebox.showerror("Error al guardar en UBIGUIA", str(resultado["error"]))
+            return
+
+        if "rechazado" in resultado:
+            ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            messagebox.showerror("UBIGUIA rechazó el package", _formatear_errores_legibles(resultado["rechazado"].errors))
+            return
+
+        datos = resultado["datos"]
+        if not datos.success:
+            ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            messagebox.showerror("UBIGUIA rechazó el package", _formatear_errores_legibles(datos.errors))
+            return
+
+        ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_GUARDADO)
+        messagebox.showinfo(
+            "Guardado correctamente",
+            f"Creados: {datos.created}\nActualizados: {datos.updated}\nReutilizados: {datos.reused}\n\n"
+            "El contenido queda en estados editoriales seguros -- esto NO publica nada en la App.",
+        )
+
+    parent.after(150, verificar)
 
 
 def _agregar_pestana_resumen(notebook, carpeta_research):
