@@ -16,9 +16,12 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from tkinter.scrolledtext import ScrolledText
 
+import json
+
 from motor_investigacion import estados
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
 from motor_investigacion.motor import ejecutar_investigacion, promover_a_master
+from motor_investigacion.poi_package.validador import validar_poi_package
 from motor_investigacion.proveedor_activo import crear_proveedor
 
 ARCHIVOS_RESEARCH = (
@@ -27,6 +30,7 @@ ARCHIVOS_RESEARCH = (
     "fuentes.md",
     "observaciones.md",
     "historial.json",
+    "poi_package.json",
 )
 
 
@@ -253,6 +257,8 @@ def _abrir_ventana_revision(parent, poi_dir):
         notebook, "Borrador", adaptador_poi.ruta_borrador_master(poi_dir)
     )
     ventana.texto_fuentes = _agregar_pestana_solo_lectura(notebook, "Fuentes", adaptador_poi.ruta_fuentes(poi_dir))
+    ventana.texto_poi_package = _agregar_pestana_poi_package(notebook, poi_dir)
+    ventana.tabla_validacion = _agregar_pestana_validacion(notebook, poi_dir)
     ventana.tabla_historial = _agregar_pestana_historial(notebook, carpeta_research)
 
     return ventana
@@ -300,6 +306,69 @@ def _agregar_pestana_solo_lectura(notebook, titulo, ruta):
     texto.insert("1.0", contenido)
     texto.config(state="disabled")
     return texto
+
+
+def _agregar_pestana_poi_package(notebook, poi_dir):
+    """Pestaña de solo lectura con `poi_package.json` formateado
+    (M7.2A sección 19: "ver resultado ... abrir/revisar package").
+    Devuelve el widget de texto para inspección directa (mismo patrón
+    que `_agregar_pestana_solo_lectura`)."""
+    pestana = ttk.Frame(notebook)
+    notebook.add(pestana, text="POI_PACKAGE")
+
+    texto = ScrolledText(pestana, wrap="word", font=("Consolas", 9))
+    texto.pack(fill="both", expand=True, padx=8, pady=8)
+
+    paquete = adaptador_poi.leer_poi_package(poi_dir)
+    if paquete is None:
+        contenido = "(Esta investigación todavía no produjo poi_package.json.)"
+    else:
+        contenido = json.dumps(paquete, ensure_ascii=False, indent=2)
+
+    texto.insert("1.0", contenido)
+    texto.config(state="disabled")
+    return texto
+
+
+def _agregar_pestana_validacion(notebook, poi_dir):
+    """Pestaña de solo lectura con los problemas detectados por la
+    validación local básica (M7.2A sección 17). Nunca bloquea nada
+    desde acá -- es puramente informativa para la revisión humana."""
+    pestana = ttk.Frame(notebook)
+    notebook.add(pestana, text="Validación")
+
+    paquete = adaptador_poi.leer_poi_package(poi_dir)
+    if paquete is None:
+        ttk.Label(pestana, text="(Esta investigación todavía no produjo poi_package.json.)", padding=16).pack(
+            anchor="w"
+        )
+        return None
+
+    problemas = validar_poi_package(paquete)
+
+    columnas = ("nivel", "coleccion", "codigo", "campo", "mensaje")
+    encabezados = {
+        "nivel": "Nivel", "coleccion": "Colección", "codigo": "Código", "campo": "Campo", "mensaje": "Mensaje",
+    }
+    anchos = {"nivel": 90, "coleccion": 100, "codigo": 160, "campo": 120, "mensaje": 340}
+
+    tabla = ttk.Treeview(pestana, columns=columnas, show="headings")
+    for columna in columnas:
+        tabla.heading(columna, text=encabezados[columna])
+        tabla.column(columna, width=anchos[columna], anchor="w")
+
+    if not problemas:
+        tabla.insert("", "end", values=("OK", "", "", "", "Sin errores ni advertencias detectados localmente."))
+    for problema in problemas:
+        tabla.insert("", "end", values=(
+            problema.nivel, problema.coleccion, problema.codigo or "", problema.campo, problema.mensaje,
+        ))
+
+    scroll = ttk.Scrollbar(pestana, orient="vertical", command=tabla.yview)
+    tabla.configure(yscrollcommand=scroll.set)
+    tabla.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
+    scroll.pack(side="right", fill="y", pady=8)
+    return tabla
 
 
 def _agregar_pestana_historial(notebook, carpeta_research):

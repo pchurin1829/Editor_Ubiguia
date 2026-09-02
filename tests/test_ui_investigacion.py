@@ -57,8 +57,9 @@ def _crear_poi_de_prueba(base_dir: Path) -> Path:
 
 def _crear_poi_investigado(base_dir: Path) -> Path:
     """POI de prueba con una investigación ya completada (estado
-    EN_REVISION, los 5 archivos de _research/ ya generados), ejecutada
-    directamente contra el Motor sin pasar por la UI."""
+    EN_REVISION, los 6 archivos de _research/ ya generados -- M7.2A
+    agregó poi_package.json --, ejecutada directamente contra el Motor
+    sin pasar por la UI."""
     poi_dir = _crear_poi_de_prueba(base_dir)
     ejecutar_investigacion(poi_dir, ProveedorInvestigacionSimulado())
     return poi_dir
@@ -259,13 +260,33 @@ class PruebasVentanaRevision(unittest.TestCase):
     def test_boton_habilitado_con_investigacion_existente(self):
         self.assertEqual(str(self.editor.btn_revisar_investigacion["state"]), "normal")
 
-    def test_apertura_de_ventana_con_cuatro_pestanas(self):
+    def test_apertura_de_ventana_con_seis_pestanas(self):
         self.editor.revisar_investigacion_seleccionada()
         self.addCleanup(self.editor.ventana_revision.destroy)
         ventana = self.editor.ventana_revision
         self.assertEqual(ventana.title(), "Investigación del POI")
         textos_pestanas = [ventana.notebook.tab(pestana, "text") for pestana in ventana.notebook.tabs()]
-        self.assertEqual(textos_pestanas, ["Resumen", "Borrador", "Fuentes", "Historial"])
+        # M7.2A: se agregaron las pestañas "POI_PACKAGE" y "Validación".
+        self.assertEqual(
+            textos_pestanas, ["Resumen", "Borrador", "Fuentes", "POI_PACKAGE", "Validación", "Historial"]
+        )
+
+    def test_pestana_poi_package_muestra_json_formateado(self):
+        self.editor.revisar_investigacion_seleccionada()
+        self.addCleanup(self.editor.ventana_revision.destroy)
+        contenido = self.editor.ventana_revision.texto_poi_package.get("1.0", "end-1c")
+        paquete = json.loads(contenido)
+        self.assertIn("afirmaciones", paquete)
+        self.assertEqual(paquete["schema_version"], "1.0")
+
+    def test_pestana_validacion_sin_errores_muestra_ok(self):
+        # ProveedorInvestigacionSimulado produce un package internamente
+        # válido (ver proveedor_simulado._paquete_poi_simulado()).
+        self.editor.revisar_investigacion_seleccionada()
+        self.addCleanup(self.editor.ventana_revision.destroy)
+        tabla = self.editor.ventana_revision.tabla_validacion
+        filas = [tabla.item(f)["values"] for f in tabla.get_children()]
+        self.assertFalse(any(fila[0] == "ERROR" for fila in filas))
 
     def test_ventana_no_es_modal(self):
         self.editor.revisar_investigacion_seleccionada()
@@ -305,17 +326,21 @@ class PruebasVentanaRevision(unittest.TestCase):
         self.addCleanup(self.editor.ventana_revision.destroy)
         tabla = self.editor.ventana_revision.tabla_historial
         filas = tabla.get_children()
-        self.assertEqual(len(filas), 2)
+        # M7.2A: se agregó un evento PACKAGE_VALIDATED entre CREATED y
+        # STATE_CHANGE (ver motor.ejecutar_investigacion()).
+        self.assertEqual(len(filas), 3)
 
         primera = tabla.item(filas[0])["values"]
         segunda = tabla.item(filas[1])["values"]
+        tercera = tabla.item(filas[2])["values"]
         self.assertEqual(primera[1], "CREATED")
-        self.assertEqual(segunda[1], "STATE_CHANGE")
-        self.assertEqual(segunda[2], "agent")
-        self.assertIn("BORRADOR", str(segunda[3]))
-        self.assertIn(estados.EN_REVISION, str(segunda[3]))
+        self.assertEqual(segunda[1], "PACKAGE_VALIDATED")
+        self.assertEqual(tercera[1], "STATE_CHANGE")
+        self.assertEqual(tercera[2], "agent")
+        self.assertIn("BORRADOR", str(tercera[3]))
+        self.assertIn(estados.EN_REVISION, str(tercera[3]))
         # Ninguna celda debe contener JSON crudo (llaves de objeto).
-        for fila in (primera, segunda):
+        for fila in (primera, segunda, tercera):
             for valor in fila:
                 self.assertNotIn("{", str(valor))
 
@@ -328,7 +353,7 @@ class PruebasVentanaRevision(unittest.TestCase):
         # El resto de la ventana se construyó igual, sin excepciones.
         self.assertEqual(
             [self.editor.ventana_revision.notebook.tab(p, "text") for p in self.editor.ventana_revision.notebook.tabs()],
-            ["Resumen", "Borrador", "Fuentes", "Historial"],
+            ["Resumen", "Borrador", "Fuentes", "POI_PACKAGE", "Validación", "Historial"],
         )
 
     def test_funciona_sin_internet_ni_credenciales(self):

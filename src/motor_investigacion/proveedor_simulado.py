@@ -24,7 +24,45 @@ from motor_investigacion.entidad import (
     UsoBusquedaWeb,
     UsoTokens,
 )
+from motor_investigacion.poi_package.normalizacion import normalizar_codigo
 from motor_investigacion.proveedor import ProveedorInvestigacion
+
+
+def _paquete_poi_simulado(contexto: ContextoEntidad) -> dict:
+    """POI_PACKAGE mínimo pero íntegramente válido (pasa
+    `validador.validar_poi_package()` sin errores): un POI con una
+    OBRA, una AFIRMACION con evidencia propia y su FUENTE. Suficiente
+    para ejercitar toda la tubería (escritura de poi_package.json,
+    validación local, UI) sin depender de ninguna llamada real."""
+    codigo_poi = normalizar_codigo(contexto.nombre) or "poi-simulado"
+    codigo_obra = f"{codigo_poi}-obra-principal"
+    codigo_fuente = f"fuente-simulada-{codigo_poi}"
+    codigo_evidencia = f"evidencia-simulada-{codigo_poi}"
+    codigo_afirmacion = f"afirmacion-simulada-{codigo_poi}"
+
+    return {
+        "schema_version": "1.0",
+        "poi": {"codigo": codigo_poi, "tipo": "DESCONOCIDO", "nombre": contexto.nombre},
+        "obras": [{"codigo": codigo_obra, "poi_ref": codigo_poi, "tipo": "DESCONOCIDO", "nombre": contexto.nombre}],
+        "elementos": [], "subelementos": [], "personas": [], "historias": [],
+        "acontecimientos": [], "simbolos": [], "relaciones": [],
+        "fuentes": [{
+            "codigo": codigo_fuente, "tipo_fuente": "OTRO", "titulo": f"Fuente simulada para {contexto.nombre}",
+            "autor_institucion": "Proveedor de Investigación Simulado", "url": "https://ejemplo.invalid/fuente-simulada",
+            "referencia": "", "fecha": None, "fecha_consulta": "", "calidad": "D",
+            "notas": "Contenido de prueba. No usar en producción.",
+        }],
+        "evidencias": [{
+            "codigo": codigo_evidencia, "fuente_ref": codigo_fuente, "tipo": "OTRO",
+            "detalle": "Evidencia de prueba generada por ProveedorInvestigacionSimulado.", "ubicacion_en_fuente": "",
+        }],
+        "afirmaciones": [{
+            "codigo": codigo_afirmacion, "entidad_ref": codigo_obra, "tipo": "HIPOTESIS",
+            "texto": "Afirmación de prueba generada por ProveedorInvestigacionSimulado.", "certeza": "BAJA",
+            "evidencias": [{"evidencia_ref": codigo_evidencia, "stance": "APOYA"}],
+        }],
+        "discrepancias": [], "contenidos": [], "imagenes": [], "zonas_imagen": [], "juegos_observacion": [],
+    }
 
 
 class ProveedorInvestigacionSimulado(ProveedorInvestigacion):
@@ -105,4 +143,5 @@ class ProveedorInvestigacionSimulado(ProveedorInvestigacion):
             nivel_confianza="BAJO",
             metadatos_proveedor=MetadatosProveedor(nombre=self.nombre, modelo=self.modelo),
             metricas=metricas,
+            paquete_poi=_paquete_poi_simulado(contexto),
         )

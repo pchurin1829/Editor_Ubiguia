@@ -229,6 +229,12 @@ class ResultadoInvestigacion:
     nivel_confianza: str = ""
     metadatos_proveedor: MetadatosProveedor | None = None
     metricas: MetricasInvestigacion | None = None
+    # M7.2A: resultado granular compatible con POI_PACKAGE v1.0 (ver
+    # motor_investigacion/poi_package/contrato.py), ya parseado como
+    # dict (mismo shape que ESQUEMA_POI_PACKAGE). None cuando el
+    # proveedor todavía no produce esta forma de salida -- ningún
+    # campo de arriba (borrador_master, fuentes, ...) depende de este.
+    paquete_poi: dict | None = None
 
 
 @dataclass

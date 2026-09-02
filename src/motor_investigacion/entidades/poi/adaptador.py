@@ -21,6 +21,12 @@ ARCHIVO_FUENTES = "fuentes.md"
 ARCHIVO_OBSERVACIONES = "observaciones.md"
 ARCHIVO_METRICAS = "metricas.json"
 ESQUEMA_METRICAS = "1.0"
+# M7.2A: artefacto estructurado canónico de la investigación, separado
+# de research.json (que sigue siendo únicamente metadata de ejecución
+# -- estado, proveedor, fuentes planas, contradicciones -- ver
+# estados.py). POI_MASTER.md/POI_MASTER_BORRADOR.md siguen siendo la
+# vista humana/legado durante la transición (no se eliminan).
+ARCHIVO_POI_PACKAGE = "poi_package.json"
 
 
 def ruta_research(poi_dir: Path) -> Path:
@@ -84,6 +90,29 @@ def ruta_observaciones(poi_dir: Path) -> Path:
 
 def ruta_metricas(poi_dir: Path) -> Path:
     return ruta_research(poi_dir) / ARCHIVO_METRICAS
+
+
+def ruta_poi_package(poi_dir: Path) -> Path:
+    return ruta_research(poi_dir) / ARCHIVO_POI_PACKAGE
+
+
+def escribir_poi_package(poi_dir: Path, paquete_poi: dict) -> None:
+    """Escribe `_research/poi_package.json` de forma atómica.
+    `paquete_poi` ya es un dict con el shape de
+    `motor_investigacion.poi_package.contrato.ESQUEMA_POI_PACKAGE` --
+    este módulo no lo valida ni lo interpreta, solo lo persiste."""
+    asegurar_carpeta_research(poi_dir)
+    escribir_archivo_atomico(ruta_poi_package(poi_dir), json.dumps(paquete_poi, ensure_ascii=False, indent=2))
+
+
+def leer_poi_package(poi_dir: Path) -> dict | None:
+    """Devuelve el `poi_package.json` ya parseado, o None si la
+    investigación de este POI todavía no produjo uno (por ejemplo, una
+    investigación previa a M7.2A)."""
+    ruta = ruta_poi_package(poi_dir)
+    if not ruta.exists():
+        return None
+    return json.loads(ruta.read_text(encoding="utf-8"))
 
 
 def _leer_metricas_existentes(poi_dir: Path) -> dict:

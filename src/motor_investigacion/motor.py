@@ -9,6 +9,7 @@ from pathlib import Path
 
 from motor_investigacion import estados
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
+from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
 from motor_investigacion.proveedor import ErrorProveedorInvestigacion, ProveedorInvestigacion
 
 
@@ -56,6 +57,32 @@ def ejecutar_investigacion(poi_dir: Path, proveedor: ProveedorInvestigacion, act
         adaptador_poi.registrar_metricas(poi_dir, resultado.metricas)
 
     adaptador_poi.escribir_borrador(poi_dir, resultado)
+
+    # M7.2A: poi_package.json es el resultado estructurado canónico de
+    # la investigación (ver adaptador.py). Un proveedor que todavía no
+    # lo produce (None) no bloquea la investigación -- research.json,
+    # POI_MASTER_BORRADOR.md y fuentes.md siguen siendo válidos por sí
+    # solos -- pero queda registrado en el historial para que el editor
+    # lo note.
+    if resultado.paquete_poi is not None:
+        adaptador_poi.escribir_poi_package(poi_dir, resultado.paquete_poi)
+        problemas = validar_poi_package(resultado.paquete_poi)
+        ahora = datetime.now().isoformat(timespec="seconds")
+        estados.registrar_evento_historial(carpeta_research, {
+            "timestamp": ahora,
+            "event": "PACKAGE_VALIDATED",
+            "actor": actor,
+            "errores": sum(1 for p in problemas if p.nivel == "ERROR"),
+            "advertencias": sum(1 for p in problemas if p.nivel == "ADVERTENCIA"),
+            "bloqueante": tiene_errores(problemas),
+        })
+    else:
+        estados.registrar_evento_historial(carpeta_research, {
+            "timestamp": datetime.now().isoformat(timespec="seconds"),
+            "event": "PACKAGE_MISSING",
+            "actor": actor,
+            "detail": "El proveedor no produjo poi_package.json en este intento.",
+        })
 
     fuentes_json = [
         fuente.a_diccionario_json(f"src-{indice + 1:02d}") for indice, fuente in enumerate(resultado.fuentes)

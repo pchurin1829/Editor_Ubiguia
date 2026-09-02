@@ -414,6 +414,14 @@ class PruebasMotorAceptaProveedorAnthropicSinCambios(unittest.TestCase):
             "contradicciones": [],
             "observaciones": "Sin observaciones.",
             "nivel_confianza": "MEDIO",
+            "poi_package": {
+                "schema_version": "1.0",
+                "poi": {"codigo": "poi-de-prueba", "tipo": "DESCONOCIDO", "nombre": "POI de Prueba"},
+                "obras": [], "elementos": [], "subelementos": [], "personas": [], "historias": [],
+                "acontecimientos": [], "simbolos": [], "relaciones": [], "fuentes": [], "evidencias": [],
+                "afirmaciones": [], "discrepancias": [], "contenidos": [], "imagenes": [],
+                "zonas_imagen": [], "juegos_observacion": [],
+            },
         }
         respuesta_falsa = SimpleNamespace(
             content=[SimpleNamespace(type="text", text=json.dumps(datos_respuesta))]
@@ -430,6 +438,7 @@ class PruebasMotorAceptaProveedorAnthropicSinCambios(unittest.TestCase):
         self.assertTrue((carpeta / "research.json").exists())
         self.assertTrue((carpeta / "POI_MASTER_BORRADOR.md").exists())
         self.assertTrue((carpeta / "fuentes.md").exists())
+        self.assertTrue((carpeta / "poi_package.json").exists())
 
 
 class PruebasTelemetriaMetricasJson(unittest.TestCase):
