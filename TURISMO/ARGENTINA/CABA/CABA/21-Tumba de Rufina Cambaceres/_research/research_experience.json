@@ -1,0 +1,105 @@
+{
+  "contenidos": [
+    {
+      "codigo": "contenido-principal-tumba-rufina",
+      "entidad_ref": "obra-tumba-rufina-cambaceres",
+      "tipo": "PRINCIPAL",
+      "titulo": {
+        "es": "La joven que murió dos veces"
+      },
+      "texto": {
+        "es": "Frente a vos está una de las tumbas más visitadas de la Recoleta. Aquí descansa Rufina Cambaceres, hija del escritor Eugenio Cambaceres, que murió en 1902 el mismo día de su cumpleaños número 19. La leyenda cuenta que días después del entierro se encontró el ataúd desplazado y con rasguños por dentro: la habían enterrado viva. Su madre, desconsolada, encargó esta escultura de mármol que muestra a Rufina de pie, con la mano apoyada en la puerta del mausoleo, como intentando abrirla desde el otro lado."
+      },
+      "orden": 1,
+      "afirmaciones_ref": [
+        "afirm-fechas-nacimiento-muerte",
+        "afirm-padres-rufina",
+        "afirm-leyenda-catalepsia-enterrada-viva",
+        "afirm-escultura-mano-picaporte-observacion",
+        "afirm-mausoleo-mas-visitado"
+      ]
+    },
+    {
+      "codigo": "saber-mas-que-dicen-los-medicos",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "¿Catalepsia, síncope o algo peor?"
+      },
+      "texto": {
+        "es": "La versión oficial de la época, firmada por tres médicos presentes en su cumpleaños, fue que Rufina murió de un síncope. Pero la leyenda popular asegura que en realidad sufrió un ataque de catalepsia y despertó dentro del ataúd. Con el tiempo surgió incluso una tercera hipótesis, planteada por un médico legista: que el hallazgo del féretro movido no se debió a que ella siguiera viva, sino a que alguien profanó la tumba. Ninguna versión pudo confirmarse del todo, y esa incertidumbre es parte de lo que mantiene viva la historia."
+      },
+      "orden": 2,
+      "afirmaciones_ref": [
+        "afirm-diagnostico-sincope-oficial",
+        "afirm-leyenda-catalepsia-enterrada-viva",
+        "afirm-hipotesis-necrofilia-raffo"
+      ]
+    },
+    {
+      "codigo": "saber-mas-escultor-aigner",
+      "entidad_ref": "persona-richard-aigner",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "El escultor detrás del mármol"
+      },
+      "texto": {
+        "es": "La imagen de Rufina fue esculpida por Richard Aigner, considerado de origen alemán, y firmada por él mismo en la base de la estatua. Su obra es vista como uno de los primeros ejemplos del estilo Art Nouveau en Argentina, visible en las líneas curvas y los motivos florales que rodean el conjunto. Fue un encargo de la madre de Rufina, la bailarina italiana Luisa Bacichi, quien no se resignó a que la muerte de su hija pasara sin dejar una marca tan elocuente."
+      },
+      "orden": 3,
+      "afirmaciones_ref": [
+        "afirm-autor-escultura-aigner",
+        "afirm-aigner-nacionalidad-alemana"
+      ]
+    },
+    {
+      "codigo": "saber-mas-dama-de-blanco",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "La Dama de Blanco"
+      },
+      "texto": {
+        "es": "Poco después de inaugurado el mausoleo, empezaron a circular relatos de una joven vestida de blanco caminando entre las bóvedas al amanecer. Algunos visitantes aseguraban haberla visto desaparecer justo frente a esta tumba. Con los años, esa figura se transformó en una de las leyendas más repetidas del cementerio: la Dama de Blanco, que muchos identifican directamente con Rufina."
+      },
+      "orden": 4,
+      "afirmaciones_ref": [
+        "afirm-leyenda-dama-de-blanco"
+      ]
+    }
+  ],
+  "juegos_observacion": [
+    {
+      "codigo": "juego-encontrar-mano-puerta",
+      "entidad_ref": "subelemento-mano-en-picaporte",
+      "tipo": "ENCONTRAR",
+      "consigna": {
+        "es": "Buscá la mano de Rufina apoyada en la puerta del mausoleo."
+      },
+      "pista": {
+        "es": "Está a la altura de la reja, como si estuviera por girar el picaporte."
+      },
+      "explicacion_post_respuesta": {
+        "es": "Ese gesto es el corazón de la leyenda: para muchos representa el intento desesperado de Rufina por escapar de la muerte, aunque otros creen que simboliza, en cambio, su paso hacia otra vida."
+      },
+      "orden": 1,
+      "zonas_imagen_ref": []
+    },
+    {
+      "codigo": "juego-encontrar-firma-aigner",
+      "entidad_ref": "elemento-escultura-rufina",
+      "tipo": "ENCONTRAR",
+      "consigna": {
+        "es": "Mirá con atención la base de la escultura: ¿podés encontrar la firma del escultor?"
+      },
+      "pista": {
+        "es": "Buscá cerca del lado derecho de la base, a ras del suelo."
+      },
+      "explicacion_post_respuesta": {
+        "es": "Ahí está grabado el nombre 'R. Aigner', el escultor al que se atribuye esta obra, considerada una de las primeras piezas Art Nouveau de Argentina."
+      },
+      "orden": 2,
+      "zonas_imagen_ref": []
+    }
+  ]
+}

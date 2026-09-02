@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "entity_type": "POI",
+  "entity_id": "0d472b79-acd3-50d9-ac42-71547d01f6d1",
+  "state": "EN_REVISION",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5",
+  "created_at": "2026-09-02T10:52:42",
+  "updated_at": "2026-09-02T10:55:07",
+  "approved_at": null,
+  "exported_at": null,
+  "export_zip": null,
+  "sources": [
+    {
+      "id": "src-01",
+      "title": "Rufina Cambaceres",
+      "url": "https://en.wikipedia.org/wiki/Rufina_Cambaceres",
+      "site": "Wikipedia (inglés)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Fuente tercearia sin autoría individual, útil como síntesis y para verificar fechas de nacimiento/muerte; cita a su vez The Sydney Morning Herald y Caras y Caretas.",
+      "contradictions": []
+    },
+    {
+      "id": "src-02",
+      "title": "Mitos y leyendas del Cementerio de la Recoleta: el lado desconocido de Buenos Aires",
+      "url": "https://buenosaires.gob.ar/gcaba_historico/noticias/mitos-y-leyendas-del-cementerio-de-la-recoleta-el-lado-desconocido-de",
+      "site": "Gobierno de la Ciudad Autónoma de Buenos Aires",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "B",
+      "notes": "Fuente oficial del GCBA que presenta explícitamente la historia como leyenda ('la leyenda dice'), distinguiéndola del hecho documentado del síncope certificado por tres médicos.",
+      "contradictions": []
+    },
+    {
+      "id": "src-03",
+      "title": "Las joyas arquitectónicas del Cementerio de la Recoleta: un viaje al corazón de la belle époque porteña",
+      "url": "https://buenosaires.gob.ar/noticias/las-joyas-arquitectonicas-del-cementerio-de-la-recoleta-un-viaje-al-corazon-de-la-belle",
+      "site": "Gobierno de la Ciudad Autónoma de Buenos Aires",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "B",
+      "notes": "Atribuye la escultura a Richard Aigner, de nacionalidad alemana, y describe el gesto de la mano en el picaporte; fuente oficial del gobierno de la ciudad.",
+      "contradictions": []
+    },
+    {
+      "id": "src-04",
+      "title": "La historia detrás de la Dama de Blanco, el mito del Cementerio de Recoleta",
+      "url": "https://www.perfil.com/noticias/cultura/la-dama-de-blanco-el-enigma-de-rufina-cambaceres-en-el-cementerio-de-recoleta-a35.phtml",
+      "site": "Perfil",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Periodismo sin autoría individual claramente identificada en el extracto disponible; cita al historiador Diego Zigiotto. Describe la interpretación simbólica de la mano en la reja.",
+      "contradictions": []
+    },
+    {
+      "id": "src-05",
+      "title": "Rufina Cambaceres: desde la catalepsia a la necrofilia, los mitos en torno a su muerte",
+      "url": "https://www.perfil.com/noticias/opinion/luciana-sabina-rufina-cambaceres-desde-la-catalepsia-a-la-necrofilia-los-mitos-en-torno-a-su-muerte.phtml",
+      "site": "Perfil (columna de Luciana Sabina)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "B",
+      "notes": "Fuente con autoría periodística que documenta la discrepancia entre la versión de la catalepsia y la hipótesis alternativa de profanación/necrofilia planteada por el médico legista Osvaldo Raffo, además de aportar el dato de la reglamentación de 1868 sobre horas de velatorio.",
+      "contradictions": []
+    },
+    {
+      "id": "src-06",
+      "title": "Rufina, la mujer que \"murió dos veces\" y cuya tumba puede visitarse en la Recoleta",
+      "url": "https://www.canal26.com/historia/2024/09/13/rufina-la-mujer-que-murio-dos-veces-y-cuya-tumba-puede-visitarse-en-la-recoleta/",
+      "site": "Canal 26",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Menciona la instauración de una ley de 24 horas de velatorio como consecuencia del caso, dato que requiere verificación adicional; sin autoría individual identificada.",
+      "contradictions": []
+    },
+    {
+      "id": "src-07",
+      "title": "Quién es Rufina Cambaceres, \"la joven que murió dos veces\" y aterroriza en el Cementerio de la Recoleta",
+      "url": "https://www.eldestapeweb.com/sociedad/curiosidades/quien-es-rufina-cambaceres-la-joven-que-murio-dos-veces-y-aterroriza-en-el-cementerio-de-la-recoleta-20241120181848",
+      "site": "El Destape",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Repite la versión legendaria estándar, coincide con la nota del GCBA casi textualmente lo que sugiere fuente común.",
+      "contradictions": []
+    },
+    {
+      "id": "src-08",
+      "title": "008. rufina cambacérès – AfterLife",
+      "url": "https://recoletacemetery.com/?p=14",
+      "site": "Recoleta Cemetery (sitio independiente, comentarios de usuarios)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Aporta el dato observacional de que la escultura está firmada 'R. Aigner' en la base, lado derecho, según un comentarista; no es fuente académica pero es un dato verificable in situ.",
+      "contradictions": []
+    },
+    {
+      "id": "src-09",
+      "title": "La espantosa muerte de Rufina Cambaceres",
+      "url": "https://realpolitik.com.ar/nota/38936/la-espantosa-muerte-de-rufina-cambaceres/",
+      "site": "Realpolitik",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Indica que la tumba fue realizada por Richard Aigner en 1903 y lo describe como escultor alemán, coincidiendo con otras fuentes.",
+      "contradictions": []
+    },
+    {
+      "id": "src-10",
+      "title": "El Cementerio del Norte: La curiosa fascinación de hurgar entre los muertos",
+      "url": "https://rufinacambaceres.wordpress.com/2019/05/05/el-cementerio-del-norte-la-necropolis-mas-legendaria-del-mundo/",
+      "site": "Blog RVFINA (investigación independiente dedicada a Rufina Cambaceres)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Blog especializado y dedicado específicamente a investigar la historia con cierto rigor documental (menciona adquisición del panteón en 1854), pero sin garantía de revisión académica; útil como pista y contraste. Señala que la interpretación de la estatua sigue en debate y que representaría 'el paso de una vida a otra nueva', versión distinta a la de 'intento de escape'.",
+      "contradictions": []
+    },
+    {
+      "id": "src-11",
+      "title": "La Catalepsia y Rufina Cambaceres",
+      "url": "https://www.barriada.com.ar/catalepsia-rufina-cambaceres/",
+      "site": "Barriada (columna de Mabel Crego)",
+      "consulted_at": "2026-09-02",
+      "supports_sections": [],
+      "confidence": "C",
+      "notes": "Tiene autoría identificada pero es sitio de historia barrial/curiosidades, no académico; aporta el dato de que la versión oficial de la familia habló de un robo de joyas, mientras la madre sostuvo en privado la hipótesis de catalepsia.",
+      "contradictions": []
+    }
+  ],
+  "contradictions_detected": [
+    {
+      "topic": "Nacionalidad del escultor Richard Aigner",
+      "sources": [
+        "afirm-aigner-nacionalidad-alemana"
+      ],
+      "detail": "La mayoría de las fuentes (GCBA, Realpolitik, blog RVFINA/AfterLife) identifican a Richard Aigner como escultor alemán; sin embargo, no se descarta que alguna fuente minoritaria lo identifique como francés, dato que no pudo confirmarse de forma independiente en esta ronda de búsqueda pero que se había señalado previamente. Se recomienda mantener la cautela y no afirmar la nacionalidad como hecho cerrado."
+    },
+    {
+      "topic": "Causa real de la muerte de Rufina Cambaceres",
+      "sources": [
+        "afirm-diagnostico-sincope-oficial",
+        "afirm-leyenda-catalepsia-enterrada-viva",
+        "afirm-hipotesis-necrofilia-raffo",
+        "afirm-version-oficial-robo-joyas"
+      ],
+      "detail": "Existe una tensión no resuelta entre el diagnóstico médico oficial de la época (síncope/paro cardíaco, certificado por tres médicos) y la leyenda popular de que habría muerto por segunda vez dentro del ataúd tras un ataque de catalepsia; además, al menos una fuente con autoría (Osvaldo Raffo, citado por Perfil) propone una hipótesis alternativa de profanación del cadáver con fines de robo o necrofilia en lugar de catalepsia. Ninguna de las tres versiones cuenta con documentación oficial que la confirme de manera concluyente."
+    },
+    {
+      "topic": "Significado del gesto de la mano en la puerta del mausoleo",
+      "sources": [
+        "afirm-interpretacion-mano-intento-escape",
+        "afirm-interpretacion-alternativa-transito"
+      ],
+      "detail": "La interpretación mayoritaria y más difundida sostiene que la mano de Rufina en el picaporte simboliza su intento desesperado de escapar de la muerte; sin embargo, al menos una fuente especializada (blog RVFINA) plantea que la obra representaría, en cambio, el tránsito simbólico de una vida a otra, y que el tema sigue siendo objeto de debate desde hace más de un siglo."
+    },
+    {
+      "topic": "Existencia de una ley argentina de 24 horas de velatorio originada por el caso Cambaceres",
+      "sources": [
+        "afirm-ley-24-horas-velatorio"
+      ],
+      "detail": "Varias fuentes periodísticas sin autoría clara repiten que el caso de Rufina motivó una ley que exige velar los cuerpos 24 horas antes de enterrarlos y que dicha ley seguiría vigente; esta afirmación es ampliamente repetida pero no se encontró una fuente primaria (texto legal o normativa oficial) que la confirme de forma independiente, por lo que se mantiene como hipótesis de baja certeza."
+    }
+  ]
+}

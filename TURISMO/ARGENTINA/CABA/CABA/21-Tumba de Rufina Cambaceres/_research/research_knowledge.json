@@ -1,0 +1,676 @@
+{
+  "poi": {
+    "codigo": "poi-cementerio-recoleta",
+    "tipo": "CEMENTERIO",
+    "nombre": "Cementerio de la Recoleta"
+  },
+  "obras": [
+    {
+      "codigo": "obra-tumba-rufina-cambaceres",
+      "poi_ref": "poi-cementerio-recoleta",
+      "tipo": "TUMBA",
+      "nombre": "Mausoleo / Bóveda de Rufina Cambaceres"
+    }
+  ],
+  "elementos": [
+    {
+      "codigo": "elemento-escultura-rufina",
+      "obra_ref": "obra-tumba-rufina-cambaceres",
+      "tipo": "ESCULTURA",
+      "nombre": "Escultura de Rufina Cambaceres junto a la puerta del mausoleo",
+      "observable": true
+    },
+    {
+      "codigo": "elemento-rosa-tallada",
+      "obra_ref": "obra-tumba-rufina-cambaceres",
+      "tipo": "ELEMENTO_ARQUITECTONICO",
+      "nombre": "Rosa tallada en la parte superior del mausoleo",
+      "observable": true
+    },
+    {
+      "codigo": "elemento-cama-tallada",
+      "obra_ref": "obra-tumba-rufina-cambaceres",
+      "tipo": "ELEMENTO_ARQUITECTONICO",
+      "nombre": "Cama tallada para la madre junto a la rosa",
+      "observable": true
+    },
+    {
+      "codigo": "elemento-detalles-florales-art-nouveau",
+      "obra_ref": "obra-tumba-rufina-cambaceres",
+      "tipo": "ELEMENTO_ARQUITECTONICO",
+      "nombre": "Ornamentación floral y de líneas curvas Art Nouveau del conjunto",
+      "observable": true
+    }
+  ],
+  "subelementos": [
+    {
+      "codigo": "subelemento-mano-en-picaporte",
+      "elemento_ref": "elemento-escultura-rufina",
+      "tipo": "SUBELEMENTO_ESCULTORICO",
+      "nombre": "Mano de Rufina apoyada en el picaporte/reja de la puerta del mausoleo"
+    }
+  ],
+  "personas": [
+    {
+      "codigo": "persona-rufina-cambaceres",
+      "nombre": "Rufina Cambaceres",
+      "nombre_alternativo": "Rufina Cambacérès",
+      "resumen_identificacion": "Joven de la alta sociedad porteña, hija del escritor Eugenio Cambaceres, muerta el 31 de mayo de 1902 el día de su cumpleaños número 19; su historia dio origen a la leyenda de 'la joven que murió dos veces'."
+    },
+    {
+      "codigo": "persona-eugenio-cambaceres",
+      "nombre": "Eugenio Cambaceres",
+      "nombre_alternativo": "",
+      "resumen_identificacion": "Escritor y político argentino, autor de novelas naturalistas, padre de Rufina Cambaceres; murió de tuberculosis cuando Rufina era niña."
+    },
+    {
+      "codigo": "persona-luisa-bacichi",
+      "nombre": "Luisa Bacichi",
+      "nombre_alternativo": "Luisa Bacicchi",
+      "resumen_identificacion": "Bailarina/cantante italiana, madre de Rufina Cambaceres; encargó la construcción del mausoleo y la escultura tras la muerte de su hija."
+    },
+    {
+      "codigo": "persona-richard-aigner",
+      "nombre": "Richard Aigner",
+      "nombre_alternativo": "",
+      "resumen_identificacion": "Escultor de origen alemán (según la mayoría de las fuentes; una fuente lo indica como francés) al que se atribuye la escultura del mausoleo de Rufina Cambaceres, obra considerada uno de los primeros ejemplos del Art Nouveau en Argentina."
+    }
+  ],
+  "simbolos": [
+    {
+      "codigo": "simbolo-puerta-sin-picaporte",
+      "nombre": "Puerta sin picaporte / mano intentando abrir",
+      "descripcion_general": "La figura de Rufina aparece con la mano apoyada en la puerta o reja del mausoleo, que carece de picaporte funcional; se interpreta popularmente como representación de su intento desesperado de escapar de la muerte prematura, aunque también se lo lee como una alegoría del tránsito hacia la muerte."
+    },
+    {
+      "codigo": "simbolo-rosa",
+      "nombre": "Rosa tallada",
+      "descripcion_general": "Motivo floral esculpido en la parte superior del monumento, propio de la ornamentación Art Nouveau; en el cementerio simboliza habitualmente juventud, belleza o vida interrumpida."
+    }
+  ],
+  "relaciones": [
+    {
+      "codigo": "rel-rufina-enterrada-en-tumba",
+      "tipo": "ENTERRADO_EN",
+      "origen_ref": "persona-rufina-cambaceres",
+      "destino_ref": "obra-tumba-rufina-cambaceres"
+    },
+    {
+      "codigo": "rel-escultura-representa-rufina",
+      "tipo": "REPRESENTA",
+      "origen_ref": "elemento-escultura-rufina",
+      "destino_ref": "persona-rufina-cambaceres"
+    },
+    {
+      "codigo": "rel-mano-simboliza-puerta",
+      "tipo": "REPRESENTA",
+      "origen_ref": "subelemento-mano-en-picaporte",
+      "destino_ref": "simbolo-puerta-sin-picaporte"
+    }
+  ],
+  "fuentes": [
+    {
+      "codigo": "fuente-wikipedia-en-rufina",
+      "tipo_fuente": "WEB",
+      "titulo": "Rufina Cambaceres",
+      "autor_institucion": "Wikipedia (inglés)",
+      "url": "https://en.wikipedia.org/wiki/Rufina_Cambaceres",
+      "referencia": "Artículo enciclopédico colaborativo",
+      "fecha": {
+        "anio": 2024,
+        "mes": 10,
+        "dia": 5
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Fuente tercearia sin autoría individual, útil como síntesis y para verificar fechas de nacimiento/muerte; cita a su vez The Sydney Morning Herald y Caras y Caretas."
+    },
+    {
+      "codigo": "fuente-buenosaires-gob-mitos-leyendas",
+      "tipo_fuente": "OFICIAL_INSTITUCIONAL",
+      "titulo": "Mitos y leyendas del Cementerio de la Recoleta: el lado desconocido de Buenos Aires",
+      "autor_institucion": "Gobierno de la Ciudad Autónoma de Buenos Aires",
+      "url": "https://buenosaires.gob.ar/gcaba_historico/noticias/mitos-y-leyendas-del-cementerio-de-la-recoleta-el-lado-desconocido-de",
+      "referencia": "Nota institucional sobre leyendas del cementerio",
+      "fecha": null,
+      "fecha_consulta": "2026-09-02",
+      "calidad": "B",
+      "notas": "Fuente oficial del GCBA que presenta explícitamente la historia como leyenda ('la leyenda dice'), distinguiéndola del hecho documentado del síncope certificado por tres médicos."
+    },
+    {
+      "codigo": "fuente-buenosaires-gob-joyas-arquitectonicas",
+      "tipo_fuente": "OFICIAL_INSTITUCIONAL",
+      "titulo": "Las joyas arquitectónicas del Cementerio de la Recoleta: un viaje al corazón de la belle époque porteña",
+      "autor_institucion": "Gobierno de la Ciudad Autónoma de Buenos Aires",
+      "url": "https://buenosaires.gob.ar/noticias/las-joyas-arquitectonicas-del-cementerio-de-la-recoleta-un-viaje-al-corazon-de-la-belle",
+      "referencia": "Nota institucional sobre mausoleos destacados",
+      "fecha": null,
+      "fecha_consulta": "2026-09-02",
+      "calidad": "B",
+      "notas": "Atribuye la escultura a Richard Aigner, de nacionalidad alemana, y describe el gesto de la mano en el picaporte; fuente oficial del gobierno de la ciudad."
+    },
+    {
+      "codigo": "fuente-perfil-dama-blanco",
+      "tipo_fuente": "PRENSA",
+      "titulo": "La historia detrás de la Dama de Blanco, el mito del Cementerio de Recoleta",
+      "autor_institucion": "Perfil",
+      "url": "https://www.perfil.com/noticias/cultura/la-dama-de-blanco-el-enigma-de-rufina-cambaceres-en-el-cementerio-de-recoleta-a35.phtml",
+      "referencia": "Nota periodística sobre la leyenda de la Dama de Blanca",
+      "fecha": {
+        "anio": 2026,
+        "mes": 1,
+        "dia": 24
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Periodismo sin autoría individual claramente identificada en el extracto disponible; cita al historiador Diego Zigiotto. Describe la interpretación simbólica de la mano en la reja."
+    },
+    {
+      "codigo": "fuente-perfil-luciana-sabina",
+      "tipo_fuente": "PRENSA",
+      "titulo": "Rufina Cambaceres: desde la catalepsia a la necrofilia, los mitos en torno a su muerte",
+      "autor_institucion": "Perfil (columna de Luciana Sabina)",
+      "url": "https://www.perfil.com/noticias/opinion/luciana-sabina-rufina-cambaceres-desde-la-catalepsia-a-la-necrofilia-los-mitos-en-torno-a-su-muerte.phtml",
+      "referencia": "Columna de opinión con autoría, cita a biógrafo Rodríguez Rocha y al médico legista Osvaldo Raffo",
+      "fecha": {
+        "anio": 2021,
+        "mes": 5,
+        "dia": 31
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "B",
+      "notas": "Fuente con autoría periodística que documenta la discrepancia entre la versión de la catalepsia y la hipótesis alternativa de profanación/necrofilia planteada por el médico legista Osvaldo Raffo, además de aportar el dato de la reglamentación de 1868 sobre horas de velatorio."
+    },
+    {
+      "codigo": "fuente-canal26-rufina",
+      "tipo_fuente": "PRENSA",
+      "titulo": "Rufina, la mujer que \"murió dos veces\" y cuya tumba puede visitarse en la Recoleta",
+      "autor_institucion": "Canal 26",
+      "url": "https://www.canal26.com/historia/2024/09/13/rufina-la-mujer-que-murio-dos-veces-y-cuya-tumba-puede-visitarse-en-la-recoleta/",
+      "referencia": "Nota periodística sobre la leyenda y su origen",
+      "fecha": {
+        "anio": 2025,
+        "mes": 5,
+        "dia": 4
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Menciona la instauración de una ley de 24 horas de velatorio como consecuencia del caso, dato que requiere verificación adicional; sin autoría individual identificada."
+    },
+    {
+      "codigo": "fuente-eldestape-rufina",
+      "tipo_fuente": "PRENSA",
+      "titulo": "Quién es Rufina Cambaceres, \"la joven que murió dos veces\" y aterroriza en el Cementerio de la Recoleta",
+      "autor_institucion": "El Destape",
+      "url": "https://www.eldestapeweb.com/sociedad/curiosidades/quien-es-rufina-cambaceres-la-joven-que-murio-dos-veces-y-aterroriza-en-el-cementerio-de-la-recoleta-20241120181848",
+      "referencia": "Nota periodística sobre la leyenda",
+      "fecha": {
+        "anio": 2024,
+        "mes": 11,
+        "dia": 20
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Repite la versión legendaria estándar, coincide con la nota del GCBA casi textualmente lo que sugiere fuente común."
+    },
+    {
+      "codigo": "fuente-recoletacemetery-afterlife",
+      "tipo_fuente": "WEB",
+      "titulo": "008. rufina cambacérès – AfterLife",
+      "autor_institucion": "Recoleta Cemetery (sitio independiente, comentarios de usuarios)",
+      "url": "https://recoletacemetery.com/?p=14",
+      "referencia": "Página con comentarios de visitantes; menciona firma 'R Aigner' en la base de la estatua",
+      "fecha": null,
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Aporta el dato observacional de que la escultura está firmada 'R. Aigner' en la base, lado derecho, según un comentarista; no es fuente académica pero es un dato verificable in situ."
+    },
+    {
+      "codigo": "fuente-realpolitik-espantosa-muerte",
+      "tipo_fuente": "PRENSA",
+      "titulo": "La espantosa muerte de Rufina Cambaceres",
+      "autor_institucion": "Realpolitik",
+      "url": "https://realpolitik.com.ar/nota/38936/la-espantosa-muerte-de-rufina-cambaceres/",
+      "referencia": "Nota periodística sobre la leyenda y la escultura",
+      "fecha": {
+        "anio": 2026,
+        "mes": 6,
+        "dia": 23
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Indica que la tumba fue realizada por Richard Aigner en 1903 y lo describe como escultor alemán, coincidiendo con otras fuentes."
+    },
+    {
+      "codigo": "fuente-rvfina-wordpress-necropolis",
+      "tipo_fuente": "WEB",
+      "titulo": "El Cementerio del Norte: La curiosa fascinación de hurgar entre los muertos",
+      "autor_institucion": "Blog RVFINA (investigación independiente dedicada a Rufina Cambaceres)",
+      "url": "https://rufinacambaceres.wordpress.com/2019/05/05/el-cementerio-del-norte-la-necropolis-mas-legendaria-del-mundo/",
+      "referencia": "Entrada de blog especializado con investigación de archivo sobre la bóveda",
+      "fecha": {
+        "anio": 2025,
+        "mes": 9,
+        "dia": 27
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Blog especializado y dedicado específicamente a investigar la historia con cierto rigor documental (menciona adquisición del panteón en 1854), pero sin garantía de revisión académica; útil como pista y contraste. Señala que la interpretación de la estatua sigue en debate y que representaría 'el paso de una vida a otra nueva', versión distinta a la de 'intento de escape'."
+    },
+    {
+      "codigo": "fuente-barriada-mabel-crego",
+      "tipo_fuente": "WEB",
+      "titulo": "La Catalepsia y Rufina Cambaceres",
+      "autor_institucion": "Barriada (columna de Mabel Crego)",
+      "url": "https://www.barriada.com.ar/catalepsia-rufina-cambaceres/",
+      "referencia": "Artículo con autoría, versión detallada de la leyenda incluyendo mención a Hipólito Yrigoyen",
+      "fecha": {
+        "anio": 2020,
+        "mes": 6,
+        "dia": 10
+      },
+      "fecha_consulta": "2026-09-02",
+      "calidad": "C",
+      "notas": "Tiene autoría identificada pero es sitio de historia barrial/curiosidades, no académico; aporta el dato de que la versión oficial de la familia habló de un robo de joyas, mientras la madre sostuvo en privado la hipótesis de catalepsia."
+    }
+  ],
+  "evidencias": [
+    {
+      "codigo": "ev-wikipedia-fechas-nacimiento-muerte",
+      "fuente_ref": "fuente-wikipedia-en-rufina",
+      "tipo": "DOCUMENTO",
+      "detalle": "Indica que Rufina Cambaceres nació el 31 de mayo de 1883 y murió el 31 de mayo de 1902, el día de su cumpleaños número 19.",
+      "ubicacion_en_fuente": "Primer párrafo del artículo"
+    },
+    {
+      "codigo": "ev-wikipedia-padres",
+      "fuente_ref": "fuente-wikipedia-en-rufina",
+      "tipo": "DOCUMENTO",
+      "detalle": "Confirma que su padre fue el escritor argentino Eugenio Cambaceres y su madre la bailarina italiana Luisa Bacichi, casados en París en 1887; el padre murió de tuberculosis cuando ella tenía cuatro años.",
+      "ubicacion_en_fuente": "Sección biográfica"
+    },
+    {
+      "codigo": "ev-wikipedia-leyenda-enterrada-viva",
+      "fuente_ref": "fuente-wikipedia-en-rufina",
+      "tipo": "DOCUMENTO",
+      "detalle": "Relata que tras el entierro se oyeron ruidos desde la tumba y que posteriormente se descubrió que había sido enterrada viva, origen del apodo 'la joven que murió dos veces'.",
+      "ubicacion_en_fuente": "Segundo párrafo del resumen"
+    },
+    {
+      "codigo": "ev-gcba-leyenda-principal",
+      "fuente_ref": "fuente-buenosaires-gob-mitos-leyendas",
+      "tipo": "DOCUMENTO",
+      "detalle": "Describe la 'versión principal' de la leyenda: la madre suspende el velatorio, el cuidador detecta el féretro desplazado al día siguiente y se hallan rasguños en cuello, cara y el interior del féretro.",
+      "ubicacion_en_fuente": "Sección '1. Rufina Cambaceres: la joven que murió dos veces'"
+    },
+    {
+      "codigo": "ev-gcba-sincope-tres-medicos",
+      "fuente_ref": "fuente-buenosaires-gob-mitos-leyendas",
+      "tipo": "DOCUMENTO",
+      "detalle": "Afirma que tres médicos presentes en el festejo de cumpleaños dictaminaron que Rufina había fallecido de un síncope.",
+      "ubicacion_en_fuente": "Sección '1. Rufina Cambaceres: la joven que murió dos veces'"
+    },
+    {
+      "codigo": "ev-gcba-joyas-atribucion-aigner",
+      "fuente_ref": "fuente-buenosaires-gob-joyas-arquitectonicas",
+      "tipo": "DOCUMENTO",
+      "detalle": "Atribuye el monumento Art Nouveau al 'alemán Richard Aigner' y describe que la escultura representa a Rufina de pie frente a la puerta tomando el picaporte como para abrirla.",
+      "ubicacion_en_fuente": "Sección sobre la Bóveda Rufina Cambaceres"
+    },
+    {
+      "codigo": "ev-perfil-dama-blanco-simbolismo-mano",
+      "fuente_ref": "fuente-perfil-dama-blanco",
+      "tipo": "DOCUMENTO",
+      "detalle": "Describe la escultura mostrando a Rufina de pie con la mano derecha apoyada en la reja, simbolizando su intento fallido de escapar de la muerte prematura.",
+      "ubicacion_en_fuente": "Párrafo sobre el encargo de la escultura a Richard Aigner"
+    },
+    {
+      "codigo": "ev-perfil-dama-blanco-testigos",
+      "fuente_ref": "fuente-perfil-dama-blanco",
+      "tipo": "DOCUMENTO",
+      "detalle": "Refiere que testigos aseguran haber visto una figura vestida de tul caminando entre las bóvedas de madrugada, dando origen a la leyenda de 'La Dama de Blanco'.",
+      "ubicacion_en_fuente": "Párrafo sobre origen de la leyenda de la Dama de Blanco"
+    },
+    {
+      "codigo": "ev-perfil-luciana-sabina-raffo-necrofilia",
+      "fuente_ref": "fuente-perfil-luciana-sabina",
+      "tipo": "DOCUMENTO",
+      "detalle": "Cita al médico legista Osvaldo Raffo, quien opina que no se trató de catalepsia sino de profanación del cadáver con fines de robo o necrofilia.",
+      "ubicacion_en_fuente": "Cita textual atribuida a Osvaldo Raffo"
+    },
+    {
+      "codigo": "ev-perfil-luciana-sabina-velatorio-20hs",
+      "fuente_ref": "fuente-perfil-luciana-sabina",
+      "tipo": "DOCUMENTO",
+      "detalle": "Según el biógrafo Rodríguez Rocha, la normativa vigente exigía 30 horas de reposo del cuerpo, pero Rufina fue velada solo 20 horas, y no existe documentación oficial de incidencias posteriores al sepulcro.",
+      "ubicacion_en_fuente": "Cita atribuida al biógrafo Rodríguez Rocha"
+    },
+    {
+      "codigo": "ev-canal26-ley-24-horas",
+      "fuente_ref": "fuente-canal26-rufina",
+      "tipo": "DOCUMENTO",
+      "detalle": "Afirma que la conmoción causada por el caso llevó a instituir una ley que exige velar los cuerpos al menos 24 horas antes de enterrarlos.",
+      "ubicacion_en_fuente": "Párrafo final sobre consecuencias del caso"
+    },
+    {
+      "codigo": "ev-recoletacemetery-firma-aigner",
+      "fuente_ref": "fuente-recoletacemetery-afterlife",
+      "tipo": "OBSERVACION",
+      "detalle": "Un comentarista afirma que la escultura está firmada 'R Aigner (Richard)', escultor alemán, visible en la base de la estatua, lado derecho.",
+      "ubicacion_en_fuente": "Sección de comentarios de la página"
+    },
+    {
+      "codigo": "ev-realpolitik-aigner-aleman-1903",
+      "fuente_ref": "fuente-realpolitik-espantosa-muerte",
+      "tipo": "DOCUMENTO",
+      "detalle": "Indica que la tumba de Rufina fue realizada por 'el escultor alemán Richard Aigner, en 1903'.",
+      "ubicacion_en_fuente": "Párrafo final del artículo"
+    },
+    {
+      "codigo": "ev-rvfina-interpretacion-alternativa",
+      "fuente_ref": "fuente-rvfina-wordpress-necropolis",
+      "tipo": "DOCUMENTO",
+      "detalle": "Plantea que la interpretación de la estatua sigue siendo debatida y sugiere que la obra representaría el paso de una vida a otra, explicando el gesto melancólico del rostro, en lugar de un intento de escape.",
+      "ubicacion_en_fuente": "Párrafo sobre la interpretación de la estatua"
+    },
+    {
+      "codigo": "ev-rvfina-adquisicion-panteon-1854",
+      "fuente_ref": "fuente-rvfina-wordpress-necropolis",
+      "tipo": "DOCUMENTO",
+      "detalle": "Señala que el panteón de la familia Cambacérès fue adquirido por Antoine Cambacérès en 1854, comprendiendo las sepulturas primera y octava del lote 64 de la sección 13.",
+      "ubicacion_en_fuente": "Párrafo final sobre historia del panteón"
+    },
+    {
+      "codigo": "ev-barriada-version-oficial-robo",
+      "fuente_ref": "fuente-barriada-mabel-crego",
+      "tipo": "DOCUMENTO",
+      "detalle": "Relata que la versión oficial de la familia sostuvo que la tumba fue saqueada por las joyas con que fue enterrada Rufina, mientras que la madre creyó en privado que había sufrido catalepsia y fue sepultada viva.",
+      "ubicacion_en_fuente": "Párrafo sobre el hallazgo del féretro desplazado"
+    }
+  ],
+  "afirmaciones": [
+    {
+      "codigo": "afirm-fechas-nacimiento-muerte",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Rufina Cambaceres nació el 31 de mayo de 1883 y murió el 31 de mayo de 1902, el mismo día de su cumpleaños número 19.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-wikipedia-fechas-nacimiento-muerte",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-padres-rufina",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Rufina era hija del escritor argentino Eugenio Cambaceres y de la bailarina/cantante italiana Luisa Bacichi.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-wikipedia-padres",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-eugenio-murio-nina",
+      "entidad_ref": "persona-eugenio-cambaceres",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Eugenio Cambaceres murió de tuberculosis cuando Rufina era niña (alrededor de sus cuatro-seis años, según las fuentes).",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-wikipedia-padres",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-diagnostico-sincope-oficial",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Tres médicos que asistían al festejo de su cumpleaños diagnosticaron y certificaron su muerte por síncope (paro cardíaco), siendo esta la causa de muerte oficial registrada.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-gcba-sincope-tres-medicos",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-leyenda-catalepsia-enterrada-viva",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "LEYENDA",
+      "texto": "Según la leyenda popular más difundida, días después del entierro se encontró el féretro desplazado y con rasguños en el cuerpo, lo que se interpretó como que Rufina había sido enterrada viva tras un ataque de catalepsia y murió por segunda vez dentro de la tumba.",
+      "certeza": "MEDIA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-gcba-leyenda-principal",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-hipotesis-necrofilia-raffo",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "HIPOTESIS",
+      "texto": "El médico legista Osvaldo Raffo planteó como hipótesis alternativa que el hallazgo del féretro desplazado no se debió a catalepsia, sino a la profanación del cadáver con fines de robo o necrofilia.",
+      "certeza": "BAJA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-perfil-luciana-sabina-raffo-necrofilia",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-velatorio-20-horas",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "Según su biógrafo, Rufina fue velada durante veinte horas, por debajo de las treinta horas que exigía la reglamentación vigente desde 1868 para casos de muerte repentina, y no existe documentación oficial de incidencias posteriores al sepulcro.",
+      "certeza": "MEDIA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-perfil-luciana-sabina-velatorio-20hs",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-version-oficial-robo-joyas",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "TRADICION",
+      "texto": "La versión oficial difundida por la familia en su momento fue que el hallazgo del féretro desplazado se debía a un robo, ya que Rufina había sido enterrada con sus joyas más valiosas.",
+      "certeza": "BAJA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-barriada-version-oficial-robo",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-ley-24-horas-velatorio",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "HIPOTESIS",
+      "texto": "Se afirma frecuentemente que la conmoción causada por este caso llevó a instituir en Argentina una ley que exige velar los cuerpos al menos 24 horas antes de enterrarlos.",
+      "certeza": "BAJA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-canal26-ley-24-horas",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-autor-escultura-aigner",
+      "entidad_ref": "persona-richard-aigner",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "La escultura de mármol del mausoleo fue realizada por el escultor Richard Aigner, atribución respaldada tanto por fuentes institucionales como por la firma 'R. Aigner' visible en la base de la estatua.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-gcba-joyas-atribucion-aigner",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-recoletacemetery-firma-aigner",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-realpolitik-aigner-aleman-1903",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-aigner-nacionalidad-alemana",
+      "entidad_ref": "persona-richard-aigner",
+      "tipo": "IDENTIFICACION",
+      "texto": "La mayoría de las fuentes consultadas identifican a Richard Aigner como escultor de origen alemán.",
+      "certeza": "MEDIA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-gcba-joyas-atribucion-aigner",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-recoletacemetery-firma-aigner",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-realpolitik-aigner-aleman-1903",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-escultura-mano-picaporte-observacion",
+      "entidad_ref": "elemento-escultura-rufina",
+      "tipo": "OBSERVACION",
+      "texto": "La escultura muestra a Rufina de pie frente a la puerta del mausoleo, con una mano apoyada en el picaporte o reja de la puerta.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-gcba-joyas-atribucion-aigner",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-interpretacion-mano-intento-escape",
+      "entidad_ref": "subelemento-mano-en-picaporte",
+      "tipo": "INTERPRETACION_ICONOGRAFICA",
+      "texto": "Una interpretación difundida sostiene que el gesto de la mano en el picaporte simboliza el intento desesperado de Rufina por escapar de la muerte prematura o de su encierro.",
+      "certeza": "MEDIA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-perfil-dama-blanco-simbolismo-mano",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-interpretacion-alternativa-transito",
+      "entidad_ref": "subelemento-mano-en-picaporte",
+      "tipo": "INTERPRETACION_ICONOGRAFICA",
+      "texto": "Existe una interpretación alternativa, menos difundida, que sostiene que la escultura no representa un intento de escape sino el paso simbólico de una vida a otra, lo que explicaría el gesto melancólico del rostro de la figura.",
+      "certeza": "BAJA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-rvfina-interpretacion-alternativa",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-leyenda-dama-de-blanco",
+      "entidad_ref": "persona-rufina-cambaceres",
+      "tipo": "LEYENDA",
+      "texto": "Poco después de la inauguración del monumento surgió la leyenda de 'la Dama de Blanco': testigos afirman haber visto a una joven vestida de blanco/tul caminando entre las bóvedas del cementerio de madrugada.",
+      "certeza": "BAJA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-perfil-dama-blanco-testigos",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-panteon-adquirido-1854",
+      "entidad_ref": "obra-tumba-rufina-cambaceres",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "El panteón familiar de los Cambacérès (predecesor del actual mausoleo dedicado a Rufina) fue adquirido en 1854 por Antoine Cambacérès, comprendiendo dos sepulturas en la sección 13 del cementerio.",
+      "certeza": "MEDIA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-rvfina-adquisicion-panteon-1854",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirm-mausoleo-mas-visitado",
+      "entidad_ref": "obra-tumba-rufina-cambaceres",
+      "tipo": "HECHO_DOCUMENTADO",
+      "texto": "La tumba de Rufina Cambaceres es uno de los mausoleos más visitados del Cementerio de la Recoleta, y su leyenda se ha convertido en uno de los relatos más difundidos sobre el lugar.",
+      "certeza": "ALTA",
+      "evidencias": [
+        {
+          "evidencia_ref": "ev-wikipedia-leyenda-enterrada-viva",
+          "stance": "APOYA"
+        },
+        {
+          "evidencia_ref": "ev-gcba-leyenda-principal",
+          "stance": "APOYA"
+        }
+      ]
+    }
+  ],
+  "discrepancias": [
+    {
+      "codigo": "discrepancia-nacionalidad-aigner",
+      "tema": "Nacionalidad del escultor Richard Aigner",
+      "detalle": "La mayoría de las fuentes (GCBA, Realpolitik, blog RVFINA/AfterLife) identifican a Richard Aigner como escultor alemán; sin embargo, no se descarta que alguna fuente minoritaria lo identifique como francés, dato que no pudo confirmarse de forma independiente en esta ronda de búsqueda pero que se había señalado previamente. Se recomienda mantener la cautela y no afirmar la nacionalidad como hecho cerrado.",
+      "estado": "ABIERTA",
+      "afirmaciones_ref": [
+        "afirm-aigner-nacionalidad-alemana"
+      ]
+    },
+    {
+      "codigo": "discrepancia-causa-muerte-real",
+      "tema": "Causa real de la muerte de Rufina Cambaceres",
+      "detalle": "Existe una tensión no resuelta entre el diagnóstico médico oficial de la época (síncope/paro cardíaco, certificado por tres médicos) y la leyenda popular de que habría muerto por segunda vez dentro del ataúd tras un ataque de catalepsia; además, al menos una fuente con autoría (Osvaldo Raffo, citado por Perfil) propone una hipótesis alternativa de profanación del cadáver con fines de robo o necrofilia en lugar de catalepsia. Ninguna de las tres versiones cuenta con documentación oficial que la confirme de manera concluyente.",
+      "estado": "ABIERTA",
+      "afirmaciones_ref": [
+        "afirm-diagnostico-sincope-oficial",
+        "afirm-leyenda-catalepsia-enterrada-viva",
+        "afirm-hipotesis-necrofilia-raffo",
+        "afirm-version-oficial-robo-joyas"
+      ]
+    },
+    {
+      "codigo": "discrepancia-interpretacion-gesto-escultura",
+      "tema": "Significado del gesto de la mano en la puerta del mausoleo",
+      "detalle": "La interpretación mayoritaria y más difundida sostiene que la mano de Rufina en el picaporte simboliza su intento desesperado de escapar de la muerte; sin embargo, al menos una fuente especializada (blog RVFINA) plantea que la obra representaría, en cambio, el tránsito simbólico de una vida a otra, y que el tema sigue siendo objeto de debate desde hace más de un siglo.",
+      "estado": "ABIERTA",
+      "afirmaciones_ref": [
+        "afirm-interpretacion-mano-intento-escape",
+        "afirm-interpretacion-alternativa-transito"
+      ]
+    },
+    {
+      "codigo": "discrepancia-ley-velatorio-24-horas",
+      "tema": "Existencia de una ley argentina de 24 horas de velatorio originada por el caso Cambaceres",
+      "detalle": "Varias fuentes periodísticas sin autoría clara repiten que el caso de Rufina motivó una ley que exige velar los cuerpos 24 horas antes de enterrarlos y que dicha ley seguiría vigente; esta afirmación es ampliamente repetida pero no se encontró una fuente primaria (texto legal o normativa oficial) que la confirme de forma independiente, por lo que se mantiene como hipótesis de baja certeza.",
+      "estado": "ABIERTA",
+      "afirmaciones_ref": [
+        "afirm-ley-24-horas-velatorio"
+      ]
+    }
+  ]
+}

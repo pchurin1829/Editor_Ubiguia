@@ -138,6 +138,12 @@ Implementado (sin tocar UBIGUIA -- el contrato ya implementado en M7.1C fue sufi
   - Estados editoriales verificados directamente en la base tras las tres pruebas: POI en `BORRADOR`, `contenido-sarmiento-principal` en `BORRADOR`, todas las afirmaciones de Sarmiento en `PROPUESTO` -- nada se publicó.
 - Regresión completa del Editor: **256/256**, estable en corridas consecutivas.
 
+### M7.3 — Primer POI nuevo real (Rufina Cambaceres): DETENIDO por catálogo faltante
+
+Investigación real completa vía el pipeline de 3 etapas (`21-Tumba de Rufina Cambaceres`, `TURISMO/ARGENTINA/CABA/CABA/`) -- **cero cambios de código, cero programación específica para Rufina**: solo se usó `poi_manager.create_poi()` (ya existente, genérico) para crear la carpeta del POI. Resultado epistemológicamente sólido: la leyenda de la "catalepsia"/"murió dos veces" quedó correctamente tipada `LEYENDA` (certeza MEDIA, nunca `HECHO_DOCUMENTADO`), con una hipótesis alternativa (necrofilia, Dr. Raffo) y 4 discrepancias abiertas registradas; contenido turístico (1 PRINCIPAL 86 palabras, 3 SABER_MAS, 2 juegos) nunca afirma la leyenda como hecho. `poi.codigo` resuelto correctamente a `poi-cementerio-recoleta` (el real, sin intervención) -- validación local: 0 errores, 0 advertencias. Costo real: ~USD 0.50 (2 llamadas de ETAPA 1 con 6 búsquedas + 1 de ETAPA 2).
+
+**Validar en UBIGUIA rechazó el package**: `UNKNOWN_CATALOG_CODE` -- `'SUBELEMENTO_ESCULTORICO' no existe en tipos_subelemento`. Causa raíz confirmada: `tipos_subelemento` está **vacío** en la base real (0 códigos reales sembrados desde M5.1/M5.2, solo un residuo de test) y `PROMPT_ETAPA1_INVESTIGACION_v1.0.md` no da ninguna guía sobre qué código usar para SUBELEMENTO -- el Research Agent, sin nada que reutilizar, inventó uno razonable pero inexistente. Esto **no es específico de Rufina**: cualquier investigación real que legítimamente necesite un nivel SUBELEMENTO tropieza con lo mismo hasta que se tome una decisión de producto (qué tipos de subelemento sembrar, o instruir al prompt a no proponer subelementos todavía). Por regla explícita del incremento, **no se autocreó el catálogo, no se guardó el package, no se modificó el prompt ni la base** -- el hallazgo queda documentado para resolverse aparte. La carpeta de investigación de Rufina se conserva completa (incluye `poi_package.json`) para reutilizarse sin re-investigar en cuanto el catálogo se resuelva.
+
 ## Estado actual
 
 Motor completamente operativo para la etapa actual.
@@ -206,10 +212,11 @@ FASE 3 — Motor de Investigación
 
 ## Motor de Investigación
 
-- **Cargar un segundo POI real de punta a punta** (Investigar → Revisar → Validar en UBIGUIA → Guardar en UBIGUIA) -- M7.2B solo probó Sarmiento (ya existente en la base) para aislar el problema de catálogos; falta demostrar un CREATE real completo de un POI nuevo. Elegir un POI cuyos catálogos (`tipos_poi`/`tipos_obra`/`tipos_elemento`/`tipos_relacion`/`tipos_fuente`) ya existan en UBIGUIA, o coordinar la siembra de catálogo nuevo primero (sección 11 de M7.2B: el Editor nunca los crea solo).
-- Administración/sincronización de catálogos entre Editor y UBIGUIA (mencionada como fuera de alcance en M7.2A2 sección 11 y otra vez en M7.2B sección 11) -- sigue sin resolverse; cada POI de un tipo no sembrado todavía sale con advertencias locales y, si se intenta guardar, con `UNKNOWN_CATALOG_CODE` desde UBIGUIA.
+- **Decidir qué hacer con `tipos_subelemento`** (bloqueante concreto encontrado en M7.3 con Rufina Cambaceres): sembrar al menos un código real (por ejemplo algo como `DETALLE_ESCULTORICO`), o instruir explícitamente a `PROMPT_ETAPA1_INVESTIGACION_v1.0.md` a no proponer SUBELEMENTO hasta que exista catálogo -- decisión de producto, no de código; una vez tomada, Rufina puede guardarse en UBIGUIA sin volver a investigar (queda persistida en `TURISMO/ARGENTINA/CABA/CABA/21-Tumba de Rufina Cambaceres/_research/poi_package.json`).
+- **Retomar Rufina Cambaceres** (Validar en UBIGUIA → Guardar en UBIGUIA → probar idempotencia) una vez resuelto el punto anterior -- es el primer POI nuevo real completo pendiente de guardar.
+- Administración/sincronización de catálogos entre Editor y UBIGUIA (mencionada como fuera de alcance en M7.2A2 sección 11 y otra vez en M7.2B/M7.3 sección 11) -- sigue sin resolverse; cada POI de un tipo no sembrado todavía sale con advertencias locales y, si se intenta guardar, con `UNKNOWN_CATALOG_CODE` desde UBIGUIA.
 - Rol editorial dedicado en UBIGUIA (hoy el Editor se autentica como admin -- deuda documentada desde M7.1C, sigue sin resolverse).
-- Cargar Mitre/Rufina como próximos POIs reales (explícitamente fuera de alcance de M7.2B).
+- Cargar Mitre como próximo POI real (explícitamente fuera de alcance de M7.3).
 - Repetir la validación real controlada de Casa Curutchet con el flujo legado de una sola llamada (`ejecutar_investigacion()`, sigue intacto) si se lo sigue necesitando en paralelo al pipeline turístico.
 - Paso 5B (flujo legado): integrar la búsqueda web en una investigación completa de POI_MASTER definitivo.
 
