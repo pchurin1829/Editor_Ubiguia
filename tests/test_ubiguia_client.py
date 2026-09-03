@@ -22,6 +22,7 @@ from motor_investigacion.ubiguia_client import (  # noqa: E402
     ErrorClienteUbiguia,
     ErrorConfiguracionUbiguia,
     ErrorIngesta,
+    PoiResumen,
     ResultadoIngesta,
     UbiguiaApiClient,
     _traducir_error,
@@ -232,6 +233,86 @@ class PruebasCliente(unittest.TestCase):
             mock_post.side_effect = [_login_ok(), _respuesta(200, _ingestion_result())]
             cliente.validar_poi_package({"poi": {"codigo": "poi-x"}})
         self.assertTrue(mock_post.called)
+
+
+def _respuesta_get(status_code: int, json_data=None, text: str = "") -> httpx.Response:
+    request = httpx.Request("GET", "http://ubiguia-test.invalid/x")
+    if json_data is not None:
+        return httpx.Response(status_code, json=json_data, request=request)
+    return httpx.Response(status_code, text=text, request=request)
+
+
+class PruebasListarPois(unittest.TestCase):
+    """M7.4B: GET /internal/pois -- selector de POI padre."""
+
+    def _cliente(self) -> UbiguiaApiClient:
+        return UbiguiaApiClient(base_url="http://ubiguia-test.invalid", email="admin@ubiguia.com", password="x")
+
+    def test_listar_pois_devuelve_objetos_poiresumen(self):
+        cliente = self._cliente()
+        datos = [
+            {"codigo": "poi-cementerio-recoleta", "nombre": "Cementerio de la Recoleta", "tipo": "CEMENTERIO"},
+        ]
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = [_respuesta_get(200, datos)]
+            resultado = cliente.listar_pois()
+
+        self.assertEqual(len(resultado), 1)
+        self.assertIsInstance(resultado[0], PoiResumen)
+        self.assertEqual(resultado[0].codigo, "poi-cementerio-recoleta")
+        self.assertEqual(resultado[0].nombre, "Cementerio de la Recoleta")
+
+    def test_listar_pois_pasa_q_como_parametro_de_query(self):
+        cliente = self._cliente()
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = [_respuesta_get(200, [])]
+            cliente.listar_pois(q="recoleta")
+
+        _, kwargs = mock_get.call_args
+        self.assertEqual(kwargs["params"], {"q": "recoleta"})
+
+    def test_listar_pois_sin_resultados_devuelve_lista_vacia(self):
+        cliente = self._cliente()
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = [_respuesta_get(200, [])]
+            resultado = cliente.listar_pois(q="no-existe")
+
+        self.assertEqual(resultado, [])
+
+    def test_listar_pois_reutiliza_token_ya_logueado(self):
+        cliente = self._cliente()
+        cliente._token = "tok-ya-logueado"
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_get.side_effect = [_respuesta_get(200, [])]
+            cliente.listar_pois()
+
+        self.assertFalse(mock_post.called)  # no hizo login de nuevo
+
+    def test_listar_pois_error_de_transporte(self):
+        cliente = self._cliente()
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = httpx.ConnectError("connection refused")
+            with self.assertRaises(ErrorClienteUbiguia):
+                cliente.listar_pois()
+
+    def test_listar_pois_backend_no_disponible(self):
+        cliente = self._cliente()
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = [_respuesta_get(503, text="unavailable")]
+            with self.assertRaises(ErrorClienteUbiguia) as ctx:
+                cliente.listar_pois()
+        self.assertEqual(ctx.exception.status_code, 503)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 from pathlib import Path
+import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from tkinter.scrolledtext import ScrolledText
@@ -10,6 +11,7 @@ from validator import validate_text
 from repair import repair_city
 from zip_export import export_pois
 from constants import APP_NAME, APP_VERSION, POI_MASTER_FILE, SHARED_IMAGES_FOLDER, SHARED_VIDEOS_FOLDER, AUDIO_FOLDER
+from motor_investigacion.ubiguia_client import ErrorClienteUbiguia, ErrorConfiguracionUbiguia, crear_cliente_desde_env
 
 def poi_title(folder_name: str) -> str:
     return folder_name.split("-", 1)[1].strip() if "-" in folder_name else folder_name
@@ -292,6 +294,140 @@ class EditorUBIGUIA(tk.Tk):
         self.wait_window(win)
         return result["value"]
 
+    def ask_poi_padre(self, title, valor_inicial=""):
+        """M7.4B: selector de identidad del POI padre -- "POI nuevo"
+        vs "Contenido dentro de un POI existente" (con desplegable
+        poblado EN VIVO desde UBIGUIA, `UbiguiaApiClient.listar_pois()`).
+        Devuelve el `codigo` elegido (`""` si es un POI nuevo), o
+        `None` si el usuario cancela. La consulta a UBIGUIA corre en un
+        hilo de fondo (mismo patrón que `ui_investigacion.py`) para no
+        congelar la ventana."""
+        win = tk.Toplevel(self)
+        win.title(title)
+        win.resizable(False, False)
+        win.transient(self)
+
+        tipo_var = tk.StringVar(value="existente" if valor_inicial else "nuevo")
+        codigo_var = tk.StringVar(value=valor_inicial)
+        pois_por_nombre = {}  # nombre mostrado -> codigo
+
+        frame = ttk.Frame(win, padding=12)
+        frame.pack(fill="both", expand=True)
+
+        ttk.Label(frame, text="Tipo de investigación:").grid(row=0, column=0, columnspan=2, sticky="w")
+        ttk.Radiobutton(
+            frame, text="POI nuevo", variable=tipo_var, value="nuevo", command=lambda: _actualizar_estado(),
+        ).grid(row=1, column=0, columnspan=2, sticky="w", padx=(12, 0))
+        ttk.Radiobutton(
+            frame, text="Contenido dentro de un POI existente", variable=tipo_var, value="existente",
+            command=lambda: _actualizar_estado(),
+        ).grid(row=2, column=0, columnspan=2, sticky="w", padx=(12, 0))
+
+        ttk.Label(frame, text="POI padre:").grid(row=3, column=0, sticky="w", pady=(10, 0))
+        combo = ttk.Combobox(frame, state="disabled", width=40)
+        combo.grid(row=3, column=1, pady=(10, 0), sticky="w")
+
+        ttk.Label(frame, text="Código:").grid(row=4, column=0, sticky="w")
+        ttk.Label(frame, textvariable=codigo_var, foreground="#555").grid(row=4, column=1, sticky="w")
+
+        estado_var = tk.StringVar(value="")
+        ttk.Label(frame, textvariable=estado_var, foreground="#a00", wraplength=320).grid(
+            row=5, column=0, columnspan=2, sticky="w", pady=(4, 0),
+        )
+
+        cargados = {"listo": False}
+
+        def _on_combo_select(event=None):
+            codigo_var.set(pois_por_nombre.get(combo.get(), ""))
+
+        combo.bind("<<ComboboxSelected>>", _on_combo_select)
+
+        def _cargar_pois():
+            estado_var.set("Cargando POIs de UBIGUIA...")
+            resultado = {}
+
+            def trabajar():
+                try:
+                    cliente = crear_cliente_desde_env()
+                    resultado["pois"] = cliente.listar_pois()
+                except (ErrorConfiguracionUbiguia, ErrorClienteUbiguia) as exc:
+                    resultado["error"] = exc
+
+            hilo = threading.Thread(target=trabajar, daemon=True)
+            hilo.start()
+
+            def verificar():
+                if hilo.is_alive():
+                    win.after(150, verificar)
+                    return
+                cargados["listo"] = True
+                if "error" in resultado:
+                    estado_var.set(f"No se pudo consultar UBIGUIA: {resultado['error']}")
+                    return
+                pois_por_nombre.clear()
+                for p in resultado["pois"]:
+                    pois_por_nombre[p.nombre] = p.codigo
+                combo["values"] = sorted(pois_por_nombre.keys())
+                combo.config(state="readonly")
+                estado_var.set("" if pois_por_nombre else "UBIGUIA no tiene ningún POI cargado todavía.")
+                # Preseleccionar si el codigo ya conocido coincide con algún POI recién cargado.
+                for nombre, codigo in pois_por_nombre.items():
+                    if codigo == codigo_var.get():
+                        combo.set(nombre)
+                        break
+
+            win.after(150, verificar)
+
+        def _actualizar_estado():
+            if tipo_var.get() == "existente":
+                if not cargados["listo"]:
+                    _cargar_pois()
+                else:
+                    combo.config(state="readonly")
+            else:
+                combo.config(state="disabled")
+                combo.set("")
+                codigo_var.set("")
+
+        if tipo_var.get() == "existente":
+            _cargar_pois()
+
+        result = {"value": None}
+
+        def on_ok(event=None):
+            if tipo_var.get() == "nuevo":
+                result["value"] = ""
+            else:
+                if not codigo_var.get():
+                    messagebox.showwarning("Atención", "Elegí un POI padre de la lista, o marcá 'POI nuevo'.")
+                    return
+                result["value"] = codigo_var.get()
+            win.destroy()
+
+        def on_cancel(event=None):
+            result["value"] = None
+            win.destroy()
+
+        btns = ttk.Frame(frame)
+        btns.grid(row=6, column=0, columnspan=2, pady=(12, 0))
+        ttk.Button(btns, text="OK", command=on_ok).pack(side="left", padx=4)
+        ttk.Button(btns, text="Cancelar", command=on_cancel).pack(side="left", padx=4)
+
+        win.bind("<Escape>", on_cancel)
+        win.protocol("WM_DELETE_WINDOW", on_cancel)
+
+        win.update_idletasks()
+        x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2
+        y = self.winfo_rooty() + (self.winfo_height() - win.winfo_height()) // 2
+        win.geometry(f"+{x}+{y}")
+
+        win.grab_set()
+        win.lift()
+        win.focus_force()
+
+        self.wait_window(win)
+        return result["value"]
+
     def select_poi_in_list(self, name):
         items = self.poi_list.get(0, tk.END)
         if name not in items:
@@ -310,16 +446,14 @@ class EditorUBIGUIA(tk.Tk):
         category = self.ask_optional_text("Nuevo POI", "Categoría (opcional):")
         if category is None:
             return
-        # M7.4B: vacío = se está investigando un POI nuevo (comportamiento
-        # de siempre). Informado = esta carpeta en realidad representa
-        # una OBRA/ELEMENTO dentro de un POI que YA EXISTE en UBIGUIA
-        # (ej. "poi-cementerio-recoleta") -- el Research Agent lo
-        # reutiliza en vez de inventar un codigo nuevo. Deuda de UX
-        # (M7.4B, deliberada): campo de texto libre, sin buscador contra
-        # UBIGUIA todavía -- el editor debe conocer el codigo de antemano.
-        poi_padre_codigo = self.ask_optional_text(
-            "Nuevo POI", "Código del POI padre ya existente en UBIGUIA (opcional; dejar vacío si es un POI nuevo):"
-        )
+        # M7.4B: "POI nuevo" -> poi_padre_codigo vacío (comportamiento de
+        # siempre). "Contenido dentro de un POI existente" -> esta
+        # carpeta en realidad representa una OBRA/ELEMENTO dentro de un
+        # POI que YA EXISTE en UBIGUIA -- el Research Agent lo reutiliza
+        # en vez de inventar un codigo nuevo. El selector consulta
+        # UBIGUIA en vivo (UbiguiaApiClient.listar_pois()), sin que el
+        # editor tenga que conocer el codigo de antemano.
+        poi_padre_codigo = self.ask_poi_padre("Nuevo POI")
         if poi_padre_codigo is None:
             return
         try:
@@ -340,11 +474,7 @@ class EditorUBIGUIA(tk.Tk):
         if not path:
             return
         actual = get_poi_padre_codigo(path)
-        valor = self.ask_optional_text(
-            "Código del POI padre",
-            "Código del POI padre ya existente en UBIGUIA (vacío = sin padre conocido / POI nuevo):",
-            initial=actual,
-        )
+        valor = self.ask_poi_padre("Código del POI padre", valor_inicial=actual)
         if valor is None:
             return
         set_poi_padre_codigo(path, valor)

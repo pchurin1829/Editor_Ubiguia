@@ -40,6 +40,7 @@ from dotenv import load_dotenv
 RUTA_LOGIN = "/api/v1/admin/login"
 RUTA_VALIDATE = "/api/v1/internal/poi-packages/validate"
 RUTA_INGEST = "/api/v1/internal/poi-packages"
+RUTA_LISTAR_POIS = "/api/v1/internal/pois"
 
 # Mismo patrón que proveedor_anthropic.py._cargar_env_local(), pero
 # deliberadamente no importado desde ahí (sección 3: no mezclar esta
@@ -121,6 +122,21 @@ def _traducir_error(error: ErrorIngesta) -> str:
     coincidencia = _PRIMER_VALOR_ENTRE_COMILLAS.search(error.message)
     valor = coincidencia.group(1) if coincidencia else "desconocido"
     return plantilla.format(valor=valor)
+
+
+@dataclass
+class PoiResumen:
+    """Espejo de `PoiResumen` (`app/api/v1/schemas/poi_listing.py` en
+    UBIGUIA) -- fila mínima para que un editor humano elija un POI
+    padre real (M7.4B) sin conocer su `codigo` de antemano."""
+
+    codigo: str
+    nombre: str
+    tipo: str
+
+    @classmethod
+    def desde_json(cls, datos: dict) -> "PoiResumen":
+        return cls(codigo=datos["codigo"], nombre=datos["nombre"], tipo=datos["tipo"])
 
 
 @dataclass
@@ -225,6 +241,47 @@ class UbiguiaApiClient:
                 status_code=respuesta.status_code,
             )
         return ResultadoIngesta.desde_json(respuesta.json())
+
+    def _obtener(self, ruta: str, params: dict | None = None) -> httpx.Response:
+        try:
+            return httpx.get(
+                f"{self._base_url}{ruta}",
+                params=params,
+                headers={"Authorization": f"Bearer {self._token}"},
+                timeout=self._timeout,
+            )
+        except httpx.RequestError as exc:
+            raise ErrorClienteUbiguia(f"No se pudo conectar con UBIGUIA en {self._base_url}: {exc}") from exc
+
+    def _get(self, ruta: str, params: dict | None = None) -> list | dict:
+        if self._token is None:
+            self._token = self._login()
+
+        respuesta = self._obtener(ruta, params)
+        if respuesta.status_code == 401:
+            # Mismo criterio que _post(): un único reintento con login nuevo.
+            self._token = self._login()
+            respuesta = self._obtener(ruta, params)
+
+        if respuesta.status_code == 401:
+            raise ErrorClienteUbiguia("UBIGUIA rechazó las credenciales tras reintentar el login.", status_code=401)
+        if respuesta.status_code >= 500:
+            raise ErrorClienteUbiguia(f"UBIGUIA no está disponible (HTTP {respuesta.status_code}).", status_code=respuesta.status_code)
+        if respuesta.status_code >= 400:
+            raise ErrorClienteUbiguia(
+                f"UBIGUIA rechazó la solicitud (HTTP {respuesta.status_code}): {respuesta.text[:300]}",
+                status_code=respuesta.status_code,
+            )
+        return respuesta.json()
+
+    def listar_pois(self, q: str | None = None) -> list[PoiResumen]:
+        """`GET /internal/pois` -- lista los POIs ya existentes en
+        UBIGUIA (opcionalmente filtrados por `q`, substring de
+        `nombre`), para poblar un selector de POI padre (M7.4B: elegir
+        un POI existente en vez de tipear su `codigo` a ciegas). Solo
+        lectura, nunca modifica nada."""
+        datos = self._get(RUTA_LISTAR_POIS, params={"q": q} if q else None)
+        return [PoiResumen.desde_json(d) for d in datos]
 
     def validar_poi_package(self, package: dict) -> ResultadoIngesta:
         """`POST /internal/poi-packages/validate` -- el backend
