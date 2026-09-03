@@ -24,14 +24,18 @@ def ensure_poi_structure(poi: Path):
  for lang in LANGUAGES:
   ensure_dir(poi/lang)
   ensure_dir(poi/lang/AUDIO_FOLDER)
-def create_poi(root,country,province,city,number,name,category=""):
+def create_poi(root,country,province,city,number,name,category="",poi_padre_codigo=""):
  name=name.strip(); poi=city_path(root,country,province,city)/f"{number}-{name}"
  if poi.exists(): raise FileExistsError(f"Ya existe el POI: {poi}")
  ensure_poi_structure(poi)
  pid=str(uuid.uuid5(uuid.NAMESPACE_DNS,f"{country}-{province}-{city}-{name}")); now=datetime.now().isoformat(timespec="seconds")
  data={"POI_ID":pid,"POI_NAME":name,"COUNTRY":country,"PROVINCE":province,"CITY":city,"CATEGORY":category,"UPDATED_AT":now}
  (poi/POI_MASTER_FILE).write_text(fill(read_template(POI_MASTER_TEMPLATE),data),encoding="utf-8")
- (poi/POI_JSON).write_text(json.dumps({"poi_id":pid,"poi_order":number,"poi_name":name,"category":category,"country":country,"province":province,"city":city,"country_slug":slug(country),"province_slug":slug(province),"city_slug":slug(city),"lat":"","lng":""},ensure_ascii=False,indent=4),encoding="utf-8")
+ # M7.4B: poi_padre_codigo (opcional, "" = sin padre conocido / POI
+ # nuevo) es el codigo real ya existente en UBIGUIA del POI contenedor,
+ # cuando esta carpeta en realidad representa una OBRA/ELEMENTO dentro
+ # de un POI ya cargado -- ver motor_investigacion/entidad.py.
+ (poi/POI_JSON).write_text(json.dumps({"poi_id":pid,"poi_order":number,"poi_name":name,"category":category,"country":country,"province":province,"city":city,"country_slug":slug(country),"province_slug":slug(province),"city_slug":slug(city),"lat":"","lng":"","poi_padre_codigo":poi_padre_codigo.strip()},ensure_ascii=False,indent=4),encoding="utf-8")
  for lang in LANGUAGES:
   ld=poi/lang; x=data.copy(); x["LANG"]=LANG_CODES[lang]
   (ld/TEXT_FILE).write_text(fill(read_template(TEXT_TEMPLATE),x),encoding="utf-8")
@@ -39,6 +43,21 @@ def create_poi(root,country,province,city,number,name,category=""):
   except Exception:m={}
   (ld/META_FILE).write_text(json.dumps(m,ensure_ascii=False,indent=4),encoding="utf-8")
  return poi
+def get_poi_padre_codigo(poi):
+ ruta=poi/POI_JSON
+ if not ruta.exists(): return ""
+ try:data=json.loads(ruta.read_text(encoding="utf-8-sig"))
+ except Exception:return ""
+ return (data.get("poi_padre_codigo") or "").strip()
+def set_poi_padre_codigo(poi,poi_padre_codigo):
+ """Actualiza (o limpia, con cadena vacía) el campo opcional
+ `poi_padre_codigo` de un poi.json ya existente, sin tocar ningún otro
+ campo -- mismo mecanismo de persistencia que create_poi(), reutilizado
+ para POIs creados antes de M7.4B que todavía no tienen el campo."""
+ ruta=poi/POI_JSON
+ data=json.loads(ruta.read_text(encoding="utf-8-sig")) if ruta.exists() else {}
+ data["poi_padre_codigo"]=poi_padre_codigo.strip()
+ ruta.write_text(json.dumps(data,ensure_ascii=False,indent=4),encoding="utf-8")
 def find_master_file(poi):
  p=poi/POI_MASTER_FILE
  if p.exists(): return p

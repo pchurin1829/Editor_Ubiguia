@@ -63,13 +63,20 @@ def _codigo_de(objeto: dict) -> str:
     return valor if isinstance(valor, str) else ""
 
 
-def validar_poi_package(datos: dict) -> list[ProblemaPaquete]:
+def validar_poi_package(datos: dict, poi_padre_codigo: str | None = None) -> list[ProblemaPaquete]:
     """Punto de entrada único. `datos` es el dict ya parseado del
     `poi_package` (mismo shape que produce `contrato.ESQUEMA_POI_PACKAGE`).
     Nunca lanza excepción por datos de investigación imperfectos -- una
     investigación real puede llegar incompleta a revisión humana; solo
     lanza si `datos` no tiene ni la forma mínima de un dict con las
-    colecciones esperadas (error de programación, no de contenido)."""
+    colecciones esperadas (error de programación, no de contenido).
+
+    `poi_padre_codigo` (M7.4B, opcional): cuando el editor ya sabía qué
+    POI contenedor real usar (`ContextoEntidad.poi_padre_codigo`), acá
+    se verifica en forma determinista que el package resultante
+    efectivamente lo respetó -- nunca se confía solamente en que el
+    LLM haya seguido la instrucción del prompt (ver
+    `proveedor_anthropic_etapas.py`)."""
     if not isinstance(datos, dict):
         raise TypeError("validar_poi_package() requiere un dict (poi_package ya parseado).")
 
@@ -82,6 +89,7 @@ def validar_poi_package(datos: dict) -> list[ProblemaPaquete]:
     problemas.extend(_validar_principal_unico(datos))
     problemas.extend(_validar_relaciones_sin_autoreferencia(datos))
     problemas.extend(_validar_imagenes(datos))
+    problemas.extend(_validar_identidad_poi_padre(datos, poi_padre_codigo))
     return problemas
 
 
@@ -331,6 +339,31 @@ def _validar_relaciones_sin_autoreferencia(datos: dict) -> list[ProblemaPaquete]
                 "origen_ref y destino_ref no pueden ser el mismo codigo (autoreferencia).",
             ))
     return problemas
+
+
+def _validar_identidad_poi_padre(datos: dict, poi_padre_codigo: str | None) -> list[ProblemaPaquete]:
+    """M7.4B: si el editor ya conocía el codigo real del POI contenedor
+    (`poi_padre_codigo`), el `poi.codigo` del package DEBE coincidir
+    exactamente. Bloqueante (NIVEL_ERROR), nunca advertencia -- a
+    diferencia de una referencia `*_ref` no resoluble (que puede ser
+    reutilización legítima todavía no confirmada contra UBIGUIA), acá
+    ya sabíamos con certeza cuál era el codigo correcto antes de
+    investigar, así que un valor distinto es un defecto real del
+    resultado (el Research Agent no siguió la instrucción explícita
+    del prompt), nunca una reutilización ambigua. No corrige nada en
+    silencio -- caso real que motivó esto: M7.4 (Bartolomé Mitre)."""
+    if not poi_padre_codigo:
+        return []
+    poi = datos.get("poi")
+    codigo_real = _codigo_de(poi) if isinstance(poi, dict) else ""
+    if codigo_real == poi_padre_codigo:
+        return []
+    return [ProblemaPaquete(
+        NIVEL_ERROR, "poi", codigo_real or None, "codigo",
+        f"poi.codigo {codigo_real!r} no coincide con el poi_padre_codigo ya conocido "
+        f"{poi_padre_codigo!r} -- el POI contenedor ya existe en UBIGUIA y debe reutilizarse "
+        "tal cual, nunca reemplazarse por uno nuevo (POI_PARENT_IDENTITY_MISMATCH local).",
+    )]
 
 
 def _validar_imagenes(datos: dict) -> list[ProblemaPaquete]:

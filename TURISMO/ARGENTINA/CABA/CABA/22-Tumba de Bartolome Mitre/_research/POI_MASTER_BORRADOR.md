@@ -1,8 +1,8 @@
-# Tumba de Bartolomé Mitre, Cementerio de la Recoleta
+# Cementerio de la Recoleta
 
 ## 1. Identificación
 
-- **Nombre:** Tumba de Bartolomé Mitre, Cementerio de la Recoleta
+- **Nombre:** Cementerio de la Recoleta
 - **Tipo:** CEMENTERIO
 - **Ciudad:** CABA
 - **Provincia:** CABA
@@ -67,4 +67,4 @@ Las tres esculturas de mármol que rodean la tumba de Mitre son obra de Edoardo 
 - **Nivel de confianza general:** ALTO
 - **Afirmaciones registradas:** 8
 - **Contradicciones pendientes:** 1
-- **Generado:** 2026-09-02T13:08:33 (pipeline turístico M7.2A2, ensamblado local)
+- **Generado:** 2026-09-03T10:40:57 (pipeline turístico M7.2A2, ensamblado local)

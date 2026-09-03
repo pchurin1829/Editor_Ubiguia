@@ -68,7 +68,7 @@ def ejecutar_investigacion(poi_dir: Path, proveedor: ProveedorInvestigacion, act
     # lo note.
     if resultado.paquete_poi is not None:
         adaptador_poi.escribir_poi_package(poi_dir, resultado.paquete_poi)
-        problemas = validar_poi_package(resultado.paquete_poi)
+        problemas = validar_poi_package(resultado.paquete_poi, contexto.poi_padre_codigo)
         ahora = datetime.now().isoformat(timespec="seconds")
         estados.registrar_evento_historial(carpeta_research, {
             "timestamp": ahora,
@@ -276,7 +276,7 @@ def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
     estados.escribir_archivo_atomico(adaptador_poi.ruta_borrador_master(poi_dir), borrador)
     estados.escribir_archivo_atomico(adaptador_poi.ruta_fuentes(poi_dir), fuentes_md)
 
-    problemas = validar_poi_package(paquete)
+    problemas = validar_poi_package(paquete, contexto.poi_padre_codigo)
     estados.registrar_evento_historial(carpeta_research, {
         "timestamp": datetime.now().isoformat(timespec="seconds"),
         "event": "PACKAGE_VALIDATED",

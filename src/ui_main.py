@@ -5,7 +5,7 @@ from tkinter.scrolledtext import ScrolledText
 
 from config import load_config, save_config, project_root
 from filesystem import list_dirs, open_folder
-from poi_manager import list_pois, next_poi_number, create_poi, city_path, find_master_file, ensure_poi_structure
+from poi_manager import list_pois, next_poi_number, create_poi, city_path, find_master_file, ensure_poi_structure, get_poi_padre_codigo, set_poi_padre_codigo
 from validator import validate_text
 from repair import repair_city
 from zip_export import export_pois
@@ -112,6 +112,7 @@ class EditorUBIGUIA(tk.Tk):
         group_poi.pack(side="left", padx=(0,6))
         ttk.Button(group_poi, text="Nuevo", command=self.new_poi).pack(side="left", padx=3, pady=4)
         ttk.Button(group_poi, text="Editar MASTER", command=self.edit_master).pack(side="left", padx=3, pady=4)
+        ttk.Button(group_poi, text="POI padre", command=self.edit_poi_padre_codigo).pack(side="left", padx=3, pady=4)
         ttk.Button(group_poi, text="Validar", command=self.validate_selected).pack(side="left", padx=3, pady=4)
 
         group_content = ttk.LabelFrame(actions, text="Contenido")
@@ -309,15 +310,46 @@ class EditorUBIGUIA(tk.Tk):
         category = self.ask_optional_text("Nuevo POI", "Categoría (opcional):")
         if category is None:
             return
+        # M7.4B: vacío = se está investigando un POI nuevo (comportamiento
+        # de siempre). Informado = esta carpeta en realidad representa
+        # una OBRA/ELEMENTO dentro de un POI que YA EXISTE en UBIGUIA
+        # (ej. "poi-cementerio-recoleta") -- el Research Agent lo
+        # reutiliza en vez de inventar un codigo nuevo. Deuda de UX
+        # (M7.4B, deliberada): campo de texto libre, sin buscador contra
+        # UBIGUIA todavía -- el editor debe conocer el codigo de antemano.
+        poi_padre_codigo = self.ask_optional_text(
+            "Nuevo POI", "Código del POI padre ya existente en UBIGUIA (opcional; dejar vacío si es un POI nuevo):"
+        )
+        if poi_padre_codigo is None:
+            return
         try:
             created_name = f"{number}-{name.strip()}"
-            create_poi(self.turismo_root(), self.country_var.get(), self.province_var.get(), self.city_var.get(), number, name, category)
+            create_poi(self.turismo_root(), self.country_var.get(), self.province_var.get(), self.city_var.get(), number, name, category, poi_padre_codigo)
             self.refresh_pois()
             self.select_poi_in_list(created_name)
             self.update_status()
             messagebox.showinfo("Listo", "POI creado correctamente.")
         except Exception as exc:
             messagebox.showerror("Error", str(exc))
+
+    def edit_poi_padre_codigo(self):
+        """M7.4B: permite corregir/informar `poi_padre_codigo` en un POI
+        ya existente (por ejemplo, uno creado antes de este incremento,
+        o donde no se conocía el POI padre al momento de crearlo)."""
+        path = self.selected_path()
+        if not path:
+            return
+        actual = get_poi_padre_codigo(path)
+        valor = self.ask_optional_text(
+            "Código del POI padre",
+            "Código del POI padre ya existente en UBIGUIA (vacío = sin padre conocido / POI nuevo):",
+            initial=actual,
+        )
+        if valor is None:
+            return
+        set_poi_padre_codigo(path, valor)
+        self.update_status()
+        messagebox.showinfo("Listo", "Código del POI padre actualizado correctamente." if valor.strip() else "Código del POI padre limpiado.")
 
     def edit_file(self, file_path: Path, title: str):
         file_path.parent.mkdir(parents=True, exist_ok=True)

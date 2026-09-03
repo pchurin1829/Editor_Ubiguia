@@ -33,6 +33,13 @@ class ContextoEntidad:
     nombre: str
     contexto_geografico: dict
     ficha_actual: str
+    # M7.4B: identidad ya conocida del POI contenedor real en UBIGUIA
+    # (ej. "poi-cementerio-recoleta"), cuando la entidad investigada es
+    # una OBRA/ELEMENTO/SUBELEMENTO dentro de un POI que YA EXISTE --
+    # None cuando se está investigando un POI nuevo. Nunca inferido ni
+    # buscado automáticamente: lo provee el editor humano (M7.4 detectó
+    # que el Research Agent no tiene forma confiable de adivinarlo).
+    poi_padre_codigo: str | None = None
 
 
 @dataclass

@@ -1,13 +1,13 @@
 {
   "poi": {
-    "codigo": "poi-tumba-mitre-recoleta",
+    "codigo": "poi-cementerio-recoleta",
     "tipo": "CEMENTERIO",
-    "nombre": "Tumba de Bartolomé Mitre, Cementerio de la Recoleta"
+    "nombre": "Cementerio de la Recoleta"
   },
   "obras": [
     {
       "codigo": "obra-mausoleo-mitre",
-      "poi_ref": "poi-tumba-mitre-recoleta",
+      "poi_ref": "poi-cementerio-recoleta",
       "tipo": "TUMBA",
       "nombre": "Mausoleo de Bartolomé Mitre"
     }
@@ -88,6 +88,8 @@
       "resumen_identificacion": "Militar, político y fundador de la ciudad de La Plata (1838-1921); según algunas fuentes turísticas sus restos fueron depositados temporalmente en el mausoleo de Mitre antes de ser trasladados a La Plata, dato que presenta discrepancias con otras fuentes."
     }
   ],
+  "historias": [],
+  "acontecimientos": [],
   "simbolos": [
     {
       "codigo": "simbolo-libertad-alegorica",

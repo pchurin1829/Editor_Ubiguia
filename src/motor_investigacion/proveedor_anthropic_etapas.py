@@ -93,6 +93,27 @@ class ProveedorAnthropicPorEtapas(ProveedorInvestigacionAnthropic, ProveedorEtap
             raise ErrorProveedorAnthropic(str(exc)) from exc
 
         prompt = f"{prompt_base}\n\nNombre del POI: {contexto.nombre}"
+        if contexto.poi_padre_codigo:
+            # M7.4B: sin esto, ETAPA 1A no tiene ninguna forma de saber
+            # que el POI contenedor ya existe en UBIGUIA -- confirmado
+            # empíricamente en M7.4 (Bartolomé Mitre): mismo tipo de
+            # input que Rufina Cambaceres (M7.3B, que coincidió con el
+            # codigo real por inferencia propia del modelo, no por
+            # ningún mecanismo del sistema), pero el modelo inventó un
+            # codigo de POI nuevo en vez de reutilizar el real. Mismo
+            # criterio de instrucción explícita que ya usa esta función
+            # para reutilizar codigo entre llamadas (estructura_previa,
+            # más abajo): nunca depender de que el modelo lo infiera
+            # por su cuenta.
+            prompt += (
+                "\n\nIdentidad ya conocida del POI contenedor: el POI de esta investigación "
+                f"YA EXISTE en UBIGUIA con codigo EXACTO \"{contexto.poi_padre_codigo}\". "
+                "Usá ese mismo codigo, literal y sin modificarlo, como \"codigo\" del objeto \"poi\" "
+                "en tu respuesta -- NUNCA inventes ni propongas un codigo nuevo para el POI. "
+                "La entidad concreta que estás investigando se modela debajo de ese POI (como "
+                "OBRA, o ELEMENTO/SUBELEMENTO si corresponde según la sección 3), nunca como un "
+                "POI propio."
+            )
         if estructura_previa is not None:
             # ETAPA 1B (epistemología): sin esto, esta llamada no ve
             # los `codigo` reales que generó ETAPA 1A en la llamada

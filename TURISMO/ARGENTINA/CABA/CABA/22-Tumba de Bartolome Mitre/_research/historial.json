@@ -18,5 +18,29 @@
     "from": "BORRADOR",
     "to": "EN_REVISION",
     "actor": "agent"
+  },
+  {
+    "timestamp": "2026-09-03T10:09:24",
+    "event": "LEGACY_IDENTITY_MIGRATED",
+    "actor": "editor-migracion-legado-m7.4b",
+    "codigo_anterior": "poi-tumba-mitre-recoleta",
+    "codigo_canonico": "poi-cementerio-recoleta",
+    "referencias_migradas": 1,
+    "errores_post_migracion": 0,
+    "advertencias_post_migracion": 0
+  },
+  {
+    "timestamp": "2026-09-03T10:40:57",
+    "event": "LEGACY_IDENTITY_MIGRATED",
+    "actor": "editor-migracion-legado-m7.4b",
+    "codigo_anterior": "poi-tumba-mitre-recoleta",
+    "codigo_canonico": "poi-cementerio-recoleta",
+    "campos_poi_migrados": [
+      "nombre"
+    ],
+    "referencias_migradas": 1,
+    "errores_post_migracion": 0,
+    "advertencias_post_migracion": 0,
+    "nota": "Migración re-ejecutada desde artefactos originales (git HEAD) en una sola operación codigo+nombre, reemplaza el intento previo de esta sesión que solo corrigió codigo."
   }
 ]

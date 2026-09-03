@@ -76,6 +76,10 @@ def construir_contexto(poi_dir: Path) -> ContextoEntidad:
             "categoria": datos_poi.get("category", ""),
         },
         ficha_actual=ficha_actual,
+        # M7.4B: ausente en poi.json (carpetas creadas antes de este
+        # incremento) o vacío -> None, mismo significado ("POI nuevo,
+        # sin padre conocido").
+        poi_padre_codigo=(datos_poi.get("poi_padre_codigo") or "").strip() or None,
     )
 
 

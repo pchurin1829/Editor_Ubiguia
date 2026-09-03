@@ -10,5 +10,6 @@
     "province_slug": "caba",
     "city_slug": "caba",
     "lat": "",
-    "lng": ""
+    "lng": "",
+    "poi_padre_codigo": "poi-cementerio-recoleta"
 }
