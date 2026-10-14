@@ -41,6 +41,7 @@ RUTA_LOGIN = "/api/v1/admin/login"
 RUTA_VALIDATE = "/api/v1/internal/poi-packages/validate"
 RUTA_INGEST = "/api/v1/internal/poi-packages"
 RUTA_LISTAR_POIS = "/api/v1/internal/pois"
+RUTA_PUBLICAR_POI = "/api/v1/internal/pois/{codigo}/publicar"
 
 # Mismo patrón que proveedor_anthropic.py._cargar_env_local(), pero
 # deliberadamente no importado desde ahí (sección 3: no mezclar esta
@@ -173,6 +174,38 @@ class ResultadoIngesta:
         )
 
 
+@dataclass
+class ResultadoPublicacion:
+    """Espejo de `PublicacionResult` (OCT-3C) del backend UBIGUIA
+    (`POST /api/v1/internal/pois/{codigo}/publicar`).
+
+    Deliberadamente NO reutiliza `ResultadoIngesta`: son dos respuestas
+    distintas (ingesta = crear/actualizar borradores; publicación =
+    pasar el árbol completo a publicado). Confundirlas rompería los
+    mensajes de la UI."""
+
+    poi_codigo: str
+    ya_estaba_publicado: bool = False
+    entidades_publicadas_por_tipo: dict = field(default_factory=dict)
+    contenidos_publicados: int = 0
+    juegos_publicados: int = 0
+
+    @classmethod
+    def desde_json(cls, datos: dict) -> "ResultadoPublicacion":
+        try:
+            return cls(
+                poi_codigo=datos["poi_codigo"],
+                ya_estaba_publicado=bool(datos.get("ya_estaba_publicado", False)),
+                entidades_publicadas_por_tipo=dict(datos.get("entidades_publicadas_por_tipo") or {}),
+                contenidos_publicados=int(datos.get("contenidos_publicados", 0)),
+                juegos_publicados=int(datos.get("juegos_publicados", 0)),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ErrorClienteUbiguia(
+                "UBIGUIA devolvió una respuesta de publicación inesperada (faltan campos de PublicacionResult)."
+            ) from exc
+
+
 class UbiguiaApiClient:
     """Cliente HTTP síncrono (mismo estilo que `anthropic.Anthropic()`
     en `proveedor_anthropic.py`: llamadas bloqueantes, pensadas para
@@ -274,6 +307,18 @@ class UbiguiaApiClient:
             )
         return respuesta.json()
 
+    def _enviar_publicacion(self, ruta: str) -> httpx.Response:
+        # OCT-3C: la publicación no envía POI_PACKAGE -- solo el código
+        # en la URL. Nunca se serializa ni se transmite el package acá.
+        try:
+            return httpx.post(
+                f"{self._base_url}{ruta}",
+                headers={"Authorization": f"Bearer {self._token}"},
+                timeout=self._timeout,
+            )
+        except httpx.RequestError as exc:
+            raise ErrorClienteUbiguia(f"No se pudo conectar con UBIGUIA en {self._base_url}: {exc}") from exc
+
     def listar_pois(self, q: str | None = None) -> list[PoiResumen]:
         """`GET /internal/pois` -- lista los POIs ya existentes en
         UBIGUIA (opcionalmente filtrados por `q`, substring de
@@ -295,6 +340,59 @@ class UbiguiaApiClient:
         única transacción, con rollback completo ante cualquier error
         (sección 7 del incremento)."""
         return self._post(RUTA_INGEST, package)
+
+    def publicar_poi(self, codigo: str) -> ResultadoPublicacion:
+        """`POST /internal/pois/{codigo}/publicar` (OCT-3C) -- publica
+        el árbol completo del POI en una única transacción idempotente
+        (obras, elementos, subelementos, contenidos, juegos y SABER_MAS
+        relacionados). No envía POI_PACKAGE: solo el `codigo` en la URL.
+
+        Reutiliza login + reintento único ante 401 como `_post`/`_get`.
+        `codigo` vacío se rechaza localmente (no se llama a la red).
+        Devuelve `ResultadoPublicacion` -- nunca `ResultadoIngesta`."""
+        codigo_limpio = (codigo or "").strip()
+        if not codigo_limpio:
+            raise ErrorClienteUbiguia("No se puede publicar: falta el código del POI confirmado por UBIGUIA.")
+        from urllib.parse import quote
+
+        ruta = RUTA_PUBLICAR_POI.format(codigo=quote(codigo_limpio, safe=""))
+
+        if self._token is None:
+            self._token = self._login()
+
+        respuesta = self._enviar_publicacion(ruta)
+        if respuesta.status_code == 401:
+            # Mismo criterio que _post(): un único reintento con login nuevo.
+            self._token = self._login()
+            respuesta = self._enviar_publicacion(ruta)
+
+        if respuesta.status_code == 401:
+            raise ErrorClienteUbiguia("UBIGUIA rechazó las credenciales tras reintentar el login.", status_code=401)
+        if respuesta.status_code == 404:
+            raise ErrorClienteUbiguia(
+                f"UBIGUIA no encontró el POI '{codigo_limpio}' (HTTP 404): "
+                "verifique que el guardado haya sido exitoso.",
+                status_code=404,
+            )
+        if respuesta.status_code == 409:
+            raise ErrorClienteUbiguia(
+                f"UBIGUIA rechazó publicar el POI '{codigo_limpio}': está archivado (HTTP 409).",
+                status_code=409,
+            )
+        if respuesta.status_code >= 500:
+            raise ErrorClienteUbiguia(f"UBIGUIA no está disponible (HTTP {respuesta.status_code}).", status_code=respuesta.status_code)
+        if respuesta.status_code >= 400:
+            raise ErrorClienteUbiguia(
+                f"UBIGUIA rechazó la publicación (HTTP {respuesta.status_code}): {respuesta.text[:300]}",
+                status_code=respuesta.status_code,
+            )
+        try:
+            datos = respuesta.json()
+        except ValueError as exc:
+            raise ErrorClienteUbiguia("UBIGUIA devolvió una respuesta de publicación no válida (no es JSON).") from exc
+        if not isinstance(datos, dict):
+            raise ErrorClienteUbiguia("UBIGUIA devolvió una respuesta de publicación inesperada.")
+        return ResultadoPublicacion.desde_json(datos)
 
 
 def crear_cliente_desde_env() -> UbiguiaApiClient:

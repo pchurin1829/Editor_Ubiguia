@@ -12,6 +12,7 @@ selector gráfico de proveedor.
 """
 import threading
 import time
+import hashlib
 import tkinter as tk
 from tkinter import ttk, messagebox
 from tkinter.scrolledtext import ScrolledText
@@ -47,6 +48,7 @@ FASE_VALIDANDO = "Validando..."
 ESTADO_UBIGUIA_NO_VALIDADO = "No validado"
 ESTADO_UBIGUIA_VALIDADO = "Validado"
 ESTADO_UBIGUIA_GUARDADO = "Guardado"
+ESTADO_UBIGUIA_PUBLICADO = "Publicado"
 ESTADO_UBIGUIA_ERROR = "Error"
 
 
@@ -392,13 +394,25 @@ def _agregar_barra_ubiguia(parent, ventana, poi_dir):
     """M7.2B: acciones "Validar en UBIGUIA" / "Guardar en UBIGUIA" +
     estado simple (sección 19). `parent` es el Editor (para `.after()`
     en el polling del hilo de trabajo, mismo patrón que
-    `investigar_poi_seleccionado()`)."""
+    `investigar_poi_seleccionado()`).
+
+    OCT-3C: agrega la acción "Publicar en UBIGUIA", separada de Validar
+    y Guardar. Solo se habilita tras un guardado exitoso del POI
+    correspondiente (con el `poi_codigo` confirmado por el backend) y se
+    invalida si el paquete cambia o se cambia de investigación."""
     barra = ttk.Frame(ventana)
     barra.pack(fill="x", padx=10, pady=(0, 10))
 
     ttk.Label(barra, text="UBIGUIA:").pack(side="left")
     ventana.estado_ubiguia_var = tk.StringVar(value=ESTADO_UBIGUIA_NO_VALIDADO)
     ttk.Label(barra, textvariable=ventana.estado_ubiguia_var).pack(side="left", padx=(4, 16))
+
+    # OCT-3C: habilitación de publicación. Solo tras guardado exitoso;
+    # se invalida si el paquete cambia o cambia la investigación.
+    ventana.poi_codigo_guardado = None
+    ventana.huella_package_guardado = None
+    ventana.poi_dir_guardado = None
+    ventana.publicacion_en_curso = False
 
     ventana.btn_validar_ubiguia = ttk.Button(
         barra, text="Validar en UBIGUIA", command=lambda: _validar_en_ubiguia(parent, ventana, poi_dir)
@@ -408,6 +422,83 @@ def _agregar_barra_ubiguia(parent, ventana, poi_dir):
         barra, text="Guardar en UBIGUIA", command=lambda: _guardar_en_ubiguia(parent, ventana, poi_dir)
     )
     ventana.btn_guardar_ubiguia.pack(side="left", padx=4)
+    ventana.btn_publicar_ubiguia = ttk.Button(
+        barra, text="Publicar en UBIGUIA", command=lambda: _publicar_en_ubiguia(parent, ventana, poi_dir),
+        state="disabled",
+    )
+    ventana.btn_publicar_ubiguia.pack(side="left", padx=4)
+
+
+def _huella_paquete(paquete: dict) -> str:
+    """Huella estable del package guardado (OCT-3C): permite detectar si
+    el paquete se modificó después del guardado, en cuyo caso la
+    habilitación para publicar queda invalidada."""
+    return hashlib.sha256(json.dumps(paquete, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _invalidar_publicacion(ventana) -> None:
+    """Limpia el guardado que habilitaba a publicar y deshabilita el
+    botón (OCT-3C). No toca el estado UBIGUIA visible."""
+    ventana.poi_codigo_guardado = None
+    ventana.huella_package_guardado = None
+    ventana.poi_dir_guardado = None
+    if hasattr(ventana, "btn_publicar_ubiguia"):
+        ventana.btn_publicar_ubiguia.config(state="disabled")
+
+
+def _refrescar_boton_publicar(ventana, poi_dir) -> None:
+    """Reconcilia el botón Publicar con el paquete actual (OCT-3C):
+    si hay publicación en curso, sin código guardado, con otra
+    investigación, sin package o con package modificado desde el
+    guardado, la publicación queda deshabilitada (invalidando el
+    guardado previo cuando el contenido ya no corresponde)."""
+    if not hasattr(ventana, "btn_publicar_ubiguia"):
+        return
+    if getattr(ventana, "publicacion_en_curso", False):
+        ventana.btn_publicar_ubiguia.config(state="disabled")
+        return
+    if not getattr(ventana, "poi_codigo_guardado", None):
+        ventana.btn_publicar_ubiguia.config(state="disabled")
+        return
+    if getattr(ventana, "poi_dir_guardado", None) is not None and ventana.poi_dir_guardado != poi_dir:
+        _invalidar_publicacion(ventana)
+        return
+    paquete_actual = adaptador_poi.leer_poi_package(poi_dir)
+    if paquete_actual is None:
+        _invalidar_publicacion(ventana)
+        return
+    if _huella_paquete(paquete_actual) != getattr(ventana, "huella_package_guardado", None):
+        _invalidar_publicacion(ventana)
+        return
+    ventana.btn_publicar_ubiguia.config(state="normal")
+
+
+def _texto_confirmacion_publicacion(codigo: str) -> str:
+    return (
+        f"POI: {codigo}\n\n"
+        "Esta acción publica TODO el árbol del POI en UBIGUIA "
+        "(obras, elementos, subelementos, contenidos turísticos, juegos "
+        "y determinados SABER_MAS relacionados), incluso otros contenidos "
+        "en borrador que puedan existir en UBIGUIA para este POI.\n\n"
+        "¿Publicar en UBIGUIA?"
+    )
+
+
+def _formatear_resultado_publicacion(resultado) -> str:
+    if resultado.ya_estaba_publicado:
+        encabezado = f"El POI '{resultado.poi_codigo}' ya estaba publicado (no hubo cambios)."
+    else:
+        encabezado = f"POI '{resultado.poi_codigo}' publicado correctamente."
+    if resultado.entidades_publicadas_por_tipo:
+        detalle_tipos = ", ".join(f"{tipo}: {cantidad}" for tipo, cantidad in sorted(resultado.entidades_publicadas_por_tipo.items()))
+    else:
+        detalle_tipos = "(sin detalle por tipo)"
+    return (
+        f"{encabezado}\n\n"
+        f"Entidades publicadas: {detalle_tipos}\n"
+        f"Contenidos publicados: {resultado.contenidos_publicados}\n"
+        f"Juegos publicados: {resultado.juegos_publicados}"
+    )
 
 
 def _formatear_errores_legibles(errores) -> str:
@@ -465,6 +556,8 @@ def _validar_en_ubiguia(parent, ventana, poi_dir):
 
     ventana.btn_validar_ubiguia.config(state="disabled")
     ventana.btn_guardar_ubiguia.config(state="disabled")
+    if hasattr(ventana, "btn_publicar_ubiguia"):
+        ventana.btn_publicar_ubiguia.config(state="disabled")
     ventana_progreso, _ = _abrir_ventana_progreso_fases(parent, "Validando en UBIGUIA...")
 
     resultado = {}
@@ -487,6 +580,7 @@ def _validar_en_ubiguia(parent, ventana, poi_dir):
         ventana_progreso.destroy()
         ventana.btn_validar_ubiguia.config(state="normal")
         ventana.btn_guardar_ubiguia.config(state="normal")
+        _refrescar_boton_publicar(ventana, poi_dir)
 
         if "error" in resultado:
             ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
@@ -524,6 +618,8 @@ def _guardar_en_ubiguia(parent, ventana, poi_dir):
 
     ventana.btn_validar_ubiguia.config(state="disabled")
     ventana.btn_guardar_ubiguia.config(state="disabled")
+    if hasattr(ventana, "btn_publicar_ubiguia"):
+        ventana.btn_publicar_ubiguia.config(state="disabled")
     ventana_progreso, _ = _abrir_ventana_progreso_fases(parent, "Guardando en UBIGUIA...")
 
     resultado = {}
@@ -554,26 +650,123 @@ def _guardar_en_ubiguia(parent, ventana, poi_dir):
 
         if "error" in resultado:
             ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            _refrescar_boton_publicar(ventana, poi_dir)
             messagebox.showerror("Error al guardar en UBIGUIA", str(resultado["error"]))
             return
 
         if "rechazado" in resultado:
             ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            _refrescar_boton_publicar(ventana, poi_dir)
             messagebox.showerror("UBIGUIA rechazó el package", _formatear_errores_legibles(resultado["rechazado"].errors))
             return
 
         datos = resultado["datos"]
         if not datos.success:
             ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            _refrescar_boton_publicar(ventana, poi_dir)
             messagebox.showerror("UBIGUIA rechazó el package", _formatear_errores_legibles(datos.errors))
             return
 
         ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_GUARDADO)
+        # OCT-3C: habilitar Publicar solo con el poi_codigo confirmado
+        # por el backend y la huella del package recién guardado. Sin
+        # código confirmado no hay publicación posible.
+        if datos.poi_codigo:
+            ventana.poi_codigo_guardado = datos.poi_codigo
+            ventana.huella_package_guardado = _huella_paquete(paquete)
+            ventana.poi_dir_guardado = poi_dir
+            if hasattr(ventana, "btn_publicar_ubiguia"):
+                ventana.btn_publicar_ubiguia.config(state="normal")
+        else:
+            _invalidar_publicacion(ventana)
         messagebox.showinfo(
             "Guardado correctamente",
             f"Creados: {datos.created}\nActualizados: {datos.updated}\nReutilizados: {datos.reused}\n\n"
             "El contenido queda en estados editoriales seguros -- esto NO publica nada en la App.",
         )
+
+    parent.after(150, verificar)
+
+
+def _publicar_en_ubiguia(parent, ventana, poi_dir):
+    """OCT-3C: acción "Publicar en UBIGUIA", separada de Validar y
+    Guardar. Solo tras un guardado exitoso (usa el `poi_codigo`
+    confirmado por el backend, nunca uno supuesto). Pide confirmación
+    explícita advirtiendo que afecta a todo el árbol del POI, corre en
+    segundo plano e impide el doble envío. Nunca se llama
+    automáticamente desde validar/guardar/investigar."""
+    if getattr(ventana, "publicacion_en_curso", False):
+        return
+
+    codigo = getattr(ventana, "poi_codigo_guardado", None)
+    if not codigo:
+        messagebox.showwarning(
+            "Sin guardado previo",
+            "Primero guarde el POI en UBIGUIA.\n\nLa publicación solo se habilita después de un guardado exitoso.",
+        )
+        return
+
+    if getattr(ventana, "poi_dir_guardado", None) is not None and ventana.poi_dir_guardado != poi_dir:
+        _invalidar_publicacion(ventana)
+        messagebox.showwarning(
+            "Investigación cambiada",
+            "Cambió la investigación después del guardado.\n\nVuelva a guardar antes de publicar.",
+        )
+        return
+
+    paquete_actual = _leer_package_o_avisar(poi_dir)
+    if paquete_actual is None:
+        return
+    if _huella_paquete(paquete_actual) != getattr(ventana, "huella_package_guardado", None):
+        _invalidar_publicacion(ventana)
+        messagebox.showwarning(
+            "Paquete modificado",
+            "El paquete cambió después del guardado.\n\nVuelva a guardar antes de publicar.",
+        )
+        return
+
+    continuar = messagebox.askyesno("Confirmar publicación en UBIGUIA", _texto_confirmacion_publicacion(codigo))
+    if not continuar:
+        return
+
+    codigo_confirmado = codigo
+    ventana.publicacion_en_curso = True
+    ventana.btn_validar_ubiguia.config(state="disabled")
+    ventana.btn_guardar_ubiguia.config(state="disabled")
+    ventana.btn_publicar_ubiguia.config(state="disabled")
+    ventana_progreso, _ = _abrir_ventana_progreso_fases(parent, "Publicando en UBIGUIA...")
+
+    resultado = {}
+
+    def trabajar():
+        try:
+            cliente = crear_cliente_desde_env()
+            resultado["datos"] = cliente.publicar_poi(codigo_confirmado)
+        except (ErrorConfiguracionUbiguia, ErrorClienteUbiguia) as exc:
+            resultado["error"] = exc
+
+    hilo = threading.Thread(target=trabajar, daemon=True)
+    hilo.start()
+
+    def verificar():
+        if hilo.is_alive():
+            parent.after(150, verificar)
+            return
+
+        ventana_progreso.destroy()
+        ventana.publicacion_en_curso = False
+        ventana.btn_validar_ubiguia.config(state="normal")
+        ventana.btn_guardar_ubiguia.config(state="normal")
+        _refrescar_boton_publicar(ventana, poi_dir)
+
+        if "error" in resultado:
+            ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_ERROR)
+            messagebox.showerror("Error al publicar en UBIGUIA", str(resultado["error"]))
+            return
+
+        datos = resultado["datos"]
+        ventana.estado_ubiguia_var.set(ESTADO_UBIGUIA_PUBLICADO)
+        messagebox.showinfo("Publicación completa", _formatear_resultado_publicacion(datos))
 
     parent.after(150, verificar)
 
