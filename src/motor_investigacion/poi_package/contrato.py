@@ -10,7 +10,7 @@ junto con `app/services/poi_package_validator.py`,
 Este archivo NO importa nada de UBIGUIA (son repositorios separados,
 ver M7.0/M7.2A) y NO reproduce el ORM/SQL del backend — solo el
 CONTRATO de entrada: los mismos nombres de campo, los mismos enums
-fijos (`CHECK` reales) y la misma forma de las 17 colecciones, para que
+fijos (`CHECK` reales) y la misma forma de las colecciones, para que
 `ESQUEMA_POI_PACKAGE` pueda usarse como `output_config.format` en la
 llamada estructurada a Claude (ver `proveedor_anthropic.py`) y para que
 `validador.py` pueda chequear localmente lo mínimo antes de la revisión
@@ -66,6 +66,10 @@ TIPOS_CONTENIDO_VALIDOS = ("PRINCIPAL", "SABER_MAS")
 TIPOS_JUEGO_VALIDOS = ("ENCONTRAR", "IDENTIFICAR", "CONTAR", "COMPARAR", "INTERPRETAR", "RELACIONAR")
 FORMAS_ZONA_VALIDAS = ("RECT",)
 ESTADOS_DISCREPANCIA_VALIDOS = ("ABIERTA", "RESUELTA_EDITORIALMENTE")
+TIPOS_AUDIO_VALIDOS = ("GENERAL", "COMPLEMENTARIO")
+IDIOMAS_AUDIO_VALIDOS = ("es", "en", "pt")
+ORIGENES_AUDIO_VALIDOS = ("EDITOR_TTS", "IA_TTS", "HUMANO")
+MIMES_AUDIO_VALIDOS = ("audio/mpeg",)
 
 # Colecciones "entidad-backed": comparten UN ÚNICO espacio de nombres de
 # `codigo` (mismo criterio que `poi_package_validator.py` en UBIGUIA,
@@ -80,23 +84,31 @@ COLECCIONES_ENTIDAD = (
 # `_validar_codigos_por_tabla_unicos`).
 COLECCIONES_TABLA_PROPIA = (
     "fuentes", "evidencias", "afirmaciones", "discrepancias",
-    "contenidos", "imagenes", "juegos_observacion", "zonas_imagen",
+    "contenidos", "audios", "imagenes", "juegos_observacion", "zonas_imagen",
 )
 
 # ---------------------------------------------------------------------------
 # Catálogos conocidos (ORIENTATIVO -- ver advertencia en el docstring).
-# Foto tomada el 2026-09-02 de las migraciones 0031/0032 de UBIGUIA
-# (M5.2 "Catálogo Base v1.0" + M6.2 "ELEMENTO_ARQUITECTONICO"). Si
-# UBIGUIA carga catálogo nuevo, esta lista queda desactualizada hasta
-# que se la revise a mano -- no bloquea nada localmente (ver
-# `validador.py`: un tipo fuera de esta lista es advertencia, no error).
+# Foto tomada el 2026-11-19 de las migraciones 0031/0032/0045/0046/0048
+# de UBIGUIA. Si UBIGUIA carga catálogo nuevo, esta lista queda
+# desactualizada hasta que se la revise a mano -- no bloquea nada
+# localmente (ver `validador.py`: un tipo fuera de esta lista es
+# advertencia, no error).
 # ---------------------------------------------------------------------------
 CATALOGOS_CONOCIDOS = {
-    "tipos_poi": ("CEMENTERIO",),
-    "tipos_obra": ("TUMBA",),
+    "tipos_poi": (
+        "CEMENTERIO", "MUSEO", "MONUMENTO", "PLAZA", "PUNTO_INTERES",
+        "IGLESIA", "TEATRO", "PARQUE", "EDIFICIO", "OBSERVATORIO",
+    ),
+    "tipos_obra": (
+        "TUMBA", "EDIFICIO_HISTORICO", "MONUMENTO", "ESPACIO_VERDE",
+        "ELEMENTO_ARQUITECTONICO_PAISAJISTICO",
+    ),
     "tipos_elemento": ("ESCULTURA", "PLACA", "INSCRIPCION", "ELEMENTO_ARQUITECTONICO"),
     "tipos_subelemento": (),
-    "tipos_relacion": ("ENTERRADO_EN", "REPRESENTA"),
+    "tipos_relacion": (
+        "ENTERRADO_EN", "REPRESENTA", "AUTOR_DE", "IMPULSOR_DE", "ORIGEN_DE",
+    ),
     "tipos_fuente": ("OFICIAL_INSTITUCIONAL", "PUBLICACION", "PRENSA", "WEB", "FUENTE_FISICA", "OTRO"),
 }
 
@@ -426,10 +438,35 @@ _JUEGO_OBSERVACION = {
     "additionalProperties": False,
 }
 
-# Raíz del contrato -- mismos 17 nombres de colección + schema_version
+_AUDIO = {
+    "type": "object",
+    "properties": {
+        "codigo": {"type": "string"},
+        "contenido_ref": {"type": "string"},
+        "idioma": {"type": "string", "enum": list(IDIOMAS_AUDIO_VALIDOS)},
+        "tipo_audio": {"type": "string", "enum": list(TIPOS_AUDIO_VALIDOS)},
+        "orden": {"type": "integer", "minimum": 0},
+        "archivo": {"type": "string"},
+        "duracion_seg": {"type": "integer", "minimum": 1},
+        "mime": {"type": "string", "enum": list(MIMES_AUDIO_VALIDOS)},
+        "origen": {"type": "string", "enum": list(ORIGENES_AUDIO_VALIDOS)},
+    },
+    "required": [
+        "codigo", "contenido_ref", "idioma", "tipo_audio", "orden",
+        "archivo", "duracion_seg", "mime", "origen",
+    ],
+    "additionalProperties": False,
+}
+
+# Raíz del contrato -- los mismos nombres de colección + schema_version
 # que `POIPackage` en UBIGUIA. Todas las colecciones son arrays y
 # pueden quedar vacíos (M7.2A sección 4: "no exigir que una
 # investigación necesariamente produzca filas en todas las colecciones").
+#
+# `audios` es la única colección que NO produce el LLM: se asocia
+# localmente después de ETAPA 2 (ver `audios.py`) y por eso queda
+# fuera de `required` -- un package sin audios sigue siendo válido
+# (el backend le da `[]` por defecto).
 ESQUEMA_POI_PACKAGE = {
     "type": "object",
     "properties": {
@@ -449,6 +486,7 @@ ESQUEMA_POI_PACKAGE = {
         "afirmaciones": {"type": "array", "items": _AFIRMACION},
         "discrepancias": {"type": "array", "items": _DISCREPANCIA},
         "contenidos": {"type": "array", "items": _CONTENIDO},
+        "audios": {"type": "array", "items": _AUDIO},
         "imagenes": {"type": "array", "items": _IMAGEN},
         "zonas_imagen": {"type": "array", "items": _ZONA_IMAGEN},
         "juegos_observacion": {"type": "array", "items": _JUEGO_OBSERVACION},

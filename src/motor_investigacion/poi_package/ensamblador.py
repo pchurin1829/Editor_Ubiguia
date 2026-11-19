@@ -47,9 +47,17 @@ def _codigos_afirmaciones(conocimiento: dict) -> set[str]:
     return {af["codigo"] for af in conocimiento.get("afirmaciones", [])}
 
 
-def _validar_referencias_cruzadas(conocimiento: dict, experiencia: dict) -> None:
+def _validar_referencias_cruzadas(conocimiento: dict, experiencia: dict, audios: list[dict] | None = None) -> None:
     entidades = _codigos_entidad(conocimiento)
     afirmaciones = _codigos_afirmaciones(conocimiento)
+    contenidos = {contenido["codigo"] for contenido in experiencia.get("contenidos", [])}
+
+    for audio in audios or []:
+        if audio.get("contenido_ref") not in contenidos:
+            raise ReferenciaEtapaInvalidaError(
+                f"audios[codigo={audio.get('codigo')!r}].contenido_ref="
+                f"{audio.get('contenido_ref')!r} no existe entre los contenidos de ETAPA 2."
+            )
 
     for contenido in experiencia.get("contenidos", []):
         if contenido["entidad_ref"] not in entidades:
@@ -81,10 +89,17 @@ def _validar_referencias_cruzadas(conocimiento: dict, experiencia: dict) -> None
             )
 
 
-def ensamblar_poi_package(conocimiento: dict, experiencia: dict) -> dict:
+def ensamblar_poi_package(
+    conocimiento: dict, experiencia: dict, audios: list[dict] | None = None
+) -> dict:
     """ETAPA 3. Lanza `ReferenciaEtapaInvalidaError` si `experiencia`
-    referencia algo que no existe en `conocimiento` -- no ensambla un
-    package con referencias rotas.
+    referencia algo que no existe en `conocimiento`, o si un audio
+    referencia un contenido que no existe en `experiencia` -- no
+    ensambla un package con referencias rotas.
+
+    `audios` es opcional: lo produce `audios.cargar_audios()` a partir
+    de `_research/audios.json` (nunca el LLM). Si no hay audios, la
+    clave se omite y UBIGUIA usa su default `[]`.
 
     Incluye el objeto `package` (metadata del envío -- `source_type`/
     `actor`/`generated_at`, campo `PackageMetadata` real y OBLIGATORIO
@@ -92,9 +107,9 @@ def ensamblar_poi_package(conocimiento: dict, experiencia: dict) -> dict:
     detectó en M7.2B al probar el envío real contra la API -- sin él,
     UBIGUIA rechaza el package entero con un error de validación antes
     de llegar siquiera al servicio de ingesta."""
-    _validar_referencias_cruzadas(conocimiento, experiencia)
+    _validar_referencias_cruzadas(conocimiento, experiencia, audios)
 
-    return {
+    paquete = {
         "schema_version": "1.0",
         "package": {
             "source_type": "RESEARCH_AGENT",
@@ -119,6 +134,9 @@ def ensamblar_poi_package(conocimiento: dict, experiencia: dict) -> dict:
         "zonas_imagen": [],
         "juegos_observacion": experiencia.get("juegos_observacion", []),
     }
+    if audios:
+        paquete["audios"] = audios
+    return paquete
 
 
 # ---------------------------------------------------------------------------

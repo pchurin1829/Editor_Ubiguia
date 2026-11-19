@@ -87,6 +87,7 @@ def validar_poi_package(datos: dict, poi_padre_codigo: str | None = None) -> lis
     problemas.extend(_validar_referencias(datos))
     problemas.extend(_validar_afirmaciones_sin_evidencia(datos))
     problemas.extend(_validar_principal_unico(datos))
+    problemas.extend(_validar_audios(datos))
     problemas.extend(_validar_relaciones_sin_autoreferencia(datos))
     problemas.extend(_validar_imagenes(datos))
     problemas.extend(_validar_identidad_poi_padre(datos, poi_padre_codigo))
@@ -168,6 +169,12 @@ _ENUMS_FIJOS = {
     "fuentes": (("calidad", contrato.CALIDADES_FUENTE_VALIDAS),),
     "discrepancias": (("estado", contrato.ESTADOS_DISCREPANCIA_VALIDOS),),
     "contenidos": (("tipo", contrato.TIPOS_CONTENIDO_VALIDOS),),
+    "audios": (
+        ("tipo_audio", contrato.TIPOS_AUDIO_VALIDOS),
+        ("idioma", contrato.IDIOMAS_AUDIO_VALIDOS),
+        ("origen", contrato.ORIGENES_AUDIO_VALIDOS),
+        ("mime", contrato.MIMES_AUDIO_VALIDOS),
+    ),
     "juegos_observacion": (("tipo", contrato.TIPOS_JUEGO_VALIDOS),),
     "zonas_imagen": (("forma", contrato.FORMAS_ZONA_VALIDAS),),
 }
@@ -325,6 +332,112 @@ def _validar_principal_unico(datos: dict) -> list[ProblemaPaquete]:
             ))
         else:
             vistos[entidad_ref] = codigo
+    return problemas
+
+
+def _archivo_servible(archivo) -> bool:
+    """`archivo` no es el binario ni una ruta local del Editor: debe ser
+    una URL `http(s)://...` o una ruta que UBIGUIA ya sirve bajo
+    `/uploads/...` (ver `PoiPackageAudio` real)."""
+    if not isinstance(archivo, str):
+        return False
+    valor = archivo.strip()
+    if not valor:
+        return False
+    if valor.startswith(("http://", "https://")):
+        return True
+    return valor.startswith("/uploads/")
+
+
+def _validar_audios(datos: dict) -> list[ProblemaPaquete]:
+    """Reglas locales de la colección `audios` (OCT-3A en UBIGUIA).
+
+    A diferencia de un `*_ref` de conocimiento (que puede ser
+    reutilización real contra UBIGUIA), `contenido_ref` se asocia
+    localmente después de ETAPA 2: si no existe entre los contenidos de
+    este package, es un error concreto, no una ambigüedad.
+
+    También replica los CHECK/validaciones del backend que se pueden
+    confirmar sin red: enums, `GENERAL` con `orden=0`, un solo
+    `GENERAL` por contenido+idioma y `orden` no repetido por
+    contenido+idioma."""
+    problemas: list[ProblemaPaquete] = []
+    codigos_contenido = {
+        _codigo_de(objeto) for objeto in (datos.get("contenidos") or [])
+        if isinstance(objeto, dict) and _codigo_de(objeto)
+    }
+
+    generales: dict[tuple[str, str], str] = {}
+    ordenes: dict[tuple[str, str, int], str] = {}
+
+    for objeto in datos.get("audios") or []:
+        if not isinstance(objeto, dict):
+            continue
+        codigo = _codigo_de(objeto)
+        contenido_ref = objeto.get("contenido_ref")
+        idioma = objeto.get("idioma")
+
+        if not isinstance(contenido_ref, str) or not contenido_ref.strip():
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "audios", codigo, "contenido_ref",
+                "'contenido_ref' es obligatorio y debe apuntar a un CONTENIDO del package.",
+            ))
+        elif contenido_ref not in codigos_contenido:
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "audios", codigo, "contenido_ref",
+                f"referencia '{contenido_ref}' no existe entre los contenidos de este package "
+                "(el audio se asocia localmente después de ETAPA 2).",
+            ))
+
+        if not _archivo_servible(objeto.get("archivo")):
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "audios", codigo, "archivo",
+                "'archivo' debe ser una URL http(s)://... o una ruta servida por UBIGUIA "
+                "(/uploads/...); no una ruta local del Editor ni un valor vacío.",
+            ))
+
+        duracion = objeto.get("duracion_seg")
+        if isinstance(duracion, bool) or not isinstance(duracion, (int, float)) or duracion <= 0:
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "audios", codigo, "duracion_seg",
+                "'duracion_seg' debe ser un número mayor que cero.",
+            ))
+
+        orden = objeto.get("orden")
+        if isinstance(orden, bool) or not isinstance(orden, int) or orden < 0:
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "audios", codigo, "orden",
+                "'orden' debe ser un entero mayor o igual a cero.",
+            ))
+            continue
+
+        if objeto.get("tipo_audio") == "GENERAL" and orden != 0:
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "audios", codigo, "orden",
+                "un audio GENERAL debe tener orden=0 (CHECK real de UBIGUIA).",
+            ))
+
+        clave_general = (contenido_ref if isinstance(contenido_ref, str) else "", idioma if isinstance(idioma, str) else "")
+        if objeto.get("tipo_audio") == "GENERAL":
+            if clave_general in generales:
+                problemas.append(ProblemaPaquete(
+                    NIVEL_ERROR, "audios", codigo, "tipo_audio",
+                    f"ya hay un audio GENERAL para contenido_ref '{clave_general[0]}' e idioma "
+                    f"'{clave_general[1]}' ('{generales[clave_general]}').",
+                ))
+            else:
+                generales[clave_general] = codigo
+
+        clave_orden = (clave_general[0], clave_general[1], orden)
+        if clave_orden in ordenes:
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "audios", codigo, "orden",
+                f"'orden' {orden} repetido para contenido_ref '{clave_general[0]}' e idioma "
+                f"'{clave_general[1]}' (también en '{ordenes[clave_orden]}').",
+            ))
+        else:
+            ordenes[clave_orden] = codigo
+
     return problemas
 
 

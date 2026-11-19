@@ -4,11 +4,13 @@ No conoce qué es un POI ni qué es Claude: solo conoce los contratos de
 `entidad.py`, `estados.py`, `proveedor.py` y el adaptador de entidad que
 se le pase. En la Etapa 1, el único adaptador disponible es el de POI.
 """
+import os
 from datetime import datetime
 from pathlib import Path
 
 from motor_investigacion import estados
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
+from motor_investigacion.poi_package import audios as audios_package
 from motor_investigacion.poi_package import ensamblador
 from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
 from motor_investigacion.proveedor import ErrorProveedorInvestigacion, ProveedorInvestigacion
@@ -250,7 +252,8 @@ def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
     """ETAPA 3: código local, determinista, sin llamadas a ningún
     proveedor de IA. Ensambla `poi_package.json` a partir de
     `research_knowledge.json` + `research_experience.json` ya
-    persistidos, corre el validador local (nunca bloquea por sus
+    persistidos, asocia los MP3 de `_research/audios.json` (si
+    existen), corre el validador local (nunca bloquea por sus
     resultados -- mismo criterio que `ejecutar_investigacion()`),
     deriva `POI_MASTER_BORRADOR.md`/`fuentes.md`/`research.json` y
     transiciona el estado a EN_REVISION. Lanza
@@ -264,7 +267,10 @@ def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
         faltante = "research_knowledge.json" if conocimiento is None else "research_experience.json"
         raise ValueError(f"'{poi_dir.name}' no tiene {faltante}; ejecutar las etapas anteriores primero.")
 
-    paquete = ensamblador.ensamblar_poi_package(conocimiento, experiencia)
+    audios = audios_package.cargar_audios(
+        poi_dir, os.environ.get("UBIGUIA_AUDIO_URL_BASE") or None
+    )
+    paquete = ensamblador.ensamblar_poi_package(conocimiento, experiencia, audios)
 
     contexto = adaptador_poi.construir_contexto(poi_dir)
     borrador = ensamblador.derivar_borrador_markdown(paquete, contexto)
@@ -286,7 +292,9 @@ def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
         "bloqueante": tiene_errores(problemas),
     })
 
-    estados.actualizar_datos_investigacion(carpeta_research, fuentes_json, contradicciones_json)
+    estado = estados.actualizar_datos_investigacion(carpeta_research, fuentes_json, contradicciones_json)
+    if estado["state"] == estados.EN_REVISION:
+        return estado
     return estados.cambiar_estado(carpeta_research, estados.EN_REVISION, actor=actor)
 
 
