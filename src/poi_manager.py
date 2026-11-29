@@ -63,3 +63,41 @@ def find_master_file(poi):
  if p.exists(): return p
  old=sorted(poi.glob("POI_MASTER-*.md"))
  return old[0] if old else None
+def _leer_poi_json(poi):
+ ruta=poi/POI_JSON
+ if not ruta.exists(): return {}
+ try:return json.loads(ruta.read_text(encoding="utf-8-sig"))
+ except Exception:return {}
+def _escribir_poi_json(poi,data):
+ (poi/POI_JSON).write_text(json.dumps(data,ensure_ascii=False,indent=4),encoding="utf-8")
+def get_poi_geodata(poi):
+ """Lee lat/lng de poi.json. Devuelve (latitud, longitud) como floats si
+ AMBAS estan presentes y son numericas, o None si falta alguna o el
+ campo esta vacio/ausente (nunca se completa con 0.0: un POI en 0,0 real
+ se distingue guardando el numero 0, no la cadena vacia "")."""
+ data=_leer_poi_json(poi)
+ lat=data.get("lat",""); lng=data.get("lng","")
+ if lat in ("",None) or lng in ("",None): return None
+ try:return (float(lat),float(lng))
+ except (TypeError,ValueError):return None
+def set_poi_geodata(poi,latitud,longitud):
+ """Persiste lat/lng (floats) en poi.json, o los limpia (vuelve a "")
+ si se llama con latitud=None/longitud=None. No toca ningun otro campo."""
+ data=_leer_poi_json(poi)
+ if latitud is None or longitud is None:
+  data["lat"]=""; data["lng"]=""
+ else:
+  data["lat"]=float(latitud); data["lng"]=float(longitud)
+ _escribir_poi_json(poi,data)
+def get_poi_destino_ref(poi):
+ return (_leer_poi_json(poi).get("destino_ref") or "").strip()
+def set_poi_destino_ref(poi,destino_ref):
+ """Actualiza (o limpia, con cadena vacia) el codigo de destino
+ (taxonomia `destinos` de UBIGUIA) asociado a este POI. Omitirlo en el
+ poi_package exportado NO borra una asignacion previa en UBIGUIA (misma
+ regla que la geodata, ver GeodataPoi/destino_ref reales en
+ app/api/v1/schemas/poi_package.py) -- esto solo controla que se
+ incluya o no en el paquete que arma este Editor."""
+ data=_leer_poi_json(poi)
+ data["destino_ref"]=destino_ref.strip()
+ _escribir_poi_json(poi,data)

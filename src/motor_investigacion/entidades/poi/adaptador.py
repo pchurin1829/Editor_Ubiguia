@@ -83,6 +83,31 @@ def construir_contexto(poi_dir: Path) -> ContextoEntidad:
     )
 
 
+def leer_geodata_destino(poi_dir: Path) -> dict:
+    """Lee `lat`/`lng`/`destino_ref` de `poi.json` (gestionados por la UI
+    vía `poi_manager.set_poi_geodata()`/`set_poi_destino_ref()`), para que
+    `ensamblador.py` los fusione dentro de `poi_package.poi` en ETAPA 3 --
+    mismo criterio que `audios.py` con `_research/audios.json`: ninguno de
+    los dos lo produce el LLM, se agregan localmente después.
+
+    Devuelve `{"geodata": (lat, lng) | None, "destino_ref": str}`. `lat`/
+    `lng` son `None` si falta alguno de los dos o no son numéricos (nunca
+    se completa con `0.0`: ver `poi_manager.get_poi_geodata()` para el
+    mismo criterio del lado de la UI)."""
+    datos_poi = _leer_poi_json(poi_dir)
+    lat, lng = datos_poi.get("lat", ""), datos_poi.get("lng", "")
+    geodata = None
+    if lat not in ("", None) and lng not in ("", None):
+        try:
+            geodata = (float(lat), float(lng))
+        except (TypeError, ValueError):
+            geodata = None
+    return {
+        "geodata": geodata,
+        "destino_ref": (datos_poi.get("destino_ref") or "").strip(),
+    }
+
+
 def ruta_master(poi_dir: Path) -> Path:
     return poi_dir / POI_MASTER_FILE
 

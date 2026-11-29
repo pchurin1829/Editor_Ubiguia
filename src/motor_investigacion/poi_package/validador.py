@@ -91,6 +91,7 @@ def validar_poi_package(datos: dict, poi_padre_codigo: str | None = None) -> lis
     problemas.extend(_validar_relaciones_sin_autoreferencia(datos))
     problemas.extend(_validar_imagenes(datos))
     problemas.extend(_validar_identidad_poi_padre(datos, poi_padre_codigo))
+    problemas.extend(_validar_geodata_poi(datos))
     return problemas
 
 
@@ -495,5 +496,49 @@ def _validar_imagenes(datos: dict) -> list[ProblemaPaquete]:
             problemas.append(ProblemaPaquete(
                 NIVEL_ADVERTENCIA, "imagenes", codigo, "derechos",
                 "sin derechos/licencia confirmados -- no debe marcarse como publicable (M7.2A sección 14).",
+            ))
+    return problemas
+
+
+def _validar_geodata_poi(datos: dict) -> list[ProblemaPaquete]:
+    """`poi.geodata`/`poi.destino_ref` (sección 1 del plan de cierre de
+    producción, OCT-1A real en UBIGUIA): se fusionan localmente en
+    `ensamblador.py` a partir de `poi.json`, nunca los produce el LLM,
+    así que una violación acá es un defecto concreto de lo que el
+    propio Editor escribió (mismo criterio que `_validar_audios`), no
+    una ambigüedad de investigación. `codigo-0,0` real (`latitud=0,
+    longitud=0`) es válido -- lo que se rechaza es un valor fuera de
+    rango o un objeto con una sola coordenada."""
+    poi = datos.get("poi")
+    if not isinstance(poi, dict):
+        return []
+    geodata = poi.get("geodata")
+    if geodata is None:
+        return []
+    problemas: list[ProblemaPaquete] = []
+    codigo = _codigo_de(poi)
+    if not isinstance(geodata, dict):
+        return [ProblemaPaquete(
+            NIVEL_ERROR, "poi", codigo, "geodata",
+            "'geodata' debe ser un objeto con 'latitud'/'longitud', o estar ausente.",
+        )]
+    lat, lng = geodata.get("latitud"), geodata.get("longitud")
+    if lat is None or lng is None:
+        problemas.append(ProblemaPaquete(
+            NIVEL_ERROR, "poi", codigo, "geodata",
+            "'geodata' requiere 'latitud' Y 'longitud' juntas -- un objeto parcial no es válido "
+            "(omitir 'geodata' por completo sí lo es).",
+        ))
+        return problemas
+    for nombre, valor, limite in (("latitud", lat, 90), ("longitud", lng, 180)):
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "poi", codigo, f"geodata.{nombre}",
+                f"'{nombre}' debe ser numérico.",
+            ))
+        elif not (-limite <= valor <= limite):
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "poi", codigo, f"geodata.{nombre}",
+                f"'{nombre}'={valor!r} fuera del rango real [-{limite}, {limite}].",
             ))
     return problemas

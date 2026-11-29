@@ -42,6 +42,12 @@ RUTA_VALIDATE = "/api/v1/internal/poi-packages/validate"
 RUTA_INGEST = "/api/v1/internal/poi-packages"
 RUTA_LISTAR_POIS = "/api/v1/internal/pois"
 RUTA_PUBLICAR_POI = "/api/v1/internal/pois/{codigo}/publicar"
+# Sección 1 del plan de cierre de producción (geodata/destino_ref):
+# reutiliza el catálogo de ciudades real de UBIGUIA (taxonomía
+# `destinos`, migración 0039) -- mismo router que ya usa el flujo de
+# recorridos (`app/api/v1/routes/recorridos.py`, admin-only, mismo
+# `get_current_admin`). No crea ningún endpoint nuevo en UBIGUIA.
+RUTA_LISTAR_CIUDADES = "/api/v1/recorridos/admin/ciudades"
 
 # Mismo patrón que proveedor_anthropic.py._cargar_env_local(), pero
 # deliberadamente no importado desde ahí (sección 3: no mezclar esta
@@ -138,6 +144,21 @@ class PoiResumen:
     @classmethod
     def desde_json(cls, datos: dict) -> "PoiResumen":
         return cls(codigo=datos["codigo"], nombre=datos["nombre"], tipo=datos["tipo"])
+
+
+@dataclass
+class CiudadResumen:
+    """Espejo de `CiudadResponse` (`app/api/v1/schemas/recorridos.py`
+    en UBIGUIA) -- fila mínima para que un editor humano elija el
+    `destino_ref` real de un POI sin conocer su `codigo` de antemano
+    (mismo criterio que `PoiResumen`/M7.4B para el POI padre)."""
+
+    codigo: str
+    nombre: str
+
+    @classmethod
+    def desde_json(cls, datos: dict) -> "CiudadResumen":
+        return cls(codigo=datos["codigo"], nombre=datos["nombre"])
 
 
 @dataclass
@@ -327,6 +348,14 @@ class UbiguiaApiClient:
         lectura, nunca modifica nada."""
         datos = self._get(RUTA_LISTAR_POIS, params={"q": q} if q else None)
         return [PoiResumen.desde_json(d) for d in datos]
+
+    def listar_ciudades(self) -> list[CiudadResumen]:
+        """`GET /recorridos/admin/ciudades` -- catálogo real de
+        ciudades/destinos de UBIGUIA, para poblar el selector de
+        `destino_ref` de un POI (sección 1 del plan de cierre). Solo
+        lectura, nunca modifica nada."""
+        datos = self._get(RUTA_LISTAR_CIUDADES)
+        return [CiudadResumen.desde_json(d) for d in datos]
 
     def validar_poi_package(self, package: dict) -> ResultadoIngesta:
         """`POST /internal/poi-packages/validate` -- el backend

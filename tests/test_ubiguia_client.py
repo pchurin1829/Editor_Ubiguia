@@ -19,6 +19,7 @@ if str(SRC) not in sys.path:
 import httpx  # noqa: E402
 
 from motor_investigacion.ubiguia_client import (  # noqa: E402
+    CiudadResumen,
     ErrorClienteUbiguia,
     ErrorConfiguracionUbiguia,
     ErrorIngesta,
@@ -312,6 +313,56 @@ class PruebasListarPois(unittest.TestCase):
             mock_get.side_effect = [_respuesta_get(503, text="unavailable")]
             with self.assertRaises(ErrorClienteUbiguia) as ctx:
                 cliente.listar_pois()
+        self.assertEqual(ctx.exception.status_code, 503)
+
+
+class PruebasListarCiudades(unittest.TestCase):
+    """Sección 1 del plan de cierre (geodata/destino_ref): GET
+    /recorridos/admin/ciudades -- selector de `destino_ref`."""
+
+    def _cliente(self) -> UbiguiaApiClient:
+        return UbiguiaApiClient(base_url="http://ubiguia-test.invalid", email="admin@ubiguia.com", password="x")
+
+    def test_listar_ciudades_devuelve_objetos_ciudadresumen(self):
+        cliente = self._cliente()
+        datos = [{"id": 1, "nombre": "La Plata", "codigo": "la-plata"}]
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = [_respuesta_get(200, datos)]
+            resultado = cliente.listar_ciudades()
+
+        self.assertEqual(len(resultado), 1)
+        self.assertIsInstance(resultado[0], CiudadResumen)
+        self.assertEqual(resultado[0].codigo, "la-plata")
+        self.assertEqual(resultado[0].nombre, "La Plata")
+
+    def test_listar_ciudades_sin_resultados_devuelve_lista_vacia(self):
+        cliente = self._cliente()
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = [_respuesta_get(200, [])]
+            resultado = cliente.listar_ciudades()
+        self.assertEqual(resultado, [])
+
+    def test_listar_ciudades_error_de_transporte(self):
+        cliente = self._cliente()
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = httpx.ConnectError("connection refused")
+            with self.assertRaises(ErrorClienteUbiguia):
+                cliente.listar_ciudades()
+
+    def test_listar_ciudades_backend_no_disponible(self):
+        cliente = self._cliente()
+        with mock.patch("motor_investigacion.ubiguia_client.httpx.post") as mock_post, \
+             mock.patch("motor_investigacion.ubiguia_client.httpx.get") as mock_get:
+            mock_post.side_effect = [_login_ok()]
+            mock_get.side_effect = [_respuesta_get(503, text="unavailable")]
+            with self.assertRaises(ErrorClienteUbiguia) as ctx:
+                cliente.listar_ciudades()
         self.assertEqual(ctx.exception.status_code, 503)
 
 

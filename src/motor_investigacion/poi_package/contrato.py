@@ -178,6 +178,38 @@ _PACKAGE_METADATA = {
     "additionalProperties": False,
 }
 
+# `GeodataPoi` real (OCT-1A, app/api/v1/schemas/poi_package.py) --
+# agregado acá recién en el cierre de producción (sección 1 del plan de
+# cierre): contrato.py había quedado desactualizado respecto de esta
+# feature desde que se sincronizó por última vez. `latitud`/`longitud`
+# viajan juntas o ninguna (mismo criterio que el backend real: un objeto
+# parcial no tiene sentido). Usado por `validador.py` para los chequeos
+# de rango -- NO por `ensamblador.py`/`contrato_etapas.py` como parte de
+# ningún esquema enviado a Claude (ver nota en `_POI` más abajo).
+_GEODATA_POI = {
+    "type": "object",
+    "properties": {
+        "latitud": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitud": {"type": "number", "minimum": -180, "maximum": 180},
+    },
+    "required": ["latitud", "longitud"],
+    "additionalProperties": False,
+}
+
+# IMPORTANTE -- `_POI` se reutiliza TAL CUAL en
+# `contrato_etapas.ESQUEMA_ETAPA1A_ESTRUCTURA` como el `output_config.
+# format` real de la llamada estructurada a Claude de ETAPA 1. Por eso
+# NUNCA se le agregan `geodata`/`destino_ref` acá, aunque el `poi` real
+# del backend sí los admita (ver `_GEODATA_POI` arriba): pedírselos al
+# LLM significaría que invente coordenadas/destino, y además vuelve a
+# arriesgar el límite de "compiled grammar" ya sufrido en M7.2A. Ambos
+# campos se fusionan de forma puramente local y determinista en
+# `ensamblador.py`, a partir de `poi.json` (gestionado por la UI vía
+# `poi_manager.get_poi_geodata()`/`get_poi_destino_ref()`) -- el mismo
+# criterio ya usado para `audios` (que tampoco lo produce el LLM). El
+# `poi_package.json` final SÍ puede llevarlos (son opcionales en el
+# `poi` real); `validador.py` los valida con `_GEODATA_POI` sobre el
+# package ya ensamblado, nunca sobre lo que el LLM devuelve.
 _POI = {
     "type": "object",
     "properties": {

@@ -89,8 +89,30 @@ def _validar_referencias_cruzadas(conocimiento: dict, experiencia: dict, audios:
             )
 
 
+def _fusionar_geodata_destino(poi: dict, geodata_destino: dict | None) -> dict:
+    """Fusiona `geodata`/`destino_ref` (leídos de `poi.json` por
+    `adaptador.leer_geodata_destino()`) dentro del `poi` ya producido
+    por ETAPA 1 -- nunca al revés: el LLM no sabe nada de estos campos
+    (ver la nota en `contrato._POI`). Nunca pisa `codigo`/`tipo`/`nombre`.
+    `None`/ausente no agrega la clave -- un `poi_package` sin `geodata`
+    sigue siendo válido (igual que sin `audios`)."""
+    poi = dict(poi)
+    if not geodata_destino:
+        return poi
+    lat_lng = geodata_destino.get("geodata")
+    if lat_lng is not None:
+        poi["geodata"] = {"latitud": lat_lng[0], "longitud": lat_lng[1]}
+    destino_ref = geodata_destino.get("destino_ref")
+    if destino_ref:
+        poi["destino_ref"] = destino_ref
+    return poi
+
+
 def ensamblar_poi_package(
-    conocimiento: dict, experiencia: dict, audios: list[dict] | None = None
+    conocimiento: dict,
+    experiencia: dict,
+    audios: list[dict] | None = None,
+    geodata_destino: dict | None = None,
 ) -> dict:
     """ETAPA 3. Lanza `ReferenciaEtapaInvalidaError` si `experiencia`
     referencia algo que no existe en `conocimiento`, o si un audio
@@ -100,6 +122,12 @@ def ensamblar_poi_package(
     `audios` es opcional: lo produce `audios.cargar_audios()` a partir
     de `_research/audios.json` (nunca el LLM). Si no hay audios, la
     clave se omite y UBIGUIA usa su default `[]`.
+
+    `geodata_destino` es opcional: el shape que devuelve
+    `adaptador.leer_geodata_destino()` (`{"geodata": (lat, lng) | None,
+    "destino_ref": str}`), leído de `poi.json`. Se fusiona dentro de
+    `poi` de forma puramente local -- el LLM tampoco produce esto
+    (sección 1 del plan de cierre de producción).
 
     Incluye el objeto `package` (metadata del envío -- `source_type`/
     `actor`/`generated_at`, campo `PackageMetadata` real y OBLIGATORIO
@@ -116,7 +144,7 @@ def ensamblar_poi_package(
             "actor": "editor-ubiguia-pipeline-turistico",
             "generated_at": datetime.now().isoformat(timespec="seconds"),
         },
-        "poi": conocimiento["poi"],
+        "poi": _fusionar_geodata_destino(conocimiento["poi"], geodata_destino),
         "obras": conocimiento.get("obras", []),
         "elementos": conocimiento.get("elementos", []),
         "subelementos": conocimiento.get("subelementos", []),

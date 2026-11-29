@@ -6,7 +6,7 @@ from tkinter.scrolledtext import ScrolledText
 
 from config import load_config, save_config, project_root
 from filesystem import list_dirs, open_folder
-from poi_manager import list_pois, next_poi_number, create_poi, city_path, find_master_file, ensure_poi_structure, get_poi_padre_codigo, set_poi_padre_codigo
+from poi_manager import list_pois, next_poi_number, create_poi, city_path, find_master_file, ensure_poi_structure, get_poi_padre_codigo, set_poi_padre_codigo, get_poi_geodata, set_poi_geodata, get_poi_destino_ref, set_poi_destino_ref
 from validator import validate_text
 from repair import repair_city
 from zip_export import export_pois
@@ -115,6 +115,7 @@ class EditorUBIGUIA(tk.Tk):
         ttk.Button(group_poi, text="Nuevo", command=self.new_poi).pack(side="left", padx=3, pady=4)
         ttk.Button(group_poi, text="Editar MASTER", command=self.edit_master).pack(side="left", padx=3, pady=4)
         ttk.Button(group_poi, text="POI padre", command=self.edit_poi_padre_codigo).pack(side="left", padx=3, pady=4)
+        ttk.Button(group_poi, text="Ubicación", command=self.edit_geodata_destino).pack(side="left", padx=3, pady=4)
         ttk.Button(group_poi, text="Validar", command=self.validate_selected).pack(side="left", padx=3, pady=4)
 
         group_content = ttk.LabelFrame(actions, text="Contenido")
@@ -237,6 +238,9 @@ class EditorUBIGUIA(tk.Tk):
         audio_pt = count_files(path / "PORTUGUES" / AUDIO_FOLDER, {".mp3", ".wav", ".m4a"})
 
         mark = lambda ok: "✓" if ok else "✗"
+        geodata = get_poi_geodata(path)
+        destino_ref = get_poi_destino_ref(path)
+        ubicacion = f"{geodata[0]:.6f}, {geodata[1]:.6f}" if geodata else "sin coordenadas"
 
         self.status_var.set(
             f"{path.name}\n\n"
@@ -244,6 +248,8 @@ class EditorUBIGUIA(tk.Tk):
             f"{mark(es_ok)} Texto ES\n"
             f"{mark(en_ok)} Texto EN\n"
             f"{mark(pt_ok)} Texto PT\n\n"
+            f"{mark(geodata is not None)} Ubicación: {ubicacion}\n"
+            f"{mark(bool(destino_ref))} Destino: {destino_ref or '(sin destino)'}\n\n"
             f"Imágenes: {images}\n"
             f"{mark(audio_es > 0)} Audio ES\n"
             f"{mark(audio_en > 0)} Audio EN\n"
@@ -427,6 +433,162 @@ class EditorUBIGUIA(tk.Tk):
 
         self.wait_window(win)
         return result["value"]
+
+    def ask_geodata_destino(self, title, lat_inicial=None, lng_inicial=None, destino_inicial=""):
+        """Sección 1 del plan de cierre de producción: editor de
+        `poi.geodata` (latitud/longitud) + `poi.destino_ref`, mismo
+        patrón de ventana que `ask_poi_padre()` (M7.4B/M7.5) -- combo
+        de destino poblado EN VIVO desde UBIGUIA
+        (`UbiguiaApiClient.listar_ciudades()`), consulta en un hilo de
+        fondo para no congelar la ventana.
+
+        Devuelve `{"lat": float|None, "lng": float|None, "destino_ref": str}`
+        (`lat`/`lng` ambos `None` si se deja vacío -- nunca se completa
+        con 0.0), o `None` si el usuario cancela."""
+        win = tk.Toplevel(self)
+        win.title(title)
+        win.resizable(False, False)
+        win.transient(self)
+
+        frame = ttk.Frame(win, padding=12)
+        frame.pack(fill="both", expand=True)
+
+        lat_var = tk.StringVar(value="" if lat_inicial is None else str(lat_inicial))
+        lng_var = tk.StringVar(value="" if lng_inicial is None else str(lng_inicial))
+        destino_var = tk.StringVar(value=destino_inicial)
+        destinos_por_nombre = {}  # nombre mostrado -> codigo
+
+        ttk.Label(frame, text="Latitud (-90 a 90):").grid(row=0, column=0, sticky="w")
+        ttk.Entry(frame, textvariable=lat_var, width=20).grid(row=0, column=1, sticky="w", pady=2)
+        ttk.Label(frame, text="Longitud (-180 a 180):").grid(row=1, column=0, sticky="w")
+        ttk.Entry(frame, textvariable=lng_var, width=20).grid(row=1, column=1, sticky="w", pady=2)
+        ttk.Label(frame, text="(dejar ambas vacías = sin coordenadas)", foreground="#666").grid(
+            row=2, column=0, columnspan=2, sticky="w", pady=(0, 8),
+        )
+
+        ttk.Label(frame, text="Destino (ciudad):").grid(row=3, column=0, sticky="w")
+        combo = ttk.Combobox(frame, state="disabled", width=30)
+        combo.grid(row=3, column=1, sticky="w")
+
+        ttk.Label(frame, text="Código:").grid(row=4, column=0, sticky="w")
+        ttk.Label(frame, textvariable=destino_var, foreground="#555").grid(row=4, column=1, sticky="w")
+
+        estado_var = tk.StringVar(value="")
+        ttk.Label(frame, textvariable=estado_var, foreground="#a00", wraplength=320).grid(
+            row=5, column=0, columnspan=2, sticky="w", pady=(4, 0),
+        )
+
+        def _on_combo_select(event=None):
+            destino_var.set(destinos_por_nombre.get(combo.get(), ""))
+
+        combo.bind("<<ComboboxSelected>>", _on_combo_select)
+
+        def _limpiar_destino():
+            combo.set("")
+            destino_var.set("")
+
+        def _cargar_ciudades():
+            estado_var.set("Cargando ciudades de UBIGUIA...")
+            resultado = {}
+
+            def trabajar():
+                try:
+                    cliente = crear_cliente_desde_env()
+                    resultado["ciudades"] = cliente.listar_ciudades()
+                except (ErrorConfiguracionUbiguia, ErrorClienteUbiguia) as exc:
+                    resultado["error"] = exc
+
+            hilo = threading.Thread(target=trabajar, daemon=True)
+            hilo.start()
+
+            def verificar():
+                if hilo.is_alive():
+                    win.after(150, verificar)
+                    return
+                if "error" in resultado:
+                    estado_var.set(f"No se pudo consultar UBIGUIA: {resultado['error']}")
+                    return
+                destinos_por_nombre.clear()
+                for c in resultado["ciudades"]:
+                    destinos_por_nombre[c.nombre] = c.codigo
+                combo["values"] = sorted(destinos_por_nombre.keys())
+                combo.config(state="readonly")
+                estado_var.set("" if destinos_por_nombre else "UBIGUIA no tiene ninguna ciudad cargada todavía.")
+                for nombre, codigo in destinos_por_nombre.items():
+                    if codigo == destino_var.get():
+                        combo.set(nombre)
+                        break
+
+            win.after(150, verificar)
+
+        _cargar_ciudades()
+
+        result = {"value": None}
+
+        def on_ok(event=None):
+            lat_txt, lng_txt = lat_var.get().strip(), lng_var.get().strip()
+            if not lat_txt and not lng_txt:
+                lat, lng = None, None
+            elif not lat_txt or not lng_txt:
+                messagebox.showwarning("Atención", "Completá latitud Y longitud juntas, o dejá ambas vacías.")
+                return
+            else:
+                try:
+                    lat, lng = float(lat_txt), float(lng_txt)
+                except ValueError:
+                    messagebox.showwarning("Atención", "Latitud y longitud deben ser números.")
+                    return
+                if not (-90 <= lat <= 90):
+                    messagebox.showwarning("Atención", "La latitud debe estar entre -90 y 90.")
+                    return
+                if not (-180 <= lng <= 180):
+                    messagebox.showwarning("Atención", "La longitud debe estar entre -180 y 180.")
+                    return
+            result["value"] = {"lat": lat, "lng": lng, "destino_ref": destino_var.get().strip()}
+            win.destroy()
+
+        def on_cancel(event=None):
+            result["value"] = None
+            win.destroy()
+
+        btns = ttk.Frame(frame)
+        btns.grid(row=6, column=0, columnspan=2, pady=(12, 0))
+        ttk.Button(btns, text="Sin destino", command=_limpiar_destino).pack(side="left", padx=4)
+        ttk.Button(btns, text="OK", command=on_ok).pack(side="left", padx=4)
+        ttk.Button(btns, text="Cancelar", command=on_cancel).pack(side="left", padx=4)
+
+        win.bind("<Escape>", on_cancel)
+        win.protocol("WM_DELETE_WINDOW", on_cancel)
+
+        win.update_idletasks()
+        x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2
+        y = self.winfo_rooty() + (self.winfo_height() - win.winfo_height()) // 2
+        win.geometry(f"+{x}+{y}")
+
+        win.grab_set()
+        win.lift()
+        win.focus_force()
+
+        self.wait_window(win)
+        return result["value"]
+
+    def edit_geodata_destino(self):
+        """Sección 1 del plan de cierre de producción: botón "Ubicación"
+        -- edita/persiste `lat`/`lng`/`destino_ref` de `poi.json` del
+        POI seleccionado. No toca ningún otro campo."""
+        path = self.selected_path()
+        if not path:
+            return
+        actual = get_poi_geodata(path)
+        lat_inicial, lng_inicial = actual if actual else (None, None)
+        destino_inicial = get_poi_destino_ref(path)
+        valor = self.ask_geodata_destino("Ubicación del POI", lat_inicial, lng_inicial, destino_inicial)
+        if valor is None:
+            return
+        set_poi_geodata(path, valor["lat"], valor["lng"])
+        set_poi_destino_ref(path, valor["destino_ref"])
+        self.update_status()
+        messagebox.showinfo("Listo", "Ubicación actualizada correctamente.")
 
     def select_poi_in_list(self, name):
         items = self.poi_list.get(0, tk.END)

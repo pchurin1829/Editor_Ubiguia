@@ -270,7 +270,8 @@ def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
     audios = audios_package.cargar_audios(
         poi_dir, os.environ.get("UBIGUIA_AUDIO_URL_BASE") or None
     )
-    paquete = ensamblador.ensamblar_poi_package(conocimiento, experiencia, audios)
+    geodata_destino = adaptador_poi.leer_geodata_destino(poi_dir)
+    paquete = ensamblador.ensamblar_poi_package(conocimiento, experiencia, audios, geodata_destino)
 
     contexto = adaptador_poi.construir_contexto(poi_dir)
     borrador = ensamblador.derivar_borrador_markdown(paquete, contexto)
