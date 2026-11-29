@@ -356,3 +356,154 @@ sigue disponible; si no, documentar y continuar con F/G). Bloque F --
 pruebas visuales (limitación: la app es Tkinter de escritorio, no hay
 navegador que automatizar; se preparará una guía manual en su lugar).
 Bloque G -- cierre y documentación final.
+
+## Bloque E — integración del circuito completo
+
+**Estado:** COMPLETADO Y VERIFICADO CONTRA UN BACKEND REAL (no mocks).
+
+### Entorno utilizado
+
+- Reutilizado el clúster PostgreSQL aislado permanente de la sesión de
+  cierre de UBIGUIA (`C:\UBIGUIA_aislado\recorrido02\pgdata`,
+  `127.0.0.1:55432`) -- **sin tocar** la base `ubiguia_recorrido02_test`
+  (contiene el contenido ya entregado a Octavio: Bosque/Observatorio/
+  Museo + el recorrido). Se creó una base **nueva e independiente**,
+  `ubiguia_editor_integracion_test`, con `alembic upgrade head` (0049,
+  mismo head que el repo) -- íntegramente separada.
+- Backend aislado en `127.0.0.1:8001` (mismo puerto de referencia),
+  apuntando a esa base nueva. Detenido al cerrar el bloque (ver
+  comandos exactos en `INFORME_EJECUCION_NOCTURNA_EDITOR_POI_V1.md`).
+- **Hallazgo real, no trivial**: existe una variable de entorno de
+  Windows **persistente a nivel de usuario** (`UBIGUIA_ADMIN_EMAIL=
+  admin-oct3c@example.com` + `UBIGUIA_ADMIN_PASSWORD=...`, de una
+  sesión manual de prueba de OCT-3C) que `crear_cliente_desde_env()`
+  respeta (`load_dotenv(override=False)`) por encima de lo que se
+  ponga en `.env.local` -- causó un primer intento fallido de login
+  (401) hasta diagnosticarlo. **No se tocó esa variable de Windows**
+  (prohibido modificar configuración general de Windows): en su lugar
+  se creó, en la base nueva, un admin con exactamente ese email y esa
+  contraseña (recuperada de la variable sin imprimirla), para que el
+  `.env.local` existente siguiera funcionando sin cambiarlo. Documentado
+  también como comentario dentro de `.env.local` (gitignored).
+- Migración 0017 (ajena, en UBIGUIA) tiene un `print()` con emoji que
+  rompe en consola Windows con codepage no UTF-8
+  (`UnicodeEncodeError`) -- resuelto para esta sesión con
+  `PYTHONIOENCODING=utf-8` en el entorno del proceso, sin tocar el
+  archivo de migración (no es código del Editor).
+
+### Circuito ejecutado (dos proyectos de prueba reales)
+
+Sin llamar a Anthropic (conocimiento/experiencia escritos a mano, como
+en los tests unitarios -- cero créditos de IA consumidos):
+
+1. **POI sencillo** (`poi-test-integracion-sencillo`, tipo `PLAZA`): 1
+   CONTENIDO PRINCIPAL + 1 audio local.
+2. **POI complejo** (`poi-test-integracion-complejo`, tipo `PARQUE`):
+   1 obra, 1 elemento, 1 persona, 1 relación, 1 fuente/evidencia/
+   afirmación por contenido, CONTENIDO PRINCIPAL + SABER_MAS (en la
+   obra), 1 juego de observación, 1 audio local, 1 imagen local.
+
+Para ambos, de punta a punta:
+
+`Edición de datos (geodata+destino, Bloque A)` → `audios locales
+copiados a uploads/ real (tools/copiar_audios_ubiguia.py)` → `imágenes
+locales (Bloque B)` → `ensamblado ETAPA 3 real (motor.
+ejecutar_etapa3_ensamblado())` → `edición manual de contenido (Bloque
+D, ediciones_manuales.aplicar_edicion_contenido())` → `validación local
+(0 errores, 0 advertencias en ambos)` → `exportación ZIP (Bloque C,
+tools/exportar_entrega.py)` → `Validar en UBIGUIA (remoto, real:
+success=true)` → `Guardar en UBIGUIA (import real: 8 creados/sencillo,
+18 creados/complejo, 0 errores)` → `reenvío idéntico (idempotencia
+real: 0 creados, 0 actualizados, todo reutilizado)` → `Publicar en
+UBIGUIA (real)` → `verificación por API pública real (GET
+/api/v1/pois/{codigo}: 200, geodata correcta, texto editado
+manualmente visible, SABER_MAS visible bajo la obra, juego de
+observación visible bajo el elemento)`.
+
+Resultado completo (ambos casos) guardado en
+`C:\UBIGUIA_aislado\recorrido02\logs\pruebas_integracion\
+resultado_integracion.json`; script reproducible en
+`script_integracion.py` en la misma carpeta; proyectos de prueba en
+`poi_sencillo/`/`poi_complejo/`; ZIPs exportados en `exportados/`.
+
+### Hallazgo de alcance (documentado, no corregido -- es de UBIGUIA, no del Editor)
+
+La API pública de UBIGUIA (`GET /api/v1/pois/{codigo}`) **no expone
+`imagenes[]`** todavía en su respuesta (claves reales:
+`id, tipo, nombre, contenido, obras, experiencias, geodata,
+ubicacion`) -- la imagen se importa y persiste correctamente (contada
+en el `created` de `guardar_poi_package()`), pero no hay forma de
+verificarla por esa API pública todavía. Mismo comportamiento ya
+observado en la entrega real de Octavio (Bosque) en la sesión anterior
+de cierre de UBIGUIA. No es un defecto de Editor_Ubiguia ni de este
+Bloque E -- queda fuera de alcance (no se modifica código de UBIGUIA).
+
+### Resultado
+
+El circuito completo (Bloques A+B+C+D juntos) funciona de punta a
+punta contra un backend real, con dos POI de complejidad distinta,
+0 errores, idempotencia confirmada, y el contenido editado
+manualmente visible en la publicación real -- sin tocar la base de
+Octavio ni ninguna configuración general de Windows.
+
+### Commit
+
+Sin cambios de código en este bloque (es verificación, no
+implementación) -- solo se actualiza este checkpoint y
+`.env.local` (gitignored, no se commitea).
+
+### Próximo paso
+
+Bloque F — guía de pruebas visuales (limitación conocida: Tkinter de
+escritorio, no hay navegador que automatizar con Playwright). Bloque G
+— cierre, documentación final, commit y push.
+
+## Bloque F — pruebas visuales
+
+**Estado:** COMPLETADO dentro de lo viable (ver limitación).
+
+**Limitación real:** Editor UBIGUIA es una app de escritorio Tkinter,
+no hay navegador que automatizar con Playwright -- no se instaló
+infraestructura nueva solo para generar capturas (explícitamente
+desaconsejado). Se hizo lo honesto y viable:
+
+- Se lanzó el Editor real (`python src\main.py`) con el código de los
+  Bloques A-D ya aplicado, y se tomó **una captura real de pantalla**
+  (no fabricada) con la ventana principal abierta:
+  `Docs/evidencias/cierre_produccion_poi_v1/
+  01_ventana_principal_con_botones_nuevos.png` -- se ven los botones
+  nuevos **"Ubicación"** (grupo POI) e **"Imágenes POI v1.0"** (grupo
+  Contenido) junto a los ya existentes. El proceso se cerró
+  inmediatamente después sin hacer clic en nada (para no arriesgar
+  disparar `Investigar POI` con `USAR_PROVEEDOR_REAL=True`, cambio
+  ajeno sin commitear -- real riesgo de costo real).
+- No se generaron capturas de cada pestaña/diálogo individual: hubiera
+  requerido simular clics a ciegas sobre coordenadas de pantalla sin
+  ninguna herramienta de automatización instalada, con el riesgo
+  concreto de click accidental sobre "Investigar POI" (llamada real y
+  paga a Anthropic). Se decidió no asumir ese riesgo.
+- Se preparó, dentro de la carpeta `TURISMO` real del proyecto, un POI
+  de prueba completo y reutilizable (`TURISMO/_PRUEBAS/_PRUEBAS/
+  _PRUEBAS/01-POI de Prueba Visual (Bloques A-D)`), con geodata/
+  destino (Bloque A), obra/elemento/persona/relación (Bloque D2),
+  contenido PRINCIPAL+SABER_MAS (Bloque D1), y un audio/imagen
+  incorporados localmente sin URL remota todavía (Bloque B, estado
+  real e intencional -- deja ver en vivo la distinción "incorporado"
+  vs "publicable"). Script reproducible:
+  `C:\UBIGUIA_aislado\recorrido02\logs\pruebas_integracion\
+  preparar_poi_prueba_visual.py`.
+- Se escribió `Docs/GUIA_PRUEBAS_VISUALES_POI_V1.md`: pasos numerados,
+  qué comprobar en cada pantalla, advertencia explícita de costo real
+  antes de usar "Investigar POI", y cómo levantar/bajar el backend
+  aislado para probar los combos en vivo (destino, POI padre).
+
+### Resultado
+
+El usuario puede, al volver, seguir la guía paso a paso sin leer
+código, con un proyecto de prueba ya listo para abrir desde la UI
+normal.
+
+### Próximo paso
+
+Bloque G -- cierre: actualizar PROJECT_STATUS.md, informe final,
+commit y push.

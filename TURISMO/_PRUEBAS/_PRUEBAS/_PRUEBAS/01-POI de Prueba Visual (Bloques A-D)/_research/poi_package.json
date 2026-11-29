@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "package": {
+    "source_type": "RESEARCH_AGENT",
+    "actor": "editor-ubiguia-pipeline-turistico",
+    "generated_at": "2026-11-29T00:41:22"
+  },
+  "poi": {
+    "codigo": "poi-prueba-visual-bloques-a-d",
+    "tipo": "PARQUE",
+    "nombre": "POI de Prueba Visual (Bloques A-D)",
+    "geodata": {
+      "latitud": -34.909722,
+      "longitud": -57.933611
+    },
+    "destino_ref": "destino.argentina.buenos-aires.la-plata"
+  },
+  "obras": [
+    {
+      "codigo": "obra-poi-prueba-visual-bloques-a-d",
+      "poi_ref": "poi-prueba-visual-bloques-a-d",
+      "tipo": "MONUMENTO",
+      "nombre": "Obra de prueba visual"
+    }
+  ],
+  "elementos": [
+    {
+      "codigo": "elemento-poi-prueba-visual-bloques-a-d",
+      "obra_ref": "obra-poi-prueba-visual-bloques-a-d",
+      "tipo": "ESCULTURA",
+      "nombre": "Elemento de prueba visual",
+      "observable": true
+    }
+  ],
+  "subelementos": [],
+  "personas": [
+    {
+      "codigo": "persona-poi-prueba-visual-bloques-a-d",
+      "nombre": "Persona de Prueba Visual",
+      "nombre_alternativo": "",
+      "resumen_identificacion": "Resumen de prueba para edicion manual."
+    }
+  ],
+  "historias": [],
+  "acontecimientos": [],
+  "simbolos": [],
+  "relaciones": [
+    {
+      "codigo": "relacion-poi-prueba-visual-bloques-a-d",
+      "tipo": "AUTOR_DE",
+      "origen_ref": "persona-poi-prueba-visual-bloques-a-d",
+      "destino_ref": "obra-poi-prueba-visual-bloques-a-d"
+    }
+  ],
+  "fuentes": [
+    {
+      "codigo": "fuente-poi-prueba-visual-bloques-a-d",
+      "tipo_fuente": "WEB",
+      "titulo": "Fuente de prueba visual",
+      "autor_institucion": "",
+      "url": "https://ejemplo.test/fuente",
+      "referencia": "",
+      "fecha": null,
+      "fecha_consulta": "2026-11-29",
+      "calidad": "C",
+      "notas": ""
+    }
+  ],
+  "evidencias": [
+    {
+      "codigo": "evidencia-poi-prueba-visual-bloques-a-d",
+      "fuente_ref": "fuente-poi-prueba-visual-bloques-a-d",
+      "tipo": "OBSERVACION",
+      "detalle": "Observacion de prueba.",
+      "ubicacion_en_fuente": ""
+    }
+  ],
+  "afirmaciones": [
+    {
+      "codigo": "afirmacion-principal-poi-prueba-visual-bloques-a-d",
+      "entidad_ref": "poi-prueba-visual-bloques-a-d",
+      "tipo": "OBSERVACION",
+      "texto": "Afirmacion principal de prueba visual.",
+      "certeza": "MEDIA",
+      "evidencias": [
+        {
+          "evidencia_ref": "evidencia-poi-prueba-visual-bloques-a-d",
+          "stance": "APOYA"
+        }
+      ]
+    },
+    {
+      "codigo": "afirmacion-saber-mas-poi-prueba-visual-bloques-a-d",
+      "entidad_ref": "obra-poi-prueba-visual-bloques-a-d",
+      "tipo": "OBSERVACION",
+      "texto": "Afirmacion saber-mas de prueba visual.",
+      "certeza": "BAJA",
+      "evidencias": [
+        {
+          "evidencia_ref": "evidencia-poi-prueba-visual-bloques-a-d",
+          "stance": "APOYA"
+        }
+      ]
+    }
+  ],
+  "discrepancias": [],
+  "contenidos": [
+    {
+      "codigo": "cont-principal-poi-prueba-visual-bloques-a-d",
+      "entidad_ref": "poi-prueba-visual-bloques-a-d",
+      "tipo": "PRINCIPAL",
+      "titulo": null,
+      "texto": {
+        "es": "Texto principal de prueba visual. Editar este texto desde la pestana Editar contenido."
+      },
+      "orden": 0,
+      "afirmaciones_ref": [
+        "afirmacion-principal-poi-prueba-visual-bloques-a-d"
+      ]
+    },
+    {
+      "codigo": "cont-saber-mas-poi-prueba-visual-bloques-a-d",
+      "entidad_ref": "obra-poi-prueba-visual-bloques-a-d",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "Saber mas de prueba"
+      },
+      "texto": {
+        "es": "Texto saber-mas de prueba visual."
+      },
+      "orden": 1,
+      "afirmaciones_ref": [
+        "afirmacion-saber-mas-poi-prueba-visual-bloques-a-d"
+      ]
+    }
+  ],
+  "imagenes": [
+    {
+      "codigo": "img-poi-prueba-visual-bloques-a-d",
+      "entidad_ref": "poi-prueba-visual-bloques-a-d",
+      "asset": {
+        "kind": "REMOTE_URL",
+        "url": ""
+      },
+      "descripcion": {
+        "es": "Foto de prueba visual"
+      },
+      "alt": {
+        "es": "Foto de prueba visual"
+      },
+      "autor": "Autor de prueba",
+      "derechos": "CC0 (prueba visual, no publicable).",
+      "fuente_ref": "fuente-poi-prueba-visual-bloques-a-d",
+      "orden": 1
+    }
+  ],
+  "zonas_imagen": [],
+  "juegos_observacion": [
+    {
+      "codigo": "juego-poi-prueba-visual-bloques-a-d",
+      "entidad_ref": "elemento-poi-prueba-visual-bloques-a-d",
+      "tipo": "ENCONTRAR",
+      "consigna": {
+        "es": "Encontra el detalle de prueba."
+      },
+      "pista": null,
+      "explicacion_post_respuesta": {
+        "es": "Explicacion de prueba."
+      },
+      "orden": 0,
+      "zonas_imagen_ref": []
+    }
+  ],
+  "audios": [
+    {
+      "codigo": "audio-poi-prueba-visual-bloques-a-d-es",
+      "contenido_ref": "cont-principal-poi-prueba-visual-bloques-a-d",
+      "idioma": "es",
+      "tipo_audio": "GENERAL",
+      "orden": 0,
+      "archivo": "ESPAÑOL/cont-principal-poi-prueba-visual-bloques-a-d.mp3",
+      "duracion_seg": 30,
+      "mime": "audio/mpeg",
+      "origen": "HUMANO"
+    }
+  ]
+}

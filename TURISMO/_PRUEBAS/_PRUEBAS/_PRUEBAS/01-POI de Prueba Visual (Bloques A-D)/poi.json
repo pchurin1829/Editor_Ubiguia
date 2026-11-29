@@ -1,0 +1,16 @@
+{
+    "poi_id": "poi-prueba-visual-bloques-a-d",
+    "poi_order": "01",
+    "poi_name": "POI de Prueba Visual (Bloques A-D)",
+    "category": "Prueba",
+    "country": "_PRUEBAS",
+    "province": "_PRUEBAS",
+    "city": "_PRUEBAS",
+    "country_slug": "pruebas",
+    "province_slug": "pruebas",
+    "city_slug": "pruebas",
+    "lat": -34.909722,
+    "lng": -57.933611,
+    "poi_padre_codigo": "",
+    "destino_ref": "destino.argentina.buenos-aires.la-plata"
+}

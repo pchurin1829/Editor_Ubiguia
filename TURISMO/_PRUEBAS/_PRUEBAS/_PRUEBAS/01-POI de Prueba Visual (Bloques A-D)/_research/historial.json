@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2026-11-29T00:41:22",
+    "event": "CREATED",
+    "actor": "agent"
+  },
+  {
+    "timestamp": "2026-11-29T00:41:22",
+    "event": "PACKAGE_VALIDATED",
+    "actor": "agent",
+    "errores": 2,
+    "advertencias": 0,
+    "bloqueante": true
+  },
+  {
+    "timestamp": "2026-11-29T00:41:22",
+    "event": "STATE_CHANGE",
+    "from": "BORRADOR",
+    "to": "EN_REVISION",
+    "actor": "agent"
+  }
+]

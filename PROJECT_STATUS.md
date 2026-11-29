@@ -233,9 +233,130 @@ Implementado, sin enviar nada a UBIGUIA (sección 20 del incremento -- `POST /ap
 
 Tests nuevos: `test_pipeline_turistico.py` (ensamblador, referencias entre etapas, códigos estables, reintentos, guardar/reabrir, golden case adaptado) + 7 pruebas de UI en `test_ui_investigacion.py` -- **26 pruebas nuevas**. Regresión confirmada: `POI_MASTER_BORRADOR.md` legado sigue existiendo, `research.json` sigue funcionando, `ProveedorInvestigacionSimulado` (flujo legado) sigue funcionando sin cambios, la investigación real preexistente de Casa Curutchet sigue siendo legible sin haberse tocado.
 
-Total de pruebas automatizadas:
+Total de pruebas automatizadas (al cierre de M7.2B):
 
 256 pruebas — todas aprobadas (156 previas a M7.2A + 45 de M7.2A + 26 de M7.2A2 + 29 de M7.2B).
+
+---
+
+### M7.5 — Selector de POI padre contra UBIGUIA
+
+Ver sección correspondiente más arriba (antes de "Estado actual"):
+`GET /internal/pois`, `UbiguiaApiClient.listar_pois()`, `ask_poi_padre()`
+en `ui_main.py`. 291/291 tests.
+
+### OCT-3C — Publicación de POIs desde el Editor
+
+**Este incremento no quedó documentado en este archivo cuando se hizo**
+(commit `7cdcefc`) -- se registra ahora, al cerrar el circuito de
+producción POI v1.0.
+
+Implementado: `UbiguiaApiClient.publicar_poi(codigo)`
+(`POST /api/v1/internal/pois/{codigo}/publicar`, maneja el caso
+"archivado" con HTTP 409) + botón **"Publicar en UBIGUIA"** en la
+ventana de revisión (`ui_investigacion.py`), separado de "Validar"/
+"Guardar", habilitado solo tras un guardado exitoso con `poi_codigo`
+confirmado por UBIGUIA y que se invalida si el package cambia o se
+cambia de investigación. 357 líneas de tests nuevos
+(`test_oct3c_publicacion.py`).
+
+Con esto, el circuito editorial completo (`Investigar → Validar →
+Guardar → Publicar`) queda operativo de punta a punta desde el Editor,
+sin intervención manual en la base ni en el backend de UBIGUIA.
+
+### Integración de audios MP3 en POI_PACKAGE
+
+**Tampoco quedó documentado cuando se hizo** (commit `2505ab6`).
+
+`imagenes[]` seguía hardcodeado a `[]` en el ensamblador, pero
+`audios[]` pasó a poblarse desde `_research/audios.json`
+(`motor_investigacion/poi_package/audios.py`, nuevo):
+`cargar_audios()` lee el manifiesto (o lo busca por convención de
+nombre de archivo dentro de la carpeta del idioma), lo normaliza al
+contrato real, y `ensamblador.ensamblar_poi_package()` lo incluye sin
+que ninguna etapa de IA lo produzca. `tools/copiar_audios_ubiguia.py`
+(nuevo, dev-only): copia los MP3 locales al `uploads/poi-audios/` real
+de una instancia de UBIGUIA y reescribe `archivo` a la URL servible.
+234 líneas de tests nuevos (`test_poi_package_audios.py`).
+
+Seguía sin UI de autoría del manifiesto (edición manual de JSON) ni
+verificación de duración contra el binario real -- ver Bloque D del
+cierre de producción (no se resolvió ahí tampoco; queda documentado
+como pendiente en `Docs/PLAN_CIERRE_PRODUCCION_POI_V1.md`).
+
+---
+
+## Cierre del circuito de producción POI v1.0 (Bloques A-F, sesión nocturna autónoma)
+
+Ejecutado siguiendo `Docs/PLAN_CIERRE_PRODUCCION_POI_V1.md` (análisis
+previo) y `Docs/CHECKPOINT_CIERRE_PRODUCCION_POI_V1.md` (detalle
+completo por bloque, incluyendo archivos modificados, pruebas y
+hallazgos reales). Resumen:
+
+- **Bloque A** -- `poi.geodata`/`poi.destino_ref`: fusión local y
+  determinista en ETAPA 3 (nunca el LLM, mismo criterio que audios),
+  reutilizando `lat`/`lng` de `poi.json` (existían, sin uso) y el
+  patrón de selector en vivo de M7.5 para el destino (`GET
+  /recorridos/admin/ciudades`, ya existente en UBIGUIA). Botón
+  "Ubicación" en `ui_main.py`.
+- **Bloque B** -- `imagenes[]` real: nuevo módulo `imagenes.py` (mismo
+  patrón que `audios.py`, solo `REMOTE_URL`), validación nueva de
+  `asset.url` no vacío, botón "Imágenes POI v1.0" (agregar/
+  previsualizar con Pillow/editar metadata/eliminar asociación).
+- **Bloque C** (prioritario) -- `tools/exportar_entrega.py`: genera un
+  paquete de entrega portable (poi_packages/ + audios/ + imagenes/ +
+  MANIFEST.json con SHA-256 + README/ATRIBUCIONES) equivalente al
+  armado a mano para Octavio en el repo UBIGUIA. Smoke test real
+  contra los 3 paquetes reales de Octavio (Bosque/Observatorio/Museo),
+  sin error.
+- **Bloque D** -- edición manual, sin volver a investigar con
+  Anthropic: `ediciones_manuales.py` (`aplicar_edicion_contenido()`
+  para título/texto de CONTENIDO, con aviso local no-contractual si
+  afecta un audio ya grabado; `aplicar_edicion_entidad()` para
+  nombre/observable/alternativo/resumen de obras-elementos-personas).
+  Dos pestañas nuevas en la ventana de revisión: "Editar contenido",
+  "Editar entidades".
+- **Bloque E** -- verificación real de los 4 bloques juntos contra un
+  backend aislado real (`127.0.0.1:8001`, base
+  `ubiguia_editor_integracion_test`, nueva e independiente de la de
+  Octavio), con 2 POI de prueba (sencillo y complejo): circuito
+  completo `edición → contenido → audios/imágenes → validación local y
+  remota → export ZIP → importar → reenvío idéntico (idempotencia real
+  confirmada) → publicar → verificar por API pública real`, 0 errores.
+  Hallazgo real: una variable de entorno de Windows persistente a
+  nivel de usuario (de una prueba manual de OCT-3C) tiene prioridad
+  sobre `.env.local` -- documentado, no modificada.
+- **Bloque F** -- una captura real de la ventana principal (no se
+  automatizó más: es una app de escritorio, no hay navegador que
+  automatizar, y simular clics a ciegas arriesgaba disparar
+  `Investigar POI` real con el proveedor real activo). Proyecto de
+  prueba preparado dentro de `TURISMO/_PRUEBAS/` + guía paso a paso
+  (`Docs/GUIA_PRUEBAS_VISUALES_POI_V1.md`).
+
+**Pendiente real, no resuelto en esta sesión** (documentado en el
+plan/checkpoint, no se inventó que estuviera resuelto):
+
+- UI de autoría del manifiesto de audios (`_research/audios.json`
+  sigue siendo edición manual de JSON) y verificación de duración
+  contra el binario real.
+- Edición manual de `subelementos`/`simbolos`/`relaciones` (D2 se
+  acotó a obras/elementos/personas, las priorizadas para Recoleta).
+- Generación de audio por TTS (sigue fuera del MVP, ver `TODO.md`).
+- `USAR_PROVEEDOR_REAL = True` en `proveedor_activo.py` sigue sin
+  commitear (cambio ajeno a esta tarea, detectado al inicio,
+  deliberadamente no tocado ni revertido).
+
+Total de pruebas automatizadas al cierre de este bloque: **430
+pruebas** (326 ya existentes al empezar esta sesión -- 256 al cierre
+de M7.2B + las de M7.5/OCT-3C/audios, no recontadas por separado en
+su momento -- + 104 nuevas de los Bloques A-D de este cierre: 29
+Bloque A + 20 Bloque B + 14 Bloque C + 41 Bloque D, 26 de ellas en
+`test_ediciones_manuales.py` y 15 en `test_ui_investigacion.py`; ver
+el detalle por bloque en `Docs/CHECKPOINT_CIERRE_PRODUCCION_POI_V1.md`).
+10 fallos preexistentes en la corrida completa, **100% atribuibles**
+al cambio ajeno `USAR_PROVEEDOR_REAL=True` (verificado forzando el
+valor a `False` en memoria sin tocar el archivo: los mismos tests
+pasan) -- cero regresiones introducidas por este cierre.
 
 ---
 
@@ -252,6 +373,15 @@ FASE 3 — Motor de Investigación
 ## Editor
 
 - Validar manualmente el modal de Categoría.
+- UI de autoría del manifiesto de audios (`_research/audios.json`)
+  -- sigue siendo edición manual de JSON (pendiente real del cierre
+  de producción POI v1.0, ver `Docs/PLAN_CIERRE_PRODUCCION_POI_V1.md`
+  sección 4).
+- Edición manual de `subelementos`/`simbolos`/`relaciones` (D2 del
+  cierre de producción se acotó a obras/elementos/personas).
+- Decidir sobre `USAR_PROVEEDOR_REAL=True` en `proveedor_activo.py`
+  (cambio ajeno, sin commitear, detectado al inicio del cierre de
+  producción POI v1.0 -- no se tocó).
 
 ## Motor de Investigación
 
@@ -269,23 +399,41 @@ Editor
 
 - Historial
 - Versionado
-- Validación automática
 - Revisión automática
-- Administración multimedia
-- Exportación
 - Sincronización con la App
+- ~~Administración multimedia~~ -- gestión de imágenes POI v1.0
+  (REMOTE_URL + metadata) cerrada en el Bloque B del cierre de
+  producción; la gestión de audio/video legados ya existía antes.
+- ~~Exportación~~ -- cerrada en el Bloque C (`tools/
+  exportar_entrega.py`), equivalente a la entrega real de Octavio.
+- ~~Validación automática~~ -- la validación local (`validador.py`) y
+  remota (`Validar en UBIGUIA`) ya estaban operativas desde M7.2A/
+  M7.2B; lo que faltaba (bloquear export en errores reales,
+  distinguir "incorporado" de "publicable") se cerró en el Bloque C.
 
 Motor de Investigación
 
 - Descubrimiento automático de entidades
 - Traducción automática
-- Generación de audio
-- Exportación ZIP
+- Generación de audio (TTS; la integración de audio PREGRABADO al
+  package ya está resuelta, ver sección de audios más arriba)
 - Integración completa con el flujo editorial
+- ~~Exportación ZIP~~ -- cerrada en el Bloque C del cierre de
+  producción POI v1.0 (`tools/exportar_entrega.py`); `zip_export.py`
+  (flujo legado, incompatible) sigue existiendo sin cambios.
 
 ---
 
 # Última actualización
+
+Cierre del circuito de producción POI v1.0 (Bloques A-F): geodata/
+destino, gestión de imágenes REMOTE_URL, exportador de entrega
+equivalente a la entrega real de Octavio, edición manual de
+contenidos/entidades sin volver a investigar, y verificación real de
+los cuatro bloques juntos contra un backend aislado (import + publicar
++ API pública real, 0 errores, idempotencia confirmada). Detalle
+completo en `Docs/CHECKPOINT_CIERRE_PRODUCCION_POI_V1.md` e
+`Docs/INFORME_EJECUCION_NOCTURNA_EDITOR_POI_V1.md`.
 
 El Editor UBIGUIA se encuentra estable.
 
