@@ -256,3 +256,103 @@ Ver commit `feat(editor): exportador de entrega POI v1.0 (Bloque C)`.
 Bloque D — edición manual de contenidos (D1: título/texto/PRINCIPAL/
 SABER_MAS). Bloques E/F (integración con backend aislado, pruebas
 visuales) y G (cierre/documentación) siguen pendientes.
+
+## Bloque D — edición manual de contenidos (D1 + D2)
+
+**Estado:** COMPLETADO Y PROBADO (D1 y D2, ambos alcanzados).
+
+### D1 — Título/texto de CONTENIDO
+
+- `src/motor_investigacion/poi_package/ediciones_manuales.py` (nuevo):
+  `aplicar_edicion_contenido(poi_dir, codigo, titulo=None, texto=None)`
+  edita `titulo.es`/`texto.es` de un `CONTENIDO` ya ensamblado, sin
+  tocar ninguna otra colección ni referencia, sin volver a llamar a
+  Anthropic. Revalida el package COMPLETO antes de persistir (safety
+  net: un error estructural preexistente ajeno a la edición también
+  bloquea). `texto` nunca puede quedar vacío (obligatorio en el
+  contrato real); `titulo` vacío lo deja en `None`.
+  - Si el `CONTENIDO` editado tiene un audio asociado
+    (`audios[].contenido_ref`) y el `texto` efectivamente cambió, se
+    registra en `_research/avisos_edicion.json` (fuera del contrato
+    POI v1.0, nunca se envía a UBIGUIA) que ese audio puede estar
+    desactualizado -- nunca se borra el MP3 ni se regenera nada.
+    `marcar_audio_revisado()` limpia el aviso cuando el editor ya lo
+    revisó/regrabó.
+- `src/ui_investigacion.py`: nueva pestaña **"Editar contenido"** en la
+  ventana de revisión (entre "Validación" e "Historial") -- lista de
+  CONTENIDO (con marca ⚠ si tiene aviso de audio pendiente), formulario
+  de título/texto, "Guardar cambios" (muestra advertencia si afectó un
+  audio) y "Marcar audio como revisado". Al guardar, refresca en vivo
+  las pestañas "POI_PACKAGE" y "Validación" de la misma ventana
+  (`_refrescar_texto_poi_package()`/`_refrescar_tabla_validacion()`,
+  extraídas de las funciones que ya construían esas pestañas).
+
+### D2 — Obras/Elementos/Personas
+
+- Mismo módulo: `CAMPOS_EDITABLES_POR_COLECCION` (allowlist: `obras.nombre`;
+  `elementos.nombre`/`observable`; `personas.nombre`/
+  `nombre_alternativo`/`resumen_identificacion` -- nunca `codigo` ni
+  ningún `*_ref`), `listar_entidades_editables()`/
+  `aplicar_edicion_entidad()`. Acotado a estas 3 colecciones (las
+  priorizadas explícitamente para el futuro piloto Recoleta);
+  `subelementos`/`simbolos`/`relaciones` quedan fuera de esta vuelta
+  -- extender el diccionario es la ampliación natural, no un cambio de
+  arquitectura.
+- `ui_investigacion.py`: nueva pestaña **"Editar entidades"** --
+  selector de colección (radiobuttons, solo las que tengan datos),
+  lista + formulario dinámico (nombre siempre; "Observable" solo para
+  elementos; alternativo/resumen solo para personas), mismo refresco
+  en vivo de "POI_PACKAGE"/"Validación" al guardar.
+
+**Bug real encontrado y corregido durante las pruebas de UI**: las
+pruebas nuevas colgaban indefinidamente (timeout real, sin excepción)
+porque `revisar_investigacion_seleccionada()` exige `research.json`
+(`estados.NOMBRE_ARCHIVO_ESTADO`) antes de abrir la ventana -- sin él
+muestra un `messagebox.showwarning()` **real** (no mockeado en el
+`setUp()` nuevo) que bloquea esperando un clic que nunca llega en un
+entorno headless. Corregido llamando `estados.crear_estado_inicial()`
+en el `setUp()` de los fixtures nuevos, igual que ya hacía
+`_crear_poi_investigado()` para las pruebas existentes. También se
+descartó `event_generate("<<ListboxSelect>>")` para selección
+programática en las pruebas (no dispara el binding de forma confiable
+sin `mainloop()` corriendo) a favor de exponer una función
+`seleccionar_contenido_editar(codigo)`/`seleccionar_entidad_editar(codigo)`
+en la propia `ventana` para pruebas automatizadas.
+
+### Pruebas
+
+- `tests/test_ediciones_manuales.py` (nuevo, 26 pruebas): D1 (listar,
+  editar título/texto, título/texto vacío, código inexistente, no
+  toca otras colecciones, error estructural preexistente bloquea,
+  avisos de audio con sus 4 variantes) + D2 (listar por colección,
+  editar obra/elemento/persona, varios campos a la vez, nombre vacío,
+  campo no editable, colección no editable, código inexistente, no
+  toca código/referencias).
+- `tests/test_ui_investigacion.py`: +15 pruebas nuevas
+  (`PruebasEditarContenido` 8, `PruebasEditarEntidades` 7) a través de
+  los widgets reales de la ventana de revisión, más las 2 pruebas
+  existentes de conteo de pestañas actualizadas (6 → 7 → 8 pestañas,
+  reflejando "Editar contenido" y "Editar entidades" agregadas).
+- Regresión completa ejecutada con timeout estricto (ver el bug de
+  arriba): **420/430 passed**. Mismos 10 fallos preexistentes de
+  siempre (`USAR_PROVEEDOR_REAL`, ajeno a esta tarea).
+
+### Resultado
+
+Un editor humano puede corregir el texto/título de un contenido
+PRINCIPAL/SABER_MAS y el nombre de una obra/elemento/persona desde el
+Editor, sin editar JSON a mano y sin volver a pagar una llamada a
+Anthropic -- con aviso explícito (nunca automático) cuando la
+corrección puede haber dejado desactualizado un audio ya grabado.
+
+### Commit
+
+Ver commit `feat(editor): edicion manual de contenidos y entidades (Bloque D)`.
+
+### Próximo paso
+
+Bloque E — integración con el entorno aislado de UBIGUIA (verificar si
+sigue disponible; si no, documentar y continuar con F/G). Bloque F --
+pruebas visuales (limitación: la app es Tkinter de escritorio, no hay
+navegador que automatizar; se preparará una guía manual en su lugar).
+Bloque G -- cierre y documentación final.

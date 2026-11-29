@@ -7,8 +7,12 @@ modificar ui_main.py.
 Etapa 5: el proveedor a usar lo decide crear_proveedor() (ver
 motor_investigacion/proveedor_activo.py) — esta UI ya no instancia
 ProveedorInvestigacionSimulado directamente. Sigue sin incluir
-observaciones, edición del borrador, descubrimiento, exportación ni un
-selector gráfico de proveedor.
+observaciones, descubrimiento, exportación ni un selector gráfico de
+proveedor. Bloque D del cierre de producción agregó una pestaña de
+edición manual de `titulo`/`texto` de CONTENIDO (`_agregar_pestana_
+editar_contenido`) -- edición de contenidos generados por IA, nunca
+del borrador narrativo legado (`POI_MASTER_BORRADOR.md` sigue siendo
+de solo lectura acá).
 """
 import threading
 import time
@@ -23,6 +27,7 @@ from motor_investigacion import estados
 from motor_investigacion import motor
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
 from motor_investigacion.motor import ejecutar_investigacion, promover_a_master
+from motor_investigacion.poi_package import ediciones_manuales
 from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
 from motor_investigacion.proveedor_activo import crear_proveedor, crear_proveedor_etapas
 from motor_investigacion.ubiguia_client import ErrorClienteUbiguia, ErrorConfiguracionUbiguia, crear_cliente_desde_env
@@ -356,9 +361,11 @@ def _abrir_ventana_progreso_fases(parent, texto_inicial: str):
 
 
 def _abrir_ventana_revision(parent, poi_dir):
-    """Ventana de solo lectura con el resultado completo de una
-    investigación. No modal: no usa transient()+grab_set(), así que no
-    bloquea la interacción con el resto del Editor mientras está
+    """Ventana con el resultado completo de una investigación. La
+    mayoría de las pestañas son de solo lectura; "Editar contenido"
+    (Bloque D) permite corregir título/texto de un CONTENIDO sin
+    volver a investigar. No modal: no usa transient()+grab_set(), así
+    que no bloquea la interacción con el resto del Editor mientras está
     abierta.
 
     Guarda los widgets clave y los datos de cada pestaña como atributos
@@ -383,6 +390,8 @@ def _abrir_ventana_revision(parent, poi_dir):
     ventana.texto_fuentes = _agregar_pestana_solo_lectura(notebook, "Fuentes", adaptador_poi.ruta_fuentes(poi_dir))
     ventana.texto_poi_package = _agregar_pestana_poi_package(notebook, poi_dir)
     ventana.tabla_validacion = _agregar_pestana_validacion(notebook, poi_dir)
+    _agregar_pestana_editar_contenido(notebook, poi_dir, ventana)
+    _agregar_pestana_editar_entidades(notebook, poi_dir, ventana)
     ventana.tabla_historial = _agregar_pestana_historial(notebook, carpeta_research)
 
     _agregar_barra_ubiguia(parent, ventana, poi_dir)
@@ -815,6 +824,22 @@ def _agregar_pestana_solo_lectura(notebook, titulo, ruta):
     return texto
 
 
+def _refrescar_texto_poi_package(texto, poi_dir):
+    """Repuebla el widget de solo lectura con el `poi_package.json`
+    actual -- usado tanto al abrir la ventana como después de guardar
+    una edición manual (Bloque D) para que esta pestaña no quede
+    mostrando una versión vieja."""
+    paquete = adaptador_poi.leer_poi_package(poi_dir)
+    contenido = (
+        "(Esta investigación todavía no produjo poi_package.json.)"
+        if paquete is None else json.dumps(paquete, ensure_ascii=False, indent=2)
+    )
+    texto.config(state="normal")
+    texto.delete("1.0", "end")
+    texto.insert("1.0", contenido)
+    texto.config(state="disabled")
+
+
 def _agregar_pestana_poi_package(notebook, poi_dir):
     """Pestaña de solo lectura con `poi_package.json` formateado
     (M7.2A sección 19: "ver resultado ... abrir/revisar package").
@@ -825,16 +850,27 @@ def _agregar_pestana_poi_package(notebook, poi_dir):
 
     texto = ScrolledText(pestana, wrap="word", font=("Consolas", 9))
     texto.pack(fill="both", expand=True, padx=8, pady=8)
+    _refrescar_texto_poi_package(texto, poi_dir)
+    return texto
 
+
+def _refrescar_tabla_validacion(tabla, poi_dir):
+    """Repuebla la tabla de validación con el resultado actual --
+    mismo motivo que `_refrescar_texto_poi_package`."""
+    if tabla is None:
+        return
+    for fila in tabla.get_children():
+        tabla.delete(fila)
     paquete = adaptador_poi.leer_poi_package(poi_dir)
     if paquete is None:
-        contenido = "(Esta investigación todavía no produjo poi_package.json.)"
-    else:
-        contenido = json.dumps(paquete, ensure_ascii=False, indent=2)
-
-    texto.insert("1.0", contenido)
-    texto.config(state="disabled")
-    return texto
+        return
+    problemas = validar_poi_package(paquete)
+    if not problemas:
+        tabla.insert("", "end", values=("OK", "", "", "", "Sin errores ni advertencias detectados localmente."))
+    for problema in problemas:
+        tabla.insert("", "end", values=(
+            problema.nivel, problema.coleccion, problema.codigo or "", problema.campo, problema.mensaje,
+        ))
 
 
 def _agregar_pestana_validacion(notebook, poi_dir):
@@ -851,8 +887,6 @@ def _agregar_pestana_validacion(notebook, poi_dir):
         )
         return None
 
-    problemas = validar_poi_package(paquete)
-
     columnas = ("nivel", "coleccion", "codigo", "campo", "mensaje")
     encabezados = {
         "nivel": "Nivel", "coleccion": "Colección", "codigo": "Código", "campo": "Campo", "mensaje": "Mensaje",
@@ -864,18 +898,357 @@ def _agregar_pestana_validacion(notebook, poi_dir):
         tabla.heading(columna, text=encabezados[columna])
         tabla.column(columna, width=anchos[columna], anchor="w")
 
-    if not problemas:
-        tabla.insert("", "end", values=("OK", "", "", "", "Sin errores ni advertencias detectados localmente."))
-    for problema in problemas:
-        tabla.insert("", "end", values=(
-            problema.nivel, problema.coleccion, problema.codigo or "", problema.campo, problema.mensaje,
-        ))
-
     scroll = ttk.Scrollbar(pestana, orient="vertical", command=tabla.yview)
     tabla.configure(yscrollcommand=scroll.set)
     tabla.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
     scroll.pack(side="right", fill="y", pady=8)
+
+    _refrescar_tabla_validacion(tabla, poi_dir)
     return tabla
+
+
+def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
+    """Bloque D del cierre de producción (sección 1.2/D1 del plan de
+    cierre): edición manual de `titulo`/`texto` de los `CONTENIDO`
+    (`PRINCIPAL`/`SABER_MAS`) ya ensamblados -- sin volver a llamar a
+    Anthropic. Nunca toca otras colecciones ni referencias (ver
+    `ediciones_manuales.aplicar_edicion_contenido`).
+
+    Tras guardar, refresca las pestañas "POI_PACKAGE" y "Validación"
+    de la misma ventana (`ventana.texto_poi_package`/
+    `ventana.tabla_validacion`) para que no queden mostrando una
+    versión vieja."""
+    pestana = ttk.Frame(notebook, padding=8)
+    notebook.add(pestana, text="Editar contenido")
+
+    contenidos = ediciones_manuales.listar_contenidos_editables(poi_dir)
+    if not contenidos:
+        mensaje = (
+            "(Esta investigación todavía no produjo poi_package.json.)"
+            if adaptador_poi.leer_poi_package(poi_dir) is None
+            else "(Este poi_package.json todavía no tiene ningún CONTENIDO para editar.)"
+        )
+        ttk.Label(pestana, text=mensaje).pack(anchor="w")
+        return
+
+    izquierda = ttk.Frame(pestana)
+    izquierda.pack(side="left", fill="y")
+    ttk.Label(izquierda, text="Contenidos:").pack(anchor="w")
+    lista = tk.Listbox(izquierda, width=36, height=18, exportselection=False)
+    lista.pack(fill="y", expand=True)
+
+    derecha = ttk.Frame(pestana, padding=(12, 0, 0, 0))
+    derecha.pack(side="left", fill="both", expand=True)
+
+    info_var = tk.StringVar()
+    ttk.Label(derecha, textvariable=info_var, foreground="#555").pack(anchor="w")
+
+    ttk.Label(derecha, text="Título (opcional):").pack(anchor="w", pady=(8, 0))
+    titulo_var = tk.StringVar()
+    ttk.Entry(derecha, textvariable=titulo_var, width=60).pack(anchor="w")
+
+    ttk.Label(derecha, text="Texto:").pack(anchor="w", pady=(8, 0))
+    texto_widget = ScrolledText(derecha, wrap="word", height=10, font=("Arial", 10))
+    texto_widget.pack(fill="both", expand=True)
+
+    aviso_var = tk.StringVar()
+    ttk.Label(derecha, textvariable=aviso_var, foreground="#a00", wraplength=440, justify="left").pack(
+        anchor="w", pady=(8, 0)
+    )
+
+    estado = {"contenidos": contenidos, "codigo_actual": None}
+
+    def _texto_de(c: dict) -> str:
+        audios = f" · audios: {', '.join(c['audios'])}" if c["audios"] else ""
+        marca = "⚠ " if c["tiene_aviso_audio"] else ""
+        return f"{marca}{c['codigo']} ({c['tipo']}){audios}"
+
+    def _refrescar_lista(seleccionar_codigo: str | None = None):
+        lista.delete(0, tk.END)
+        for c in estado["contenidos"]:
+            lista.insert(tk.END, _texto_de(c))
+        if seleccionar_codigo:
+            for indice, c in enumerate(estado["contenidos"]):
+                if c["codigo"] == seleccionar_codigo:
+                    lista.selection_set(indice)
+                    lista.activate(indice)
+                    _cargar(indice)
+                    break
+
+    def _cargar(indice: int):
+        c = estado["contenidos"][indice]
+        estado["codigo_actual"] = c["codigo"]
+        info_var.set(f"{c['codigo']} — {c['tipo']} — entidad: {c['entidad_ref']}")
+        titulo_var.set(c["titulo"])
+        texto_widget.delete("1.0", "end")
+        texto_widget.insert("1.0", c["texto"])
+        if c["tiene_aviso_audio"]:
+            aviso_var.set(
+                "⚠ Este contenido tiene un audio asociado que puede haber quedado desactualizado "
+                "por una edición de texto anterior. Revisar/regrabar el audio; nunca se borra ni se "
+                "regenera automáticamente."
+            )
+        elif c["audios"]:
+            aviso_var.set(f"Audio(s) asociado(s): {', '.join(c['audios'])}. Si editás el texto, quedará marcado para revisión.")
+        else:
+            aviso_var.set("")
+
+    def seleccionar_por_codigo(codigo: str):
+        """Selecciona y carga un contenido por `codigo` -- expuesto en
+        `ventana.seleccionar_contenido_editar` para pruebas
+        automatizadas (evita depender de `event_generate`, que no
+        dispara `<<ListboxSelect>>` de forma confiable en una ventana
+        `withdraw()`eada sin mainloop corriendo)."""
+        for indice, c in enumerate(estado["contenidos"]):
+            if c["codigo"] == codigo:
+                lista.selection_clear(0, tk.END)
+                lista.selection_set(indice)
+                lista.activate(indice)
+                _cargar(indice)
+                return
+        raise ValueError(f"No existe ningún contenido con codigo={codigo!r} en la lista.")
+
+    def _on_select(event=None):
+        seleccion = lista.curselection()
+        if seleccion:
+            _cargar(seleccion[0])
+
+    lista.bind("<<ListboxSelect>>", _on_select)
+
+    def guardar():
+        if estado["codigo_actual"] is None:
+            messagebox.showwarning("Atención", "Seleccioná un contenido de la lista.")
+            return
+        nuevo_texto = texto_widget.get("1.0", "end-1c")
+        if not nuevo_texto.strip():
+            messagebox.showwarning("Atención", "El texto no puede quedar vacío.")
+            return
+        try:
+            resultado = ediciones_manuales.aplicar_edicion_contenido(
+                poi_dir, estado["codigo_actual"], titulo=titulo_var.get(), texto=nuevo_texto,
+            )
+        except ediciones_manuales.ErrorEdicionManual as exc:
+            messagebox.showerror("Error", str(exc))
+            return
+
+        estado["contenidos"] = ediciones_manuales.listar_contenidos_editables(poi_dir)
+        _refrescar_lista(seleccionar_codigo=estado["codigo_actual"])
+        _refrescar_texto_poi_package(ventana.texto_poi_package, poi_dir)
+        _refrescar_tabla_validacion(ventana.tabla_validacion, poi_dir)
+
+        if resultado["audios_afectados"]:
+            messagebox.showwarning(
+                "Guardado -- revisar audio",
+                "Cambios guardados. El texto cambió y tiene audio asociado "
+                f"({', '.join(resultado['audios_afectados'])}): puede haber quedado desactualizado. "
+                "No se borró ni se regeneró ningún archivo -- revisá si hace falta regrabarlo.",
+            )
+        else:
+            messagebox.showinfo("Listo", "Cambios guardados correctamente.")
+
+    def marcar_audio_revisado():
+        if estado["codigo_actual"] is None:
+            return
+        c = next((x for x in estado["contenidos"] if x["codigo"] == estado["codigo_actual"]), None)
+        if not c or not c["audios"]:
+            messagebox.showinfo("Atención", "Este contenido no tiene audio asociado.")
+            return
+        for codigo_audio in c["audios"]:
+            ediciones_manuales.marcar_audio_revisado(poi_dir, codigo_audio)
+        estado["contenidos"] = ediciones_manuales.listar_contenidos_editables(poi_dir)
+        _refrescar_lista(seleccionar_codigo=estado["codigo_actual"])
+
+    botones = ttk.Frame(derecha)
+    botones.pack(fill="x", pady=(8, 0))
+    ventana.btn_guardar_contenido = ttk.Button(botones, text="Guardar cambios", command=guardar)
+    ventana.btn_guardar_contenido.pack(side="left", padx=3)
+    ventana.btn_marcar_audio_revisado = ttk.Button(
+        botones, text="Marcar audio como revisado", command=marcar_audio_revisado
+    )
+    ventana.btn_marcar_audio_revisado.pack(side="left", padx=3)
+
+    # Expuestos para pruebas automatizadas (mismo criterio que
+    # `ventana.texto_poi_package`/`ventana.tabla_validacion`).
+    ventana.lista_editar_contenido = lista
+    ventana.titulo_editar_contenido_var = titulo_var
+    ventana.texto_editar_contenido = texto_widget
+    ventana.seleccionar_contenido_editar = seleccionar_por_codigo
+
+    _refrescar_lista(seleccionar_codigo=contenidos[0]["codigo"])
+
+
+_ETIQUETAS_COLECCION_ENTIDAD = {"obras": "Obras", "elementos": "Elementos", "personas": "Personas"}
+
+
+def _agregar_pestana_editar_entidades(notebook, poi_dir, ventana):
+    """D2 del Bloque D (cierre de producción): edición de
+    `nombre`/`observable`/`nombre_alternativo`/`resumen_identificacion`
+    de `obras`/`elementos`/`personas` ya ensambladas -- mismo criterio
+    que "Editar contenido" (nunca códigos ni referencias, ver
+    `ediciones_manuales.CAMPOS_EDITABLES_POR_COLECCION`). Priorizadas
+    estas tres colecciones porque son las más relevantes para el
+    futuro piloto Recoleta (sección D2 del plan de cierre) -- no
+    incluye `subelementos`/`simbolos`/`relaciones` en esta vuelta."""
+    pestana = ttk.Frame(notebook, padding=8)
+    notebook.add(pestana, text="Editar entidades")
+
+    colecciones_disponibles = [
+        c for c in ("obras", "elementos", "personas")
+        if ediciones_manuales.listar_entidades_editables(poi_dir, c)
+    ]
+    if not colecciones_disponibles:
+        ttk.Label(
+            pestana,
+            text="(Este poi_package.json no tiene obras, elementos ni personas para editar.)",
+        ).pack(anchor="w")
+        return
+
+    arriba = ttk.Frame(pestana)
+    arriba.pack(fill="x", pady=(0, 8))
+    ttk.Label(arriba, text="Colección:").pack(side="left")
+    coleccion_var = tk.StringVar(value=colecciones_disponibles[0])
+    for c in colecciones_disponibles:
+        ttk.Radiobutton(
+            arriba, text=_ETIQUETAS_COLECCION_ENTIDAD[c], value=c, variable=coleccion_var,
+            command=lambda: _cambiar_coleccion(),
+        ).pack(side="left", padx=(8, 0))
+
+    cuerpo = ttk.Frame(pestana)
+    cuerpo.pack(fill="both", expand=True)
+
+    izquierda = ttk.Frame(cuerpo)
+    izquierda.pack(side="left", fill="y")
+    ttk.Label(izquierda, text="Elementos:").pack(anchor="w")
+    lista = tk.Listbox(izquierda, width=36, height=18, exportselection=False)
+    lista.pack(fill="y", expand=True)
+
+    derecha = ttk.Frame(cuerpo, padding=(12, 0, 0, 0))
+    derecha.pack(side="left", fill="both", expand=True)
+
+    codigo_var = tk.StringVar()
+    ttk.Label(derecha, textvariable=codigo_var, foreground="#555").pack(anchor="w")
+
+    nombre_var = tk.StringVar()
+    ttk.Label(derecha, text="Nombre:").pack(anchor="w", pady=(8, 0))
+    ttk.Entry(derecha, textvariable=nombre_var, width=55).pack(anchor="w")
+
+    observable_var = tk.BooleanVar()
+    chk_observable = ttk.Checkbutton(derecha, text="Observable", variable=observable_var)
+
+    alternativo_var = tk.StringVar()
+    lbl_alternativo = ttk.Label(derecha, text="Nombre alternativo:")
+    entry_alternativo = ttk.Entry(derecha, textvariable=alternativo_var, width=55)
+
+    lbl_resumen = ttk.Label(derecha, text="Resumen de identificación:")
+    resumen_widget = ScrolledText(derecha, wrap="word", height=6, font=("Arial", 10))
+
+    estado = {"entidades": [], "codigo_actual": None}
+
+    def _campos_visibles():
+        chk_observable.pack_forget()
+        lbl_alternativo.pack_forget()
+        entry_alternativo.pack_forget()
+        lbl_resumen.pack_forget()
+        resumen_widget.pack_forget()
+        if coleccion_var.get() == "elementos":
+            chk_observable.pack(anchor="w", pady=(8, 0))
+        elif coleccion_var.get() == "personas":
+            lbl_alternativo.pack(anchor="w", pady=(8, 0))
+            entry_alternativo.pack(anchor="w")
+            lbl_resumen.pack(anchor="w", pady=(8, 0))
+            resumen_widget.pack(fill="both", expand=True)
+
+    def _refrescar_lista(seleccionar_codigo: str | None = None):
+        estado["entidades"] = ediciones_manuales.listar_entidades_editables(poi_dir, coleccion_var.get())
+        lista.delete(0, tk.END)
+        for e in estado["entidades"]:
+            lista.insert(tk.END, f"{e['codigo']} — {e.get('nombre', '')}")
+        if seleccionar_codigo:
+            for indice, e in enumerate(estado["entidades"]):
+                if e["codigo"] == seleccionar_codigo:
+                    lista.selection_set(indice)
+                    lista.activate(indice)
+                    _cargar(indice)
+                    return
+        if estado["entidades"]:
+            lista.selection_set(0)
+            lista.activate(0)
+            _cargar(0)
+        else:
+            estado["codigo_actual"] = None
+            codigo_var.set("")
+
+    def _cargar(indice: int):
+        e = estado["entidades"][indice]
+        estado["codigo_actual"] = e["codigo"]
+        codigo_var.set(f"{e['codigo']} ({_ETIQUETAS_COLECCION_ENTIDAD[coleccion_var.get()]})")
+        nombre_var.set(e.get("nombre", ""))
+        if coleccion_var.get() == "elementos":
+            observable_var.set(bool(e.get("observable")))
+        elif coleccion_var.get() == "personas":
+            alternativo_var.set(e.get("nombre_alternativo") or "")
+            resumen_widget.delete("1.0", "end")
+            resumen_widget.insert("1.0", e.get("resumen_identificacion") or "")
+
+    def seleccionar_por_codigo(codigo: str):
+        """Expuesto para pruebas automatizadas (mismo motivo que
+        `seleccionar_contenido_editar` en la pestaña de contenido)."""
+        for indice, e in enumerate(estado["entidades"]):
+            if e["codigo"] == codigo:
+                lista.selection_clear(0, tk.END)
+                lista.selection_set(indice)
+                lista.activate(indice)
+                _cargar(indice)
+                return
+        raise ValueError(f"No existe ningún elemento con codigo={codigo!r} en la lista actual.")
+
+    def _on_select(event=None):
+        seleccion = lista.curselection()
+        if seleccion:
+            _cargar(seleccion[0])
+
+    lista.bind("<<ListboxSelect>>", _on_select)
+
+    def _cambiar_coleccion():
+        _campos_visibles()
+        _refrescar_lista()
+
+    def guardar():
+        if estado["codigo_actual"] is None:
+            messagebox.showwarning("Atención", "Seleccioná un elemento de la lista.")
+            return
+        campos = {"nombre": nombre_var.get()}
+        if coleccion_var.get() == "elementos":
+            campos["observable"] = observable_var.get()
+        elif coleccion_var.get() == "personas":
+            campos["nombre_alternativo"] = alternativo_var.get()
+            campos["resumen_identificacion"] = resumen_widget.get("1.0", "end-1c")
+        try:
+            ediciones_manuales.aplicar_edicion_entidad(poi_dir, coleccion_var.get(), estado["codigo_actual"], **campos)
+        except ediciones_manuales.ErrorEdicionManual as exc:
+            messagebox.showerror("Error", str(exc))
+            return
+
+        _refrescar_lista(seleccionar_codigo=estado["codigo_actual"])
+        _refrescar_texto_poi_package(ventana.texto_poi_package, poi_dir)
+        _refrescar_tabla_validacion(ventana.tabla_validacion, poi_dir)
+        messagebox.showinfo("Listo", "Cambios guardados correctamente.")
+
+    ttk.Button(derecha, text="Guardar cambios", command=guardar).pack(anchor="w", pady=(12, 0))
+
+    # Expuestos para pruebas automatizadas.
+    ventana.coleccion_editar_entidad_var = coleccion_var
+    ventana.lista_editar_entidad = lista
+    ventana.nombre_editar_entidad_var = nombre_var
+    ventana.observable_editar_entidad_var = observable_var
+    ventana.alternativo_editar_entidad_var = alternativo_var
+    ventana.resumen_editar_entidad = resumen_widget
+    ventana.seleccionar_entidad_editar = seleccionar_por_codigo
+    ventana.cambiar_coleccion_editar_entidad = lambda c: (coleccion_var.set(c), _cambiar_coleccion())
+    ventana.guardar_editar_entidad = guardar
+
+    _campos_visibles()
+    _refrescar_lista()
 
 
 def _agregar_pestana_historial(notebook, carpeta_research):

@@ -357,15 +357,18 @@ class PruebasVentanaRevision(unittest.TestCase):
     def test_boton_habilitado_con_investigacion_existente(self):
         self.assertEqual(str(self.editor.btn_revisar_investigacion["state"]), "normal")
 
-    def test_apertura_de_ventana_con_seis_pestanas(self):
+    def test_apertura_de_ventana_con_ocho_pestanas(self):
         self.editor.revisar_investigacion_seleccionada()
         self.addCleanup(self.editor.ventana_revision.destroy)
         ventana = self.editor.ventana_revision
         self.assertEqual(ventana.title(), "Investigación del POI")
         textos_pestanas = [ventana.notebook.tab(pestana, "text") for pestana in ventana.notebook.tabs()]
         # M7.2A: se agregaron las pestañas "POI_PACKAGE" y "Validación".
+        # Bloque D del cierre de producción: se agregaron "Editar contenido"
+        # y "Editar entidades".
         self.assertEqual(
-            textos_pestanas, ["Resumen", "Borrador", "Fuentes", "POI_PACKAGE", "Validación", "Historial"]
+            textos_pestanas,
+            ["Resumen", "Borrador", "Fuentes", "POI_PACKAGE", "Validación", "Editar contenido", "Editar entidades", "Historial"],
         )
 
     def test_pestana_poi_package_muestra_json_formateado(self):
@@ -450,7 +453,7 @@ class PruebasVentanaRevision(unittest.TestCase):
         # El resto de la ventana se construyó igual, sin excepciones.
         self.assertEqual(
             [self.editor.ventana_revision.notebook.tab(p, "text") for p in self.editor.ventana_revision.notebook.tabs()],
-            ["Resumen", "Borrador", "Fuentes", "POI_PACKAGE", "Validación", "Historial"],
+            ["Resumen", "Borrador", "Fuentes", "POI_PACKAGE", "Validación", "Editar contenido", "Editar entidades", "Historial"],
         )
 
     def test_funciona_sin_internet_ni_credenciales(self):
@@ -459,6 +462,249 @@ class PruebasVentanaRevision(unittest.TestCase):
         self.addCleanup(self.editor.ventana_revision.destroy)
         self.assertIsNotNone(self.editor.ventana_revision.resumen_datos)
         self.assertEqual(self.editor.ventana_revision.resumen_datos["state"], estados.EN_REVISION)
+
+
+def _paquete_con_contenido_y_audio() -> dict:
+    """Package mínimo con 1 CONTENIDO (con audio asociado) y 1 sin
+    audio, para la pestaña "Editar contenido" (Bloque D)."""
+    return {
+        "schema_version": "1.0",
+        "package": {"source_type": "EDITOR", "actor": "test", "generated_at": None},
+        "poi": {"codigo": "poi-ui-001", "tipo": "PARQUE", "nombre": "POI de Prueba UI"},
+        "obras": [], "elementos": [], "subelementos": [], "personas": [],
+        "historias": [], "acontecimientos": [], "simbolos": [], "relaciones": [],
+        "fuentes": [], "evidencias": [], "afirmaciones": [], "discrepancias": [],
+        "contenidos": [
+            {
+                "codigo": "cont-principal", "entidad_ref": "poi-ui-001", "tipo": "PRINCIPAL",
+                "titulo": None, "texto": {"es": "Texto principal original."}, "orden": 0,
+                "afirmaciones_ref": [],
+            },
+            {
+                "codigo": "cont-saber-mas", "entidad_ref": "poi-ui-001", "tipo": "SABER_MAS",
+                "titulo": {"es": "Saber más"}, "texto": {"es": "Texto saber más original."},
+                "orden": 1, "afirmaciones_ref": [],
+            },
+        ],
+        "imagenes": [], "zonas_imagen": [], "juegos_observacion": [],
+        "audios": [{
+            "codigo": "audio-principal-es", "contenido_ref": "cont-principal", "idioma": "es",
+            "tipo_audio": "GENERAL", "orden": 0, "archivo": "/uploads/poi-audios/x.mp3",
+            "duracion_seg": 30, "mime": "audio/mpeg", "origen": "HUMANO",
+        }],
+    }
+
+
+class PruebasEditarContenido(unittest.TestCase):
+    """Bloque D del cierre de producción: pestaña "Editar contenido" de
+    la ventana de revisión, de punta a punta a través de los widgets
+    reales (no solo el módulo `ediciones_manuales` -- eso ya tiene su
+    propia suite, `test_ediciones_manuales.py`)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._raiz = tk.Tk()
+        cls._raiz.withdraw()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._raiz.destroy()
+        gc.collect()
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.poi_dir = _crear_poi_de_prueba(Path(self._tmp.name))
+        carpeta_research = adaptador_poi.ruta_research(self.poi_dir)
+        carpeta_research.mkdir(parents=True, exist_ok=True)
+        # `revisar_investigacion_seleccionada()` exige research.json
+        # (ver estados.NOMBRE_ARCHIVO_ESTADO) antes de abrir la
+        # ventana -- sin esto muestra un messagebox.showwarning() real
+        # que bloquea la prueba esperando un clic que nunca llega.
+        estados.crear_estado_inicial(carpeta_research, "POI", "poi-ui-001", "editor", "manual")
+        adaptador_poi.escribir_poi_package(self.poi_dir, _paquete_con_contenido_y_audio())
+        self.editor = EditorFalso(self._raiz, self.poi_dir)
+        self.addCleanup(self.editor.destroy)
+        self.editor.seleccionar_poi_de_prueba()
+        self.editor.update_status()
+        self.editor.revisar_investigacion_seleccionada()
+        self.addCleanup(self.editor.ventana_revision.destroy)
+        self.ventana = self.editor.ventana_revision
+
+    def _seleccionar(self, codigo: str):
+        self.ventana.seleccionar_contenido_editar(codigo)
+
+    def test_lista_muestra_los_dos_contenidos(self):
+        self.assertEqual(self.ventana.lista_editar_contenido.size(), 2)
+
+    def test_seleccionar_carga_titulo_y_texto(self):
+        self._seleccionar("cont-saber-mas")
+        self.assertEqual(self.ventana.titulo_editar_contenido_var.get(), "Saber más")
+        self.assertEqual(self.ventana.texto_editar_contenido.get("1.0", "end-1c"), "Texto saber más original.")
+
+    def test_guardar_texto_editado_se_persiste(self):
+        self._seleccionar("cont-saber-mas")
+        self.ventana.texto_editar_contenido.delete("1.0", "end")
+        self.ventana.texto_editar_contenido.insert("1.0", "Texto corregido desde la UI.")
+        with mock.patch("ui_investigacion.messagebox.showinfo") as mock_showinfo:
+            self.ventana.btn_guardar_contenido.invoke()
+
+        mock_showinfo.assert_called_once()
+        paquete = adaptador_poi.leer_poi_package(self.poi_dir)
+        contenido = next(c for c in paquete["contenidos"] if c["codigo"] == "cont-saber-mas")
+        self.assertEqual(contenido["texto"]["es"], "Texto corregido desde la UI.")
+
+    def test_guardar_refresca_la_pestana_poi_package(self):
+        self._seleccionar("cont-principal")
+        self.ventana.texto_editar_contenido.delete("1.0", "end")
+        self.ventana.texto_editar_contenido.insert("1.0", "Texto principal corregido.")
+        with mock.patch("ui_investigacion.messagebox.showwarning"):
+            self.ventana.btn_guardar_contenido.invoke()
+
+        contenido_pestana = self.ventana.texto_poi_package.get("1.0", "end-1c")
+        self.assertIn("Texto principal corregido.", contenido_pestana)
+
+    def test_editar_texto_con_audio_asociado_muestra_advertencia(self):
+        self._seleccionar("cont-principal")  # tiene audio-principal-es
+        self.ventana.texto_editar_contenido.delete("1.0", "end")
+        self.ventana.texto_editar_contenido.insert("1.0", "Texto principal corregido, distinto.")
+        with mock.patch("ui_investigacion.messagebox.showwarning") as mock_showwarning:
+            self.ventana.btn_guardar_contenido.invoke()
+
+        mock_showwarning.assert_called_once()
+        self.assertIn("audio-principal-es", mock_showwarning.call_args[0][1])
+
+    def test_editar_texto_sin_audio_no_muestra_advertencia_de_audio(self):
+        self._seleccionar("cont-saber-mas")  # sin audio
+        self.ventana.texto_editar_contenido.delete("1.0", "end")
+        self.ventana.texto_editar_contenido.insert("1.0", "Texto distinto, sin audio asociado.")
+        with mock.patch("ui_investigacion.messagebox.showwarning") as mock_showwarning, \
+             mock.patch("ui_investigacion.messagebox.showinfo") as mock_showinfo:
+            self.ventana.btn_guardar_contenido.invoke()
+
+        mock_showwarning.assert_not_called()
+        mock_showinfo.assert_called_once()
+
+    def test_guardar_texto_vacio_no_persiste_y_avisa(self):
+        self._seleccionar("cont-saber-mas")
+        self.ventana.texto_editar_contenido.delete("1.0", "end")
+        with mock.patch("ui_investigacion.messagebox.showwarning") as mock_showwarning:
+            self.ventana.btn_guardar_contenido.invoke()
+
+        mock_showwarning.assert_called_once()
+        paquete = adaptador_poi.leer_poi_package(self.poi_dir)
+        contenido = next(c for c in paquete["contenidos"] if c["codigo"] == "cont-saber-mas")
+        self.assertEqual(contenido["texto"]["es"], "Texto saber más original.")
+
+    def test_marcar_audio_revisado_limpia_la_advertencia_en_la_lista(self):
+        self._seleccionar("cont-principal")
+        self.ventana.texto_editar_contenido.delete("1.0", "end")
+        self.ventana.texto_editar_contenido.insert("1.0", "Texto principal corregido, distinto.")
+        with mock.patch("ui_investigacion.messagebox.showwarning"):
+            self.ventana.btn_guardar_contenido.invoke()
+        self._seleccionar("cont-principal")
+        self.assertTrue(self.ventana.lista_editar_contenido.get(
+            self.ventana.lista_editar_contenido.curselection()[0]
+        ).startswith("⚠"))
+
+        self.ventana.btn_marcar_audio_revisado.invoke()
+        self._seleccionar("cont-principal")
+        self.assertFalse(self.ventana.lista_editar_contenido.get(
+            self.ventana.lista_editar_contenido.curselection()[0]
+        ).startswith("⚠"))
+
+
+def _paquete_con_entidades_editables() -> dict:
+    """Package mínimo con obras/elementos/personas, para la pestaña
+    "Editar entidades" (D2 del Bloque D)."""
+    paquete = _paquete_con_contenido_y_audio()
+    paquete["obras"] = [{"codigo": "obra-test", "poi_ref": "poi-ui-001", "tipo": "MONUMENTO", "nombre": "Obra original"}]
+    paquete["elementos"] = [{
+        "codigo": "elemento-test", "obra_ref": "obra-test", "tipo": "ESCULTURA",
+        "nombre": "Elemento original", "observable": True,
+    }]
+    paquete["personas"] = [{
+        "codigo": "persona-test", "nombre": "Persona Original",
+        "nombre_alternativo": "", "resumen_identificacion": "Resumen original.",
+    }]
+    return paquete
+
+
+class PruebasEditarEntidades(unittest.TestCase):
+    """D2 del Bloque D del cierre de producción: pestaña "Editar
+    entidades" de punta a punta a través de los widgets reales."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._raiz = tk.Tk()
+        cls._raiz.withdraw()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._raiz.destroy()
+        gc.collect()
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.poi_dir = _crear_poi_de_prueba(Path(self._tmp.name))
+        carpeta_research = adaptador_poi.ruta_research(self.poi_dir)
+        carpeta_research.mkdir(parents=True, exist_ok=True)
+        estados.crear_estado_inicial(carpeta_research, "POI", "poi-ui-001", "editor", "manual")
+        adaptador_poi.escribir_poi_package(self.poi_dir, _paquete_con_entidades_editables())
+        self.editor = EditorFalso(self._raiz, self.poi_dir)
+        self.addCleanup(self.editor.destroy)
+        self.editor.seleccionar_poi_de_prueba()
+        self.editor.update_status()
+        self.editor.revisar_investigacion_seleccionada()
+        self.addCleanup(self.editor.ventana_revision.destroy)
+        self.ventana = self.editor.ventana_revision
+
+    def test_coleccion_inicial_es_obras_con_un_elemento(self):
+        self.assertEqual(self.ventana.coleccion_editar_entidad_var.get(), "obras")
+        self.assertEqual(self.ventana.lista_editar_entidad.size(), 1)
+        self.assertEqual(self.ventana.nombre_editar_entidad_var.get(), "Obra original")
+
+    def test_cambiar_a_elementos_carga_observable(self):
+        self.ventana.cambiar_coleccion_editar_entidad("elementos")
+        self.assertEqual(self.ventana.nombre_editar_entidad_var.get(), "Elemento original")
+        self.assertTrue(self.ventana.observable_editar_entidad_var.get())
+
+    def test_cambiar_a_personas_carga_alternativo_y_resumen(self):
+        self.ventana.cambiar_coleccion_editar_entidad("personas")
+        self.assertEqual(self.ventana.nombre_editar_entidad_var.get(), "Persona Original")
+        self.assertEqual(self.ventana.resumen_editar_entidad.get("1.0", "end-1c"), "Resumen original.")
+
+    def test_guardar_nombre_de_obra_se_persiste(self):
+        self.ventana.seleccionar_entidad_editar("obra-test")
+        self.ventana.nombre_editar_entidad_var.set("Obra corregida desde la UI")
+        with mock.patch("ui_investigacion.messagebox.showinfo") as mock_showinfo:
+            self.ventana.guardar_editar_entidad()
+        mock_showinfo.assert_called_once()
+        paquete = adaptador_poi.leer_poi_package(self.poi_dir)
+        self.assertEqual(paquete["obras"][0]["nombre"], "Obra corregida desde la UI")
+
+    def test_guardar_observable_de_elemento(self):
+        self.ventana.cambiar_coleccion_editar_entidad("elementos")
+        self.ventana.observable_editar_entidad_var.set(False)
+        with mock.patch("ui_investigacion.messagebox.showinfo"):
+            self.ventana.guardar_editar_entidad()
+        paquete = adaptador_poi.leer_poi_package(self.poi_dir)
+        self.assertFalse(paquete["elementos"][0]["observable"])
+
+    def test_nombre_vacio_muestra_error_y_no_persiste(self):
+        self.ventana.nombre_editar_entidad_var.set("   ")
+        with mock.patch("ui_investigacion.messagebox.showerror") as mock_showerror:
+            self.ventana.guardar_editar_entidad()
+        mock_showerror.assert_called_once()
+        paquete = adaptador_poi.leer_poi_package(self.poi_dir)
+        self.assertEqual(paquete["obras"][0]["nombre"], "Obra original")
+
+    def test_guardar_refresca_pestana_poi_package(self):
+        self.ventana.nombre_editar_entidad_var.set("Obra refrescada")
+        with mock.patch("ui_investigacion.messagebox.showinfo"):
+            self.ventana.guardar_editar_entidad()
+        self.assertIn("Obra refrescada", self.ventana.texto_poi_package.get("1.0", "end-1c"))
 
 
 class PruebasIntegracionUbiguia(unittest.TestCase):
