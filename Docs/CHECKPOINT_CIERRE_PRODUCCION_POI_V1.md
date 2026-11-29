@@ -186,3 +186,73 @@ Ver commit `feat(editor): gestion de imagenes REMOTE_URL en POI_PACKAGE (Bloque 
 ### Próximo paso
 
 Bloque C — exportador de entrega POI v1.0.
+
+## Bloque C — exportador de entrega POI v1.0
+
+**Estado:** COMPLETADO Y PROBADO (prioritario, ver plan de cierre).
+
+### Archivos nuevos
+
+- `tools/exportar_entrega.py`: `exportar_poi(poi_dir, destino_raiz,
+  generar_zip=True, forzar=False)` -- genera
+  `<destino>/<poi_codigo>/{poi_packages/,audios/,imagenes/,
+  MANIFEST.json,README.md,ATRIBUCIONES.md}` + `<destino>/<poi_codigo>.zip`,
+  mismo formato que `UBIGUIA/delivery/recorrido_02/` (verificado por
+  smoke test manual contra los 3 paquetes reales de Octavio -- ver
+  abajo). No incluye `recorrido.json` (alcance explícitamente excluido:
+  un recorrido es una entidad distinta). No reutiliza `zip_export.py`
+  (confirmado incompatible en el plan de cierre, sección 1.7) más allá
+  del patrón general `ZipFile(..., ZIP_DEFLATED)`.
+  - Corre `validador.validar_poi_package()` antes de exportar.
+    Bloqueante: cualquier ERROR real salvo `asset.url` vacío (una
+    imagen incorporada localmente, sin URL remota todavía, es
+    exactamente el caso de uso de este exportador -- se degrada a
+    advertencia solo para esta decisión, sigue siendo ERROR en
+    "Validar en UBIGUIA").
+  - Resuelve el archivo físico real de cada audio/imagen leyendo el
+    manifiesto CRUDO (`archivo_local`, no la URL ya reescrita del
+    package) -- con protección contra path traversal
+    (`_resolver_archivo_local`, nunca sigue una ruta fuera de
+    `poi_dir`).
+  - Nunca sobrescribe un destino existente sin `--forzar`. Verifica el
+    ZIP con `testzip()` + presencia de cada archivo del manifiesto
+    antes de declarar éxito.
+  - CLI: `python tools/exportar_entrega.py "<poi_dir>" --destino
+    "<carpeta>" [--sin-zip] [--forzar]`.
+
+### Pruebas
+
+- `tests/test_exportar_entrega.py` (nuevo, 14 pruebas): exportación
+  completa (con/sin audio e imagen local), hashes del manifiesto
+  verificados contra los archivos reales, integridad del ZIP, POI
+  sencillo sin recursos opcionales, exclusión de `recorrido.json` y de
+  credenciales, conservación de los 20 campos del contrato, audio/
+  imagen sin archivo local = advertencia no bloqueante, path traversal
+  ignorado, bloqueo real (`LOCAL_UPLOAD`) sin escribir nada, protección
+  contra sobrescritura silenciosa.
+- **Smoke test manual contra los 3 paquetes reales de Octavio**
+  (`UBIGUIA/delivery/recorrido_02/poi_packages/{bosque,observatorio,
+  museo}.json`, sin ejecutar la suite automática): los tres exportan
+  sin error (incluyendo el Bosque, el más complejo: 9 obras, 11
+  elementos, 12 relaciones, 24 fuentes), con advertencias correctas y
+  esperadas (sin `archivo_local` en este smoke test, solo se tenía el
+  `poi_package.json` ya ensamblado) -- confirma que el exportador
+  soporta grafos de entidades reales, no solo fixtures sintéticos.
+- Regresión completa ejecutada una vez: **379/389 passed** (389 = 375
+  + 14 nuevas). Mismos 10 fallos preexistentes de siempre.
+
+### Resultado
+
+Un POI ya investigado por el Editor puede exportarse a una carpeta/ZIP
+reproducible sin editar nada a mano, con la misma estructura que la
+entrega ya validada de Octavio.
+
+### Commit
+
+Ver commit `feat(editor): exportador de entrega POI v1.0 (Bloque C)`.
+
+### Próximo paso
+
+Bloque D — edición manual de contenidos (D1: título/texto/PRINCIPAL/
+SABER_MAS). Bloques E/F (integración con backend aislado, pruebas
+visuales) y G (cierre/documentación) siguen pendientes.
