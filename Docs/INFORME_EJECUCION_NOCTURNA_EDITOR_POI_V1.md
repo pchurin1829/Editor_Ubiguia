@@ -124,8 +124,21 @@ documento no lo repite íntegro.
 
 ## 7. Commits y push
 
-Ver la sección final de este informe (se completa después de hacer el
-commit real -- no se declara antes de confirmarlo).
+| Commit | Bloque |
+|---|---|
+| `f39d0c4` | A — geodata/destino_ref |
+| `c7a1e15` | B — gestión de imágenes |
+| `2190b9a` | C — exportador de entrega |
+| `3d51e52` | D — edición manual |
+| `3f49927` | G — documentación de cierre (este informe incluido) |
+
+Push normal a `origin/main` (rama de desarrollo del Editor):
+`2505ab6..3f49927 main -> main`. **HEAD local y remoto coinciden**:
+`3f49927c6334ee2d211e5a35b84a363fd5c0237f`. Sin force push, sin merges
+con otras ramas.
+
+El Bloque E (integración real) no generó commit propio: es
+verificación contra un backend aislado, sin cambios de código.
 
 ## 8. Ubicación de los proyectos de prueba
 
