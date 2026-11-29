@@ -12,6 +12,18 @@ from repair import repair_city
 from zip_export import export_pois
 from constants import APP_NAME, APP_VERSION, POI_MASTER_FILE, SHARED_IMAGES_FOLDER, SHARED_VIDEOS_FOLDER, AUDIO_FOLDER
 from motor_investigacion.ubiguia_client import ErrorClienteUbiguia, ErrorConfiguracionUbiguia, crear_cliente_desde_env
+from motor_investigacion.entidades.poi import adaptador as adaptador_poi
+from motor_investigacion.poi_package import imagenes as imagenes_package
+
+try:
+    # Opcional: solo se usa para la previsualización en el gestor de
+    # imágenes POI v1.0 (Bloque B del cierre de producción). Si no
+    # está instalado, el gestor sigue funcionando -- simplemente sin
+    # previsualización, nunca se bloquea por esto.
+    from PIL import Image, ImageTk
+    _PIL_DISPONIBLE = True
+except ImportError:
+    _PIL_DISPONIBLE = False
 
 def poi_title(folder_name: str) -> str:
     return folder_name.split("-", 1)[1].strip() if "-" in folder_name else folder_name
@@ -124,6 +136,7 @@ class EditorUBIGUIA(tk.Tk):
         ttk.Button(group_content, text="Texto EN", command=lambda:self.edit_text("INGLES")).pack(side="left", padx=3, pady=4)
         ttk.Button(group_content, text="Texto PT", command=lambda:self.edit_text("PORTUGUES")).pack(side="left", padx=3, pady=4)
         ttk.Button(group_content, text="Imágenes", command=self.open_images).pack(side="left", padx=3, pady=4)
+        ttk.Button(group_content, text="Imágenes POI v1.0", command=self.manage_poi_images).pack(side="left", padx=3, pady=4)
         ttk.Button(group_content, text="Videos", command=self.open_videos).pack(side="left", padx=3, pady=4)
         ttk.Button(group_content, text="Audio ES", command=lambda:self.open_audio("ESPAÑOL")).pack(side="left", padx=3, pady=4)
         ttk.Button(group_content, text="Audio EN", command=lambda:self.open_audio("INGLES")).pack(side="left", padx=3, pady=4)
@@ -688,6 +701,265 @@ class EditorUBIGUIA(tk.Tk):
             folder = path / SHARED_IMAGES_FOLDER
             folder.mkdir(parents=True, exist_ok=True)
             open_folder(folder)
+
+    def _codigos_entidad_del_poi_package(self, path: Path) -> list[str]:
+        """Códigos de entidad conocidos (poi/obras/elementos/
+        subelementos/personas/simbolos/relaciones) del
+        `poi_package.json` ya ensamblado de este POI, para poblar el
+        combo de `entidad_ref` del gestor de imágenes. `[]` si todavía
+        no hay ningún `poi_package.json` (POI nuevo, sin investigar)."""
+        paquete = adaptador_poi.leer_poi_package(path)
+        if not paquete:
+            return []
+        codigos = [paquete["poi"]["codigo"]] if paquete.get("poi", {}).get("codigo") else []
+        for coleccion in ("obras", "elementos", "subelementos", "personas", "simbolos", "relaciones"):
+            codigos += [o["codigo"] for o in paquete.get(coleccion, []) if o.get("codigo")]
+        return codigos
+
+    def _copiar_imagen_local(self, origen: Path, carpeta_imagenes: Path) -> Path:
+        """Copia `origen` dentro de `carpeta_imagenes` (la carpeta
+        `imagenes/` ya existente del POI -- mismo almacenamiento que
+        usa el botón "Imágenes" legado). Nunca sobrescribe un destino
+        con contenido distinto: si el nombre ya existe con otro
+        contenido, agrega un sufijo numérico. Si el nombre ya existe
+        con el MISMO contenido, reutiliza el archivo existente (no
+        duplica)."""
+        import hashlib
+        import shutil
+
+        def _sha256(p: Path) -> str:
+            h = hashlib.sha256()
+            with open(p, "rb") as f:
+                for bloque in iter(lambda: f.read(65536), b""):
+                    h.update(bloque)
+            return h.hexdigest()
+
+        carpeta_imagenes.mkdir(parents=True, exist_ok=True)
+        nombre_base = "".join(c for c in origen.stem if c.isalnum() or c in "._- ") or "imagen"
+        sufijo = origen.suffix.lower()
+        destino = carpeta_imagenes / f"{nombre_base}{sufijo}"
+        contador = 1
+        while destino.exists() and _sha256(destino) != _sha256(origen):
+            contador += 1
+            destino = carpeta_imagenes / f"{nombre_base}_{contador}{sufijo}"
+        if not destino.exists():
+            shutil.copy2(origen, destino)
+        return destino
+
+    def manage_poi_images(self):
+        """Bloque B del cierre de producción (sección 1.4/4 del plan
+        de cierre): gestión mínima completa de `imagenes[]` -- incorporar
+        una imagen local, previsualizarla, asociarla a una entidad,
+        editar su metadata (autor/derechos/fuente/orden), eliminar la
+        asociación (nunca el archivo físico) y persistir en
+        `_research/imagenes.json` (lo mismo que exporta
+        `imagenes.cargar_imagenes()` al `poi_package.json`)."""
+        path = self.selected_path()
+        if not path:
+            return
+        if not _PIL_DISPONIBLE:
+            messagebox.showwarning(
+                "Atención",
+                "El paquete Pillow no está instalado -- el gestor funciona igual, "
+                "pero sin previsualización de la imagen seleccionada.",
+            )
+
+        win = tk.Toplevel(self)
+        win.title(f"Imágenes POI v1.0 — {path.name}")
+        win.geometry("760x520")
+        win.transient(self)
+
+        entradas = imagenes_package.leer_entradas_crudas(path)
+        codigos_entidad = self._codigos_entidad_del_poi_package(path)
+        preview_img = {"ref": None}  # evita que el GC se lleve la imagen de Tk
+
+        izquierda = ttk.Frame(win, padding=8)
+        izquierda.pack(side="left", fill="y")
+        ttk.Label(izquierda, text="Imágenes asociadas:").pack(anchor="w")
+        lista = tk.Listbox(izquierda, width=34, height=20, exportselection=False)
+        lista.pack(fill="y", expand=True)
+
+        derecha = ttk.Frame(win, padding=8)
+        derecha.pack(side="left", fill="both", expand=True)
+
+        preview_label = ttk.Label(derecha, text="(sin previsualización)", anchor="center")
+        preview_label.pack(fill="x", pady=(0, 8))
+
+        form = ttk.Frame(derecha)
+        form.pack(fill="x")
+
+        entidad_var = tk.StringVar()
+        descripcion_var = tk.StringVar()
+        alt_var = tk.StringVar()
+        autor_var = tk.StringVar()
+        derechos_var = tk.StringVar()
+        fuente_var = tk.StringVar()
+        url_var = tk.StringVar()
+        orden_var = tk.StringVar()
+        archivo_local_var = tk.StringVar(value="(ninguno -- solo URL remota)")
+
+        ttk.Label(form, text="Entidad (entidad_ref):").grid(row=0, column=0, sticky="w")
+        combo_entidad = ttk.Combobox(form, textvariable=entidad_var, values=codigos_entidad, width=40)
+        combo_entidad.grid(row=0, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="Descripción:").grid(row=1, column=0, sticky="w")
+        ttk.Entry(form, textvariable=descripcion_var, width=50).grid(row=1, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="Texto alternativo:").grid(row=2, column=0, sticky="w")
+        ttk.Entry(form, textvariable=alt_var, width=50).grid(row=2, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="Autor:").grid(row=3, column=0, sticky="w")
+        ttk.Entry(form, textvariable=autor_var, width=50).grid(row=3, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="Derechos / licencia:").grid(row=4, column=0, sticky="w")
+        ttk.Entry(form, textvariable=derechos_var, width=50).grid(row=4, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="Fuente (fuente_ref, opcional):").grid(row=5, column=0, sticky="w")
+        ttk.Entry(form, textvariable=fuente_var, width=50).grid(row=5, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="URL remota (publicable):").grid(row=6, column=0, sticky="w")
+        ttk.Entry(form, textvariable=url_var, width=50).grid(row=6, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="Orden:").grid(row=7, column=0, sticky="w")
+        ttk.Entry(form, textvariable=orden_var, width=10).grid(row=7, column=1, sticky="w", pady=2)
+
+        ttk.Label(form, text="Archivo local incorporado:").grid(row=8, column=0, sticky="w")
+        ttk.Label(form, textvariable=archivo_local_var, foreground="#555").grid(row=8, column=1, sticky="w")
+
+        ttk.Label(
+            derecha,
+            text="Sin URL remota, la imagen queda incorporada al proyecto pero NO es publicable todavía "
+                 "(Validar lo marcará como error hasta que tenga un REMOTE_URL real).",
+            foreground="#a00", wraplength=420, justify="left",
+        ).pack(anchor="w", pady=(8, 0))
+
+        def _refrescar_lista(seleccionar: int | None = None):
+            lista.delete(0, tk.END)
+            for e in entradas:
+                lista.insert(tk.END, f"{e.get('codigo') or '(sin código)'} — {e.get('entidad_ref') or '(sin entidad)'}")
+            if seleccionar is not None and 0 <= seleccionar < len(entradas):
+                lista.selection_set(seleccionar)
+                lista.activate(seleccionar)
+                _cargar_formulario(seleccionar)
+
+        def _mostrar_preview(archivo_local: str):
+            if not archivo_local or not _PIL_DISPONIBLE:
+                preview_label.configure(image="", text="(sin previsualización)")
+                preview_img["ref"] = None
+                return
+            ruta = path / archivo_local
+            if not ruta.is_file():
+                preview_label.configure(image="", text="(archivo local no encontrado)")
+                preview_img["ref"] = None
+                return
+            try:
+                with Image.open(ruta) as im:
+                    im = im.copy()
+                im.thumbnail((360, 240))
+                tkimg = ImageTk.PhotoImage(im)
+            except Exception:
+                preview_label.configure(image="", text="(no se pudo abrir la imagen)")
+                preview_img["ref"] = None
+                return
+            preview_img["ref"] = tkimg  # mantener referencia viva
+            preview_label.configure(image=tkimg, text="")
+
+        def _cargar_formulario(indice: int):
+            e = entradas[indice]
+            entidad_var.set(e.get("entidad_ref", ""))
+            descripcion_var.set(e.get("descripcion", ""))
+            alt_var.set(e.get("alt", ""))
+            autor_var.set(e.get("autor", ""))
+            derechos_var.set(e.get("derechos", ""))
+            fuente_var.set(e.get("fuente_ref", ""))
+            url_var.set(e.get("url", ""))
+            orden_var.set(str(e.get("orden", indice + 1)))
+            archivo_local_var.set(e.get("archivo_local") or "(ninguno -- solo URL remota)")
+            _mostrar_preview(e.get("archivo_local", ""))
+
+        def _on_select(event=None):
+            seleccion = lista.curselection()
+            if seleccion:
+                _cargar_formulario(seleccion[0])
+
+        lista.bind("<<ListboxSelect>>", _on_select)
+
+        def _indice_seleccionado() -> int | None:
+            seleccion = lista.curselection()
+            return seleccion[0] if seleccion else None
+
+        def agregar_imagen_local():
+            origen = filedialog.askopenfilename(
+                title="Elegir imagen",
+                filetypes=[("Imágenes", "*.jpg *.jpeg *.png *.webp"), ("Todos los archivos", "*.*")],
+            )
+            if not origen:
+                return
+            origen = Path(origen)
+            destino = self._copiar_imagen_local(origen, path / SHARED_IMAGES_FOLDER)
+            archivo_local = destino.relative_to(path).as_posix()
+            nueva = {
+                "codigo": "", "entidad_ref": codigos_entidad[0] if codigos_entidad else "",
+                "archivo_local": archivo_local, "url": "",
+                "descripcion": "", "alt": "", "autor": "", "derechos": "", "fuente_ref": "",
+                "orden": len(entradas) + 1,
+            }
+            entradas.append(nueva)
+            imagenes_package.escribir_entradas(path, entradas)
+            _refrescar_lista(seleccionar=len(entradas) - 1)
+
+        def guardar_cambios():
+            indice = _indice_seleccionado()
+            if indice is None:
+                messagebox.showwarning("Atención", "Seleccioná una imagen de la lista.")
+                return
+            if not entidad_var.get().strip():
+                messagebox.showwarning("Atención", "La entidad asociada (entidad_ref) es obligatoria.")
+                return
+            try:
+                orden = int(orden_var.get())
+            except ValueError:
+                messagebox.showwarning("Atención", "'Orden' debe ser un número entero.")
+                return
+            e = entradas[indice]
+            e["entidad_ref"] = entidad_var.get().strip()
+            e["descripcion"] = descripcion_var.get().strip()
+            e["alt"] = alt_var.get().strip()
+            e["autor"] = autor_var.get().strip()
+            e["derechos"] = derechos_var.get().strip()
+            e["fuente_ref"] = fuente_var.get().strip()
+            e["url"] = url_var.get().strip()
+            e["orden"] = orden
+            if not (e.get("codigo") or "").strip():
+                e["codigo"] = f"img-{e['entidad_ref']}-{indice + 1:02d}"
+            imagenes_package.escribir_entradas(path, entradas)
+            _refrescar_lista(seleccionar=indice)
+            messagebox.showinfo("Listo", "Cambios guardados correctamente.")
+
+        def eliminar_asociacion():
+            indice = _indice_seleccionado()
+            if indice is None:
+                messagebox.showwarning("Atención", "Seleccioná una imagen de la lista.")
+                return
+            if not messagebox.askyesno(
+                "Confirmar",
+                "¿Eliminar esta asociación? El archivo local (si lo hay) NO se borra del disco.",
+            ):
+                return
+            del entradas[indice]
+            imagenes_package.escribir_entradas(path, entradas)
+            preview_label.configure(image="", text="(sin previsualización)")
+            preview_img["ref"] = None
+            _refrescar_lista()
+
+        botones = ttk.Frame(derecha)
+        botones.pack(fill="x", pady=(16, 0))
+        ttk.Button(botones, text="Agregar imagen local...", command=agregar_imagen_local).pack(side="left", padx=3)
+        ttk.Button(botones, text="Guardar cambios", command=guardar_cambios).pack(side="left", padx=3)
+        ttk.Button(botones, text="Eliminar asociación", command=eliminar_asociacion).pack(side="left", padx=3)
+        ttk.Button(botones, text="Cerrar", command=win.destroy).pack(side="right", padx=3)
+
+        _refrescar_lista(seleccionar=0 if entradas else None)
 
     def open_videos(self):
         path = self.selected_path()

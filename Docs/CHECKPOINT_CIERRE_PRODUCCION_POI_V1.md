@@ -108,3 +108,81 @@ Ver commit `feat(editor): geodata y destino_ref en POI_PACKAGE (Bloque A)`.
 ### Próximo paso
 
 Bloque B — gestión de imágenes.
+
+## Bloque B — gestión de imágenes
+
+**Estado:** COMPLETADO Y PROBADO.
+
+### Archivos modificados/nuevos
+
+- `src/motor_investigacion/poi_package/imagenes.py` (nuevo): mismo
+  patrón que `audios.py`, más simple (solo `REMOTE_URL`, sin convención
+  de carpetas por idioma ni copia de archivos de producción).
+  `cargar_imagenes()` (consumido por `motor.py`),
+  `leer_entradas_crudas()`/`escribir_entradas()` (consumidos por la UI,
+  conservan el manifiesto editable sin perder lo que el operador
+  escribió).
+- `src/motor_investigacion/poi_package/ensamblador.py`: `imagenes`
+  deja de estar hardcodeado a `[]` -- nuevo parámetro `imagenes` en
+  `ensamblar_poi_package()`, con validación cruzada de `entidad_ref`
+  (contra `obras`/`elementos`/`subelementos`/`personas`/`simbolos`/
+  `relaciones`/`poi`) y `fuente_ref` (opcional; si viene, debe existir).
+- `src/motor_investigacion/motor.py`: `ejecutar_etapa3_ensamblado()`
+  ahora también carga `imagenes_package.cargar_imagenes(poi_dir)`.
+- `src/motor_investigacion/poi_package/validador.py`:
+  `_validar_imagenes()` ahora también exige `asset.url` no vacío
+  (NOT NULL real en UBIGUIA para `REMOTE_URL`) -- distingue "imagen
+  incorporada al proyecto" (solo `archivo_local`, sin URL) de "imagen
+  publicable" (con URL remota real), tal como pide la sección 1.4 del
+  plan de cierre ("no inventar permisos", "no considerar publicable
+  una imagen de internet automáticamente").
+- `src/ui_main.py`: botón **"Imágenes POI v1.0"** (distinto del botón
+  legado "Imágenes", que solo abre la carpeta) + `manage_poi_images()`
+  -- ventana con lista de imágenes asociadas, previsualización (Pillow,
+  opcional -- si no está instalado, el gestor funciona igual sin
+  previsualizar), formulario de metadata (entidad_ref con combo
+  poblado desde `poi_package.json` si existe, descripción, alt, autor,
+  derechos, fuente_ref, URL remota, orden), "Agregar imagen local..."
+  (copia a `imagenes/` reutilizando el almacenamiento ya existente,
+  nunca sobrescribe un archivo con contenido distinto), "Guardar
+  cambios" y "Eliminar asociación" (nunca borra el archivo físico).
+  Persiste de inmediato en `_research/imagenes.json` en cada
+  operación (nunca hay estado "sin guardar" perdible).
+- `requirements.txt`: se agrega `Pillow==12.3.0` (ya estaba instalado
+  en el entorno real, ahora declarado explícitamente -- necesario para
+  la previsualización, no agrega instalación nueva).
+
+### Pruebas
+
+- `tests/test_poi_package_imagenes.py` (nuevo, 20 pruebas): manifiesto
+  (lectura/escritura/roundtrip/autogeneración de código/manifiesto
+  inválido), ensamblador (inclusión, referencias cruzadas rotas a
+  entidad/fuente, imagen asociada a una obra), validador (REMOTE_URL
+  con derechos, LOCAL_UPLOAD rechazado, sin derechos = advertencia, sin
+  URL = error), integración completa vía `motor.
+  ejecutar_etapa3_ensamblado()` (incluye compatibilidad con proyectos
+  sin manifiesto de imágenes).
+- Regresión completa ejecutada una vez: **365/375 passed** (375 = 355
+  + 20 nuevas). Los mismos 10 fallos preexistentes de siempre
+  (`USAR_PROVEEDOR_REAL`, cambio ajeno sin commitear) -- cero
+  regresiones nuevas.
+- El gestor visual (`manage_poi_images()`) no tiene prueba automatizada
+  de UI dedicada en esta sesión (igual que `open_images()`/
+  `open_videos()` ya existentes, que tampoco la tienen) -- queda para
+  la prueba visual manual del Bloque F.
+
+### Resultado
+
+Un POI puede tener imágenes `REMOTE_URL` reales con autor/derechos/
+fuente en su `poi_package.json`, gestionadas sin editar JSON a mano.
+Una imagen incorporada pero sin URL real queda correctamente marcada
+como no publicable por el validador, en vez de exportarse como si lo
+fuera.
+
+### Commit
+
+Ver commit `feat(editor): gestion de imagenes REMOTE_URL en POI_PACKAGE (Bloque B)`.
+
+### Próximo paso
+
+Bloque C — exportador de entrega POI v1.0.

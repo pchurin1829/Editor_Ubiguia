@@ -11,10 +11,14 @@ regeneración automática de POI_MASTER desde package salvo que resulte
 trivial"; con las dos etapas ya separadas, derivarlo acá SÍ es trivial
 y ya no amplía alcance (es la única fuente de la que puede salir).
 
-`historias`, `acontecimientos`, `imagenes` y `zonas_imagen` quedan
-siempre en `[]`: ninguna de las dos etapas de este pipeline las
-produce (ver `contrato_etapas.py` y M7.2A sección 13/14 sobre
-imágenes) -- arrays vacíos válidos, no un recorte del contrato.
+`historias`, `acontecimientos` y `zonas_imagen` quedan siempre en
+`[]`: ninguna de las dos etapas de este pipeline las produce (ver
+`contrato_etapas.py` y M7.2A sección 13/14) -- arrays vacíos válidos,
+no un recorte del contrato. `imagenes` quedaba igual hasta el Bloque B
+del cierre de producción; ahora se puebla desde
+`imagenes.cargar_imagenes()` (`_research/imagenes.json`, tampoco el
+LLM, mismo criterio que `audios`) y solo queda en `[]` si ese
+manifiesto no existe o está vacío.
 """
 from datetime import datetime
 
@@ -47,9 +51,19 @@ def _codigos_afirmaciones(conocimiento: dict) -> set[str]:
     return {af["codigo"] for af in conocimiento.get("afirmaciones", [])}
 
 
-def _validar_referencias_cruzadas(conocimiento: dict, experiencia: dict, audios: list[dict] | None = None) -> None:
+def _codigos_fuentes(conocimiento: dict) -> set[str]:
+    return {f["codigo"] for f in conocimiento.get("fuentes", [])}
+
+
+def _validar_referencias_cruzadas(
+    conocimiento: dict,
+    experiencia: dict,
+    audios: list[dict] | None = None,
+    imagenes: list[dict] | None = None,
+) -> None:
     entidades = _codigos_entidad(conocimiento)
     afirmaciones = _codigos_afirmaciones(conocimiento)
+    fuentes = _codigos_fuentes(conocimiento)
     contenidos = {contenido["codigo"] for contenido in experiencia.get("contenidos", [])}
 
     for audio in audios or []:
@@ -57,6 +71,19 @@ def _validar_referencias_cruzadas(conocimiento: dict, experiencia: dict, audios:
             raise ReferenciaEtapaInvalidaError(
                 f"audios[codigo={audio.get('codigo')!r}].contenido_ref="
                 f"{audio.get('contenido_ref')!r} no existe entre los contenidos de ETAPA 2."
+            )
+
+    for imagen in imagenes or []:
+        if imagen.get("entidad_ref") not in entidades:
+            raise ReferenciaEtapaInvalidaError(
+                f"imagenes[codigo={imagen.get('codigo')!r}].entidad_ref="
+                f"{imagen.get('entidad_ref')!r} no existe en el conocimiento de ETAPA 1."
+            )
+        fuente_ref = imagen.get("fuente_ref")
+        if fuente_ref and fuente_ref not in fuentes:
+            raise ReferenciaEtapaInvalidaError(
+                f"imagenes[codigo={imagen.get('codigo')!r}].fuente_ref="
+                f"{fuente_ref!r} no existe entre las fuentes de ETAPA 1."
             )
 
     for contenido in experiencia.get("contenidos", []):
@@ -113,11 +140,12 @@ def ensamblar_poi_package(
     experiencia: dict,
     audios: list[dict] | None = None,
     geodata_destino: dict | None = None,
+    imagenes: list[dict] | None = None,
 ) -> dict:
     """ETAPA 3. Lanza `ReferenciaEtapaInvalidaError` si `experiencia`
-    referencia algo que no existe en `conocimiento`, o si un audio
-    referencia un contenido que no existe en `experiencia` -- no
-    ensambla un package con referencias rotas.
+    referencia algo que no existe en `conocimiento`, o si un audio/
+    imagen referencia algo que no existe -- no ensambla un package
+    con referencias rotas.
 
     `audios` es opcional: lo produce `audios.cargar_audios()` a partir
     de `_research/audios.json` (nunca el LLM). Si no hay audios, la
@@ -129,13 +157,19 @@ def ensamblar_poi_package(
     `poi` de forma puramente local -- el LLM tampoco produce esto
     (sección 1 del plan de cierre de producción).
 
+    `imagenes` es opcional: lo produce `imagenes.cargar_imagenes()` a
+    partir de `_research/imagenes.json` (tampoco el LLM, mismo
+    criterio que `audios` -- Bloque B del cierre de producción). Si no
+    hay imágenes, la clave queda en `[]` (histórico: siempre fue así
+    en este pipeline, nunca None).
+
     Incluye el objeto `package` (metadata del envío -- `source_type`/
     `actor`/`generated_at`, campo `PackageMetadata` real y OBLIGATORIO
     de `POIPackage` en UBIGUIA): faltaba en M7.2A/M7.2A2, y recién se
     detectó en M7.2B al probar el envío real contra la API -- sin él,
     UBIGUIA rechaza el package entero con un error de validación antes
     de llegar siquiera al servicio de ingesta."""
-    _validar_referencias_cruzadas(conocimiento, experiencia, audios)
+    _validar_referencias_cruzadas(conocimiento, experiencia, audios, imagenes)
 
     paquete = {
         "schema_version": "1.0",
@@ -158,7 +192,7 @@ def ensamblar_poi_package(
         "afirmaciones": conocimiento.get("afirmaciones", []),
         "discrepancias": conocimiento.get("discrepancias", []),
         "contenidos": experiencia.get("contenidos", []),
-        "imagenes": [],
+        "imagenes": imagenes or [],
         "zonas_imagen": [],
         "juegos_observacion": experiencia.get("juegos_observacion", []),
     }

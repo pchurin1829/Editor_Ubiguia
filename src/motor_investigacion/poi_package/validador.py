@@ -492,6 +492,18 @@ def _validar_imagenes(datos: dict) -> list[ProblemaPaquete]:
                 NIVEL_ERROR, "imagenes", codigo, "asset.kind",
                 "LOCAL_UPLOAD no está soportado todavía (UBIGUIA lo rechaza; no existe endpoint de subida).",
             ))
+        elif isinstance(asset, dict) and not (asset.get("url") or "").strip():
+            # `url` es NOT NULL en el modelo real cuando kind=REMOTE_URL
+            # (ver AssetRef en poi_package.py de UBIGUIA) -- una imagen
+            # incorporada al proyecto (Bloque B, "archivo_local" en el
+            # manifiesto) pero sin URL remota real todavía NO es
+            # publicable: esto es justamente lo que distingue "imagen
+            # incorporada" de "imagen autorizada para publicación".
+            problemas.append(ProblemaPaquete(
+                NIVEL_ERROR, "imagenes", codigo, "asset.url",
+                "sin URL remota todavía -- la imagen está incorporada al proyecto pero no es "
+                "publicable hasta que tenga un REMOTE_URL real (ej. ya subida a un hosting externo).",
+            ))
         if not (objeto.get("derechos") or "").strip():
             problemas.append(ProblemaPaquete(
                 NIVEL_ADVERTENCIA, "imagenes", codigo, "derechos",

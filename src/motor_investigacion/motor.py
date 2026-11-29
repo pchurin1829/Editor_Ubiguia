@@ -12,6 +12,7 @@ from motor_investigacion import estados
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
 from motor_investigacion.poi_package import audios as audios_package
 from motor_investigacion.poi_package import ensamblador
+from motor_investigacion.poi_package import imagenes as imagenes_package
 from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
 from motor_investigacion.proveedor import ErrorProveedorInvestigacion, ProveedorInvestigacion
 from motor_investigacion.proveedor_etapas import ProveedorEtapas
@@ -252,8 +253,9 @@ def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
     """ETAPA 3: código local, determinista, sin llamadas a ningún
     proveedor de IA. Ensambla `poi_package.json` a partir de
     `research_knowledge.json` + `research_experience.json` ya
-    persistidos, asocia los MP3 de `_research/audios.json` (si
-    existen), corre el validador local (nunca bloquea por sus
+    persistidos, asocia los MP3 de `_research/audios.json` y las
+    imágenes de `_research/imagenes.json` (si existen), fusiona
+    `geodata`/`destino_ref` de `poi.json`, corre el validador local (nunca bloquea por sus
     resultados -- mismo criterio que `ejecutar_investigacion()`),
     deriva `POI_MASTER_BORRADOR.md`/`fuentes.md`/`research.json` y
     transiciona el estado a EN_REVISION. Lanza
@@ -271,7 +273,8 @@ def ejecutar_etapa3_ensamblado(poi_dir: Path, actor: str = "agent") -> dict:
         poi_dir, os.environ.get("UBIGUIA_AUDIO_URL_BASE") or None
     )
     geodata_destino = adaptador_poi.leer_geodata_destino(poi_dir)
-    paquete = ensamblador.ensamblar_poi_package(conocimiento, experiencia, audios, geodata_destino)
+    imagenes = imagenes_package.cargar_imagenes(poi_dir)
+    paquete = ensamblador.ensamblar_poi_package(conocimiento, experiencia, audios, geodata_destino, imagenes)
 
     contexto = adaptador_poi.construir_contexto(poi_dir)
     borrador = ensamblador.derivar_borrador_markdown(paquete, contexto)
