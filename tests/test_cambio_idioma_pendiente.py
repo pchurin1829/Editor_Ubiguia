@@ -284,6 +284,15 @@ class PruebasGenerales(_Base):
         self.assertEqual(nombres, ["Escudo editado", "Bandera"])
         self.assertEqual(self.v.nombre_editar_entidad_var.get(), "Bandera")
 
+    def test_guardar_y_cambiar_idioma_no_mueven_la_ventana(self):
+        self.v.update()
+        antes = (self.v.winfo_x(), self.v.winfo_y(), self.v.winfo_width(), self.v.winfo_height())
+        self._ir_a("en")
+        self._escribir(texto="Otro EN")
+        self._ir_a("pt", True)
+        self.v.update()
+        self.assertEqual((self.v.winfo_x(), self.v.winfo_y(), self.v.winfo_width(), self.v.winfo_height()), antes)
+
     def test_revision_de_audio_solo_en_el_idioma_editado(self):
         self._ir_a("en")
         self._escribir(texto="Text EN nuevo")

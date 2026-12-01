@@ -225,6 +225,16 @@ class PruebasImagenes(_ConTk):
             self.assertTrue(win.imagenes_guardar())
         self.assertEqual(imagenes_package.leer_entradas_crudas(self.poi)[0]["fuente_ref"], "fuente-existente-en-ubiguia")
 
+    def test_guardar_no_cambia_posicion_ni_tamano_de_la_ventana(self):
+        win = self._abrir()
+        win.update()
+        antes = (win.winfo_x(), win.winfo_y(), win.winfo_width(), win.winfo_height())
+        win.imagenes_vars["autor"].set("Otro autor")
+        with mock.patch("tkinter.messagebox.showinfo"):
+            self.assertTrue(win.imagenes_guardar())
+        win.update()
+        self.assertEqual((win.winfo_x(), win.winfo_y(), win.winfo_width(), win.winfo_height()), antes)
+
     def test_url_no_http_se_rechaza(self):
         win = self._abrir()
         win.imagenes_vars["url"].set("C:/fotos/lago.jpg")
