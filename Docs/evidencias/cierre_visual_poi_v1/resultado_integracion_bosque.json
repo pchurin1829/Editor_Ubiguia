@@ -1,0 +1,64 @@
+{
+  "entrega": "C:\\Proyectos\\Editor_Ubiguia\\export\\entregas_poi_v1\\20261130-231251\\poi-paseo-del-bosque-la-plata",
+  "destino_verificado": "http://127.0.0.1:8001",
+  "destinos": 10,
+  "destino_del_poi_existe": true,
+  "audios_instalados": [
+    {
+      "archivo": "audio-bosque-principal-es.mp3",
+      "estado": "ya presente, mismo SHA-256"
+    },
+    {
+      "archivo": "audio-bosque-saber-mas-es.mp3",
+      "estado": "ya presente, mismo SHA-256"
+    }
+  ],
+  "validacion_remota": {
+    "success": true,
+    "errores": [],
+    "warnings": 1
+  },
+  "importacion": {
+    "success": true,
+    "created": 191,
+    "updated": 0,
+    "reused": 0,
+    "errores": []
+  },
+  "reimportacion": {
+    "success": true,
+    "created": 0,
+    "updated": 0,
+    "reused": 191
+  },
+  "publicacion": {
+    "poi": "poi-paseo-del-bosque-la-plata",
+    "ya_estaba_publicado": false,
+    "contenidos_publicados": 8
+  },
+  "api_publica": {
+    "status": 200,
+    "geodata_ok": true,
+    "audios_en_respuesta": [
+      "audio-bosque-principal-es",
+      "audio-bosque-saber-mas-es"
+    ],
+    "imagen_en_respuesta": false
+  },
+  "audios_servidos": [
+    {
+      "url": "/uploads/poi-audios/audio-bosque-principal-es.mp3",
+      "status": 200,
+      "content_type": "audio/mpeg",
+      "tamano_coincide": true,
+      "sha256_coincide": true
+    },
+    {
+      "url": "/uploads/poi-audios/audio-bosque-saber-mas-es.mp3",
+      "status": 200,
+      "content_type": "audio/mpeg",
+      "tamano_coincide": true,
+      "sha256_coincide": true
+    }
+  ]
+}

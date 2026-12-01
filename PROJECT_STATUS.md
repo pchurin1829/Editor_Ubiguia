@@ -364,6 +364,30 @@ al cambio ajeno `USAR_PROVEEDOR_REAL=True` (verificado forzando el
 valor a `False` en memoria sin tocar el archivo: los mismos tests
 pasan) -- cero regresiones introducidas por este cierre.
 
+## Cierre funcional y visual POI v1.0 (sesión nocturna 2026-11-30)
+
+Detalle completo: `Docs/INFORME_CIERRE_VISUAL_EDITOR_POI_V1.md`.
+
+- **Protección de APIs pagas en pruebas** (`proteccion_api_real.py`):
+  la suite ordinaria usa siempre proveedores simulados, cualquiera sea
+  `USAR_PROVEEDOR_REAL` (regla en `CLAUDE.md`).
+- **Entrega POI v1.0 desde la interfaz** (botón "Entrega POI v1.0…"):
+  exportador existente en modo estricto; bloquea con motivos explícitos
+  si el POI no es importable. "ZIP de respaldo (legado)" queda separado.
+- **Audios POI v1.0** (Tarea 4 del plan, cerrada): pantalla de gestión
+  de `_research/audios.json` con duración real por `ffprobe`.
+- **Sincronización local → POI_PACKAGE** (`multimedia.py`): imágenes,
+  audios y ubicación/destino se reflejan sin re-ejecutar la ETAPA 3.
+- **Ventanas**: centrado y ajuste al área visible, una ventana por POI,
+  cambios sin guardar, menú en dos filas adaptable, estado POI v1.0.
+- **Edición**: contenidos por idioma (ES/EN/PT, sin traducción
+  automática); entidades ampliadas con creación y eliminación controladas.
+- **Integración real** (entorno aislado 55432/8001) de una entrega del
+  Paseo del Bosque generada desde la interfaz: validación, importación
+  (191 registros), idempotencia, publicación, API pública y audios
+  servidos con SHA-256 idéntico.
+- Regresión final: **515 pruebas, 0 fallos**.
+
 ---
 
 # Etapa Actual
@@ -378,16 +402,17 @@ FASE 3 — Motor de Investigación
 
 ## Editor
 
+- Pruebas de aceptación manual del cierre visual POI v1.0
+  (`Docs/GUIA_PRUEBAS_VISUALES_POI_V1.md`, sección "Cierre visual").
 - Validar manualmente el modal de Categoría.
-- UI de autoría del manifiesto de audios (`_research/audios.json`)
-  -- sigue siendo edición manual de JSON (pendiente real del cierre
-  de producción POI v1.0, ver `Docs/PLAN_CIERRE_PRODUCCION_POI_V1.md`
-  sección 4).
-- Edición manual de `subelementos`/`simbolos`/`relaciones` (D2 del
-  cierre de producción se acotó a obras/elementos/personas).
-- Decidir sobre `USAR_PROVEEDOR_REAL=True` en `proveedor_activo.py`
-  (cambio ajeno, sin commitear, detectado al inicio del cierre de
-  producción POI v1.0 -- no se tocó).
+- Hosting de imágenes: UBIGUIA solo admite imágenes por URL remota; las
+  imágenes locales no son publicables hasta tener una URL real
+  (dependencia de infraestructura, no del Editor).
+- Pendientes de edición (VIS-12): fechas de acontecimientos, `tipo` de
+  catálogo de entidades existentes, relaciones y creación de
+  subelementos/historias/acontecimientos.
+- `USAR_PROVEEDOR_REAL=True` sigue sin commitear (configuración
+  operativa del usuario; las pruebas ya no dependen de su valor).
 
 ## Motor de Investigación
 
@@ -432,7 +457,12 @@ Motor de Investigación
 
 # Última actualización
 
-Cierre del circuito de producción POI v1.0 (Bloques A-F): geodata/
+Cierre funcional y visual POI v1.0 (2026-11-30): entrega importable
+desde la interfaz, audios POI v1.0, sincronización local → package,
+ventanas y edición por idioma, integración real aislada del Paseo del
+Bosque. Ver `Docs/INFORME_CIERRE_VISUAL_EDITOR_POI_V1.md`.
+
+Anterior — cierre del circuito de producción POI v1.0 (Bloques A-F): geodata/
 destino, gestión de imágenes REMOTE_URL, exportador de entrega
 equivalente a la entrega real de Octavio, edición manual de
 contenidos/entidades sin volver a investigar, y verificación real de

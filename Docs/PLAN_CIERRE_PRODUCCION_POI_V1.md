@@ -23,21 +23,17 @@ en `Docs/CHECKPOINT_CIERRE_PRODUCCION_POI_V1.md` e
 
 | Tarea | Estado |
 |---|---|
-| 1. `geodata`/`destino_ref` | **Cerrada** (Bloque A) |
-| 2. `imagenes[]` por manifiesto | **Cerrada** (Bloque B) |
-| 3. Exportador de paquete de entrega | **Cerrada** (Bloque C) |
-| 4. UI de autoría de `audios.json` | **No implementada** -- quedó pendiente, ver checkpoint |
-| 5. Edición de contenidos/entidades | **Cerrada** (D1: contenido; D2: obras/elementos/personas -- acotado, no todas las colecciones) |
+| 1. `geodata`/`destino_ref` | **Cerrada** (Bloque A; desde el cierre visual también llega al package sin re-ejecutar ETAPA 3) |
+| 2. `imagenes[]` por manifiesto | **Cerrada** (Bloque B; sincronización directa al package en el cierre visual) |
+| 3. Exportador de paquete de entrega | **Cerrada** (Bloque C; accesible desde la interfaz en modo estricto desde el cierre visual) |
+| 4. UI de autoría de `audios.json` | **Cerrada** en el cierre visual (pantalla "Audios POI v1.0", duración real con `ffprobe`) |
+| 5. Edición de contenidos/entidades | **Cerrada** (D1/D2; ampliada en el cierre visual: idiomas, más colecciones, creación/eliminación controladas) |
 
 Verificado además con un circuito de integración real contra un
 backend aislado (Bloque E): import + idempotencia + publicación + API
-pública, 0 errores, en dos POI de prueba (sencillo y complejo).
-
-No se ejecutó la Tarea 4 (UI de autoría de audios) por priorización de
-tiempo/tokens de la sesión -- las Tareas 1-3 y 5 se consideraron de
-mayor impacto (sección 5 del documento rector de la ejecución
-nocturna). Sigue siendo la extensión natural más directa si se retoma
-este trabajo.
+pública, 0 errores, en dos POI de prueba (sencillo y complejo). El
+cierre visual repitió el circuito con una entrega del Paseo del Bosque
+generada desde la interfaz (ver `Docs/INFORME_CIERRE_VISUAL_EDITOR_POI_V1.md`).
 
 ---
 

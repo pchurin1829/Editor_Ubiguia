@@ -1,5 +1,62 @@
 # Guía de pruebas visuales — Cierre de producción POI v1.0
 
+## Cierre visual (2026-11-30) — aceptación de lo nuevo
+
+Solo lo nuevo de esta sesión; lo ya aprobado (VIS-07, imágenes básicas)
+no se repite. El Editor abre sobre el proyecto aislado
+`C:\UBIGUIA_aislado\editor_pruebas_visuales\TURISMO`
+(`_PRUEBAS / _PRUEBAS / _PRUEBAS`):
+
+- `01-POI de Prueba Visual (Bloques A-D)`: tu POI de prueba (tu
+  evidencia está respaldada en `_respaldo_evidencia_usuario_20261130`).
+- `02-Copia automatizada (Prueba Visual)`: copia con errores conocidos
+  (audio con ruta local, imagen sin URL) para probar bloqueos.
+- `03-Paseo del Bosque (copia de prueba)`: POI real con 2 audios y 1
+  imagen reales de Recorrido 02 — exportable.
+
+Si faltan las copias: `python C:\UBIGUIA_aislado\editor_pruebas_visuales\preparar_copias_prueba.py`
+(`--forzar` las regenera; nunca toca el POI 01 ni los originales).
+
+1. **Ventana principal (VIS-01/02/10).** Seleccionar `03-Paseo del
+   Bosque`. Comprobar: fila 1 = POI + Contenido, fila 2 = Exportar +
+   Mantenimiento; panel "Estado del POI" con ubicación, destino,
+   contenidos por idioma, imágenes/audios asociados y validación, y
+   aparte "Archivos en la carpeta" y "Flujo legado". Achicar la
+   ventana: los grupos bajan de fila, ningún botón queda cortado.
+2. **Audios POI v1.0 (Tarea 4).** Botón "Audios POI v1.0". Ver los 2
+   audios del Bosque como "publicable". "Nuevo audio" → elegir
+   contenido/idioma → "Elegir MP3 e incorporar…" (cualquier MP3) →
+   la duración se mide sola → "Guardar cambios". Probar "Reproducir /
+   abrir", "Descartar cambios", cerrar con cambios (pregunta) y
+   "Eliminar asociación…" (pide confirmación; el MP3 no se borra).
+   Pulsar otra vez "Audios POI v1.0": debe traer la MISMA ventana.
+3. **Imágenes POI v1.0 (VIS-14/15).** Botones siempre visibles abajo;
+   entidad con nombre descriptivo; "Eliminar asociación…" identifica
+   la imagen y permite cancelar.
+4. **Validar (POI v1.0).** En `02-Copia automatizada`: muestra "NO
+   importable" con los motivos. En `03-Paseo del Bosque`: "LISTO PARA
+   UNA ENTREGA IMPORTABLE".
+5. **Entrega POI v1.0 (VIS-16).** En `02`: "Entrega POI v1.0 bloqueada"
+   con los motivos, sin generar nada. En `03`: "LISTA PARA IMPORTAR",
+   abre `export\entregas_poi_v1\<fecha>\` con carpeta + ZIP
+   (`poi_packages/`, `audios/`, `imagenes/`, `MANIFEST.json`,
+   `INFORME_VALIDACION.md`, `INSTRUCCIONES_IMPORTACION.md`,
+   `ATRIBUCIONES.md`, `README.md`). "ZIP de respaldo (legado)" es otra
+   cosa: copia de carpetas, no importable.
+6. **Edición (VIS-04/05/06/12/13).** "Revisar investigación" en `03` →
+   "Editar contenido": lista con títulos, selector Español/Inglés/
+   Portugués (cambiar a Inglés muestra texto vacío y el aviso "no se
+   traduce automáticamente"); editar, cambiar de contenido sin guardar
+   (pregunta), "Descartar cambios". "Editar entidades": combo de
+   colecciones con cantidades, "Nueva entidad…", "Eliminar entidad…"
+   (se niega si la entidad está referenciada).
+7. **Ventanas (VIS-03/09).** Toda ventana aparece centrada sobre la
+   principal y completa dentro de la pantalla; volver a pulsar un botón
+   trae la ventana abierta en vez de duplicarla.
+
+Evidencia automatizada de cada pantalla:
+`Docs/evidencias/cierre_visual_poi_v1/` (capturas reales de Tkinter).
+
 **Para quién:** el usuario, al volver de esta sesión nocturna. Permite
 probar las funcionalidades nuevas (Bloques A-D del
 `Docs/PLAN_CIERRE_PRODUCCION_POI_V1.md`) sin tener que leer código.
@@ -179,6 +236,12 @@ ver la sección 5 de esta guía para levantar el mismo entorno.
   funcionando de forma independiente.
 
 ## 5. Levantar el backend aislado (opcional, para el combo de destino/POI padre)
+
+**Forma recomendada (2026-11-30):** iniciar PostgreSQL con el primer
+comando de abajo y luego, en otra consola,
+`powershell -ExecutionPolicy Bypass -File C:\UBIGUIA_aislado\editor_pruebas_visuales\iniciar_backend_aislado.ps1`
+(lee las credenciales sin mostrarlas y agrega `DEBUG=true`: sin esa
+variable el backend se niega a iniciar por la configuración CORS).
 
 ```powershell
 # Postgres aislado (clúster ya creado, puerto 55432)

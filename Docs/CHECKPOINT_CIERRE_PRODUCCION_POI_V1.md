@@ -507,3 +507,23 @@ normal.
 
 Bloque G -- cierre: actualizar PROJECT_STATUS.md, informe final,
 commit y push.
+
+---
+
+## Continuación — cierre funcional y visual POI v1.0 (2026-11-30)
+
+El checkpoint detallado de esta continuación (bloques, commits,
+pruebas, evidencias y decisiones) está en
+`Docs/INFORME_CIERRE_VISUAL_EDITOR_POI_V1.md`. Resumen:
+
+- Tarea 4 (UI de audios) cerrada: pantalla "Audios POI v1.0".
+- Entrega POI v1.0 accesible desde la interfaz (modo estricto).
+- Sincronización local → POI_PACKAGE (imágenes, audios, ubicación)
+  sin re-ejecutar la ETAPA 3.
+- Defectos reales detectados por la integración aislada y corregidos:
+  la ubicación no llegaba al package exportado; `imagenes[].fuente_ref`
+  vacía se exportaba como `""` (UBIGUIA exige `null`).
+- Proyecto de prueba aislado: `C:\UBIGUIA_aislado\editor_pruebas_visuales\`
+  (copias regenerables con `preparar_copias_prueba.py`).
+- Backend aislado: `iniciar_backend_aislado.ps1` (requiere `DEBUG=true`,
+  que la guía anterior no documentaba).
