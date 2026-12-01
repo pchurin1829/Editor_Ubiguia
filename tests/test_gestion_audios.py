@@ -240,6 +240,19 @@ class PruebasPantalla(_ConPOI):
         self.assertFalse(win.audios_hay_cambios())
         self.assertEqual(win.audios_vars["duracion"].get(), "30")
 
+    def test_cancelar_al_cambiar_de_audio_conserva_las_modificaciones(self):
+        ga.guardar_entradas(self.poi, [_entrada(), _entrada(codigo="audio-sm-es", contenido_ref="cont-saber-mas")],
+                            CONTENIDOS)
+        win = self._abrir()
+        win.audios_vars["duracion"].set("99")
+        with mock.patch("tkinter.messagebox.askyesnocancel", return_value=None) as pregunta:
+            win.audios_tabla.selection_set("1")
+            win.update()
+        pregunta.assert_called_once()
+        self.assertEqual(win.audios_vars["duracion"].get(), "99")
+        self.assertEqual(win.audios_estado["indice"], 0)
+        self.assertEqual(ga.leer_entradas(self.poi)[0]["duracion_seg"], 30)
+
     def test_no_sobrescribe_si_el_manifiesto_cambio_por_fuera(self):
         ga.guardar_entradas(self.poi, [_entrada()], CONTENIDOS)
         win = self._abrir()

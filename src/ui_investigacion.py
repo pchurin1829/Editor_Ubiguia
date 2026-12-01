@@ -1050,7 +1050,7 @@ def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
                     break
 
     def _actualizar_aviso_y_botones(c: dict):
-        idioma = idioma_var.get()
+        idioma = estado["idioma_cargado"]
         nombre_idioma = etiquetas_poi.NOMBRE_IDIOMA[idioma]
         audios = c["audios_por_idioma"].get(idioma, [])
         pendientes = c["audios_pendientes_por_idioma"].get(idioma, [])
@@ -1068,7 +1068,7 @@ def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
     def _cargar(indice: int):
         c = estado["contenidos"][indice]
         estado["codigo_actual"] = c["codigo"]
-        idioma = idioma_var.get()
+        idioma = estado["idioma_cargado"]
         tipo = etiquetas_poi.TIPO_CONTENIDO.get(c["tipo"], c["tipo"])
         info_var.set(f"{tipo} — {nombres.get(c['entidad_ref'], c['entidad_ref'])}   (código: {c['codigo']})")
         titulo_var.set(c["titulos"].get(idioma, ""))
@@ -1104,25 +1104,41 @@ def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
                 return
         raise ValueError(f"No existe ningún contenido con codigo={codigo!r} en la lista.")
 
+    def _marcar_en_lista(codigo: str):
+        """Vuelve a resaltar `codigo` en la lista SIN recargar el
+        formulario (conserva las modificaciones pendientes)."""
+        for indice, c in enumerate(estado["contenidos"]):
+            if c["codigo"] == codigo:
+                lista.selection_clear(0, tk.END)
+                lista.selection_set(indice)
+                lista.activate(indice)
+                return
+
     def _on_select(event=None):
         seleccion = lista.curselection()
         if not seleccion or estado["contenidos"][seleccion[0]]["codigo"] == estado["codigo_actual"]:
             return
-        if not _confirmar_descartar():
-            seleccionar_por_codigo(estado["codigo_actual"])
+        destino = estado["contenidos"][seleccion[0]]["codigo"]
+        if not _confirmar_descartar():  # Cancelar o fallo al guardar: se queda en el contenido actual
+            _marcar_en_lista(estado["codigo_actual"])
             return
-        _cargar(seleccion[0])
+        seleccionar_por_codigo(destino)
 
     lista.bind("<<ListboxSelect>>", _on_select)
 
     def _cambiar_idioma():
-        nuevo = idioma_var.get()
-        if estado.get("idioma_cargado") == nuevo:
+        """El radiobutton ya cambió `idioma_var` al idioma SOLICITADO; el
+        formulario sigue perteneciendo a `estado["idioma_cargado"]`. Los
+        cambios pendientes se guardan (Sí) solo en el idioma cargado."""
+        solicitado = idioma_var.get()
+        origen = estado["idioma_cargado"]
+        if solicitado == origen:
             return
-        if not _confirmar_descartar():
-            idioma_var.set(estado.get("idioma_cargado", "es"))
+        idioma_var.set(origen)  # mientras se decide, el selector refleja lo cargado
+        if not _confirmar_descartar():  # Cancelar o fallo al guardar
             return
-        estado["idioma_cargado"] = nuevo
+        estado["idioma_cargado"] = solicitado
+        idioma_var.set(solicitado)
         c = _actual()
         if c is not None:
             _cargar(estado["contenidos"].index(c))
@@ -1131,7 +1147,9 @@ def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
         if estado["codigo_actual"] is None:
             messagebox.showwarning("Atención", "Seleccioná un contenido de la lista.", parent=ventana)
             return False
-        idioma = idioma_var.get()
+        # Siempre el idioma CARGADO en el formulario, nunca el valor actual del
+        # selector (al hacer clic, el radiobutton ya cambió al idioma pedido).
+        idioma = estado["idioma_cargado"]
         nuevo_texto = texto_widget.get("1.0", "end-1c")
         if not nuevo_texto.strip():
             if idioma == "es":
@@ -1171,7 +1189,7 @@ def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
         c = _actual()
         if c is None:
             return
-        pendientes = c["audios_pendientes_por_idioma"].get(idioma_var.get(), [])
+        pendientes = c["audios_pendientes_por_idioma"].get(estado["idioma_cargado"], [])
         if not pendientes:
             return
         for codigo_audio in pendientes:
@@ -1195,6 +1213,7 @@ def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
     ventana.seleccionar_contenido_editar = seleccionar_por_codigo
     ventana.idioma_editar_contenido_var = idioma_var
     ventana.cambiar_idioma_editar_contenido = lambda i: (idioma_var.set(i), _cambiar_idioma())
+    ventana.al_seleccionar_contenido = _on_select  # simula el clic del usuario en la lista
     ventana.descartar_editar_contenido = descartar
     ventana.hay_cambios_editar_contenido = hay_cambios
     _registrar_cambios_pendientes(ventana, "Editar contenido", hay_cambios)
@@ -1375,10 +1394,16 @@ def _agregar_pestana_editar_entidades(notebook, poi_dir, ventana):
         seleccion = lista.curselection()
         if not seleccion or estado["entidades"][seleccion[0]]["codigo"] == estado["codigo_actual"]:
             return
+        destino = estado["entidades"][seleccion[0]]["codigo"]
         if not _confirmar_descartar():
-            seleccionar_por_codigo(estado["codigo_actual"])
+            # Cancelar o fallo al guardar: solo se vuelve a resaltar la
+            # entidad actual; recargarla descartaría las modificaciones.
+            actual = next(i for i, e in enumerate(estado["entidades"]) if e["codigo"] == estado["codigo_actual"])
+            lista.selection_clear(0, tk.END)
+            lista.selection_set(actual)
+            lista.activate(actual)
             return
-        _cargar(seleccion[0])
+        seleccionar_por_codigo(destino)
 
     lista.bind("<<ListboxSelect>>", _on_select)
 
@@ -1483,6 +1508,7 @@ def _agregar_pestana_editar_entidades(notebook, poi_dir, ventana):
     ventana.guardar_editar_entidad = guardar
     ventana.descartar_editar_entidad = descartar
     ventana.eliminar_editar_entidad = eliminar
+    ventana.al_seleccionar_entidad = _on_select  # simula el clic del usuario en la lista
     ventana.hay_cambios_editar_entidad = hay_cambios
     ventana.campos_editar_entidad = lambda: estado["campos"]
     _registrar_cambios_pendientes(ventana, "Editar entidades", hay_cambios)
