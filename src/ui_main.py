@@ -1,3 +1,5 @@
+from datetime import datetime
+import importlib.util
 from pathlib import Path
 import threading
 import tkinter as tk
@@ -13,17 +15,21 @@ from zip_export import export_pois
 from constants import APP_NAME, APP_VERSION, POI_MASTER_FILE, SHARED_IMAGES_FOLDER, SHARED_VIDEOS_FOLDER, AUDIO_FOLDER
 from motor_investigacion.ubiguia_client import ErrorClienteUbiguia, ErrorConfiguracionUbiguia, crear_cliente_desde_env
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
-from motor_investigacion.poi_package import imagenes as imagenes_package
+from motor_investigacion.poi_package import multimedia
+from motor_investigacion.poi_package.validador import NIVEL_ERROR, validar_poi_package
+import ui_audios
+import ui_imagenes
+import ventanas
 
-try:
-    # Opcional: solo se usa para la previsualización en el gestor de
-    # imágenes POI v1.0 (Bloque B del cierre de producción). Si no
-    # está instalado, el gestor sigue funcionando -- simplemente sin
-    # previsualización, nunca se bloquea por esto.
-    from PIL import Image, ImageTk
-    _PIL_DISPONIBLE = True
-except ImportError:
-    _PIL_DISPONIBLE = False
+
+def cargar_exportador_entrega():
+    """Módulo `tools/exportar_entrega.py` (exportador POI v1.0 ya
+    existente, Bloque C): se reutiliza tal cual desde la interfaz."""
+    ruta = project_root() / "tools" / "exportar_entrega.py"
+    spec = importlib.util.spec_from_file_location("exportar_entrega", ruta)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
 
 def poi_title(folder_name: str) -> str:
     return folder_name.split("-", 1)[1].strip() if "-" in folder_name else folder_name
@@ -52,7 +58,13 @@ class EditorUBIGUIA(tk.Tk):
         super().__init__()
         self.cfg = load_config()
         self.title(f"{APP_NAME} {APP_VERSION}")
-        self.geometry(f"{self.cfg.get('window_width',1180)}x{self.cfg.get('window_height',760)}")
+        self.ventanas_abiertas = {}  # VIS-09: una sola ventana por (tipo, POI)
+        ventanas.instalar_ajuste_global(self)  # VIS-03: toda ventana secundaria queda visible
+        ancho, alto = self.cfg.get("window_width", 1180), self.cfg.get("window_height", 760)
+        area = ventanas.area_trabajo(self, self.winfo_pointerx(), self.winfo_pointery())
+        ancho, alto, x, y = ventanas.calcular_geometria(area, None, ancho, alto)
+        self.geometry(f"{ancho}x{alto}+{x}+{y}")
+        self.minsize(min(820, ancho), min(600, alto))
 
         self.country_var = tk.StringVar(value=self.cfg.get("last_country", "ARGENTINA"))
         self.province_var = tk.StringVar(value=self.cfg.get("last_province", "BUENOS AIRES"))
@@ -66,6 +78,13 @@ class EditorUBIGUIA(tk.Tk):
     def build_ui(self):
         main = ttk.Frame(self, padding=12)
         main.pack(fill="both", expand=True)
+
+        # VIS-01: las acciones se anclan abajo ANTES que la zona central,
+        # así al achicar la ventana se reduce la lista de POIs y nunca
+        # quedan botones cortados. Los grupos ChatGPT / Motor de
+        # Investigación (ui_chatgpt, ui_investigacion) se agregan acá.
+        self.contenedor_acciones = ttk.Frame(main)
+        self.contenedor_acciones.pack(side="bottom", fill="x")
 
         box = ttk.LabelFrame(main, text="Proyecto")
         box.pack(fill="x")
@@ -91,11 +110,11 @@ class EditorUBIGUIA(tk.Tk):
         self.city_cb.grid(row=1, column=2)
         self.city_cb.bind("<<ComboboxSelected>>", lambda e: self.refresh_pois())
 
-        center = ttk.Frame(main)
+        center = ttk.PanedWindow(main, orient="horizontal")
         center.pack(fill="both", expand=True)
 
         pois_box = ttk.LabelFrame(center, text="POIs")
-        pois_box.pack(side="left", fill="both", expand=True)
+        center.add(pois_box, weight=3)
 
         self.poi_list = tk.Listbox(pois_box, selectmode=tk.EXTENDED)
         self.poi_list.pack(side="left", fill="both", expand=True, padx=8, pady=8)
@@ -106,52 +125,77 @@ class EditorUBIGUIA(tk.Tk):
         scroll.pack(side="right", fill="y")
         self.poi_list.configure(yscrollcommand=scroll.set)
 
-        status_box = ttk.LabelFrame(center, text="Estado del POI", width=290)
-        status_box.pack(side="right", fill="y", padx=(10,0))
-        status_box.pack_propagate(False)
-
-        self.status_label = ttk.Label(
-            status_box,
-            textvariable=self.status_var,
-            justify="left",
-            anchor="nw",
-            padding=10
+        # VIS-02/VIS-01: panel de estado de solo lectura y desplazable
+        # (antes era un Label de ancho fijo que cortaba el texto).
+        status_box = ttk.LabelFrame(center, text="Estado del POI")
+        center.add(status_box, weight=2)
+        self.status_text = tk.Text(
+            status_box, wrap="word", width=44, height=12, relief="flat", borderwidth=0,
+            background=self.cget("background"), font=("Segoe UI", 9),
         )
-        self.status_label.pack(fill="both", expand=True)
+        status_scroll = ttk.Scrollbar(status_box, orient="vertical", command=self.status_text.yview)
+        self.status_text.configure(yscrollcommand=status_scroll.set, state="disabled")
+        status_scroll.pack(side="right", fill="y")
+        self.status_text.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
+        self.status_var.trace_add("write", lambda *_: self._mostrar_estado())
+        self._mostrar_estado()
 
-        actions = ttk.Frame(main)
-        actions.pack(fill="x", pady=(10,0))
+        # VIS-10: fila 1 = POI + Contenido; fila 2 = Exportar +
+        # Mantenimiento. Si el ancho no alcanza, los grupos pasan a la
+        # fila siguiente (nunca se ocultan).
+        actions = ventanas.FilaAdaptable(self.contenedor_acciones)
+        actions.pack(fill="x", pady=(10, 0))
+
+        def _boton(grupo, texto, comando):
+            ttk.Button(grupo, text=texto, command=comando).pack(side="left", padx=3, pady=4)
 
         group_poi = ttk.LabelFrame(actions, text="POI")
-        group_poi.pack(side="left", padx=(0,6))
-        ttk.Button(group_poi, text="Nuevo", command=self.new_poi).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_poi, text="Editar MASTER", command=self.edit_master).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_poi, text="POI padre", command=self.edit_poi_padre_codigo).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_poi, text="Ubicación", command=self.edit_geodata_destino).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_poi, text="Validar", command=self.validate_selected).pack(side="left", padx=3, pady=4)
+        for texto, comando in (("Nuevo", self.new_poi), ("Editar MASTER", self.edit_master),
+                               ("POI padre", self.edit_poi_padre_codigo), ("Ubicación", self.edit_geodata_destino),
+                               ("Validar", self.validate_selected)):
+            _boton(group_poi, texto, comando)
+        actions.agregar(group_poi)
 
         group_content = ttk.LabelFrame(actions, text="Contenido")
-        group_content.pack(side="left", padx=6)
-        ttk.Button(group_content, text="Texto ES", command=lambda:self.edit_text("ESPAÑOL")).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Texto EN", command=lambda:self.edit_text("INGLES")).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Texto PT", command=lambda:self.edit_text("PORTUGUES")).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Imágenes", command=self.open_images).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Imágenes POI v1.0", command=self.manage_poi_images).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Videos", command=self.open_videos).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Audio ES", command=lambda:self.open_audio("ESPAÑOL")).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Audio EN", command=lambda:self.open_audio("INGLES")).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_content, text="Audio PT", command=lambda:self.open_audio("PORTUGUES")).pack(side="left", padx=3, pady=4)
+        fila_v1 = ttk.Frame(group_content)
+        fila_v1.pack(anchor="w")
+        ttk.Label(fila_v1, text="POI v1.0:", foreground="#555").pack(side="left", padx=(4, 2))
+        _boton(fila_v1, "Imágenes POI v1.0", self.manage_poi_images)
+        _boton(fila_v1, "Audios POI v1.0", self.manage_poi_audios)
+        fila_textos = ttk.Frame(group_content)
+        fila_textos.pack(anchor="w")
+        ttk.Label(fila_textos, text="Textos (legado):", foreground="#555").pack(side="left", padx=(4, 2))
+        for texto, comando in (("Texto ES", lambda: self.edit_text("ESPAÑOL")), ("Texto EN", lambda: self.edit_text("INGLES")),
+                               ("Texto PT", lambda: self.edit_text("PORTUGUES"))):
+            _boton(fila_textos, texto, comando)
+        fila_carpetas = ttk.Frame(group_content)
+        fila_carpetas.pack(anchor="w")
+        ttk.Label(fila_carpetas, text="Carpetas (legado):", foreground="#555").pack(side="left", padx=(4, 2))
+        for texto, comando in (("Imágenes", self.open_images), ("Videos", self.open_videos),
+                               ("Audio ES", lambda: self.open_audio("ESPAÑOL")), ("Audio EN", lambda: self.open_audio("INGLES")),
+                               ("Audio PT", lambda: self.open_audio("PORTUGUES"))):
+            _boton(fila_carpetas, texto, comando)
+        actions.agregar(group_content)
 
         group_export = ttk.LabelFrame(actions, text="Exportar")
-        group_export.pack(side="left", padx=6)
-        ttk.Button(group_export, text="Generar ZIP", command=self.export_selected).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_export, text="Abrir carpeta", command=self.open_selected_folder).pack(side="left", padx=3, pady=4)
+        _boton(group_export, "Entrega POI v1.0…", self.exportar_entrega_poi_v1)
+        _boton(group_export, "ZIP de respaldo (legado)", self.export_selected)
+        _boton(group_export, "Abrir carpeta", self.open_selected_folder)
+        actions.agregar(group_export, nueva_fila=True)
 
         group_maint = ttk.LabelFrame(actions, text="Mantenimiento")
-        group_maint.pack(side="right", padx=(6,0))
-        ttk.Button(group_maint, text="Actualizar", command=self.refresh_all).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_maint, text="Reparar ciudad", command=self.repair_current_city).pack(side="left", padx=3, pady=4)
-        ttk.Button(group_maint, text="Salir", command=self.destroy).pack(side="left", padx=3, pady=4)
+        for texto, comando in (("Actualizar", self.refresh_all), ("Reparar ciudad", self.repair_current_city),
+                               ("Salir", self.destroy)):
+            _boton(group_maint, texto, comando)
+        actions.agregar(group_maint)
+
+    def _mostrar_estado(self):
+        if not hasattr(self, "status_text"):
+            return
+        self.status_text.configure(state="normal")
+        self.status_text.delete("1.0", "end")
+        self.status_text.insert("1.0", self.status_var.get())
+        self.status_text.configure(state="disabled")
 
     def turismo_root(self):
         return self.cfg.get("turismo_root", "")
@@ -299,14 +343,7 @@ class EditorUBIGUIA(tk.Tk):
         win.bind("<Escape>", on_cancel)
         win.protocol("WM_DELETE_WINDOW", on_cancel)
 
-        win.update_idletasks()
-        x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2
-        y = self.winfo_rooty() + (self.winfo_height() - win.winfo_height()) // 2
-        win.geometry(f"+{x}+{y}")
-
-        win.grab_set()
-        win.lift()
-        win.focus_force()
+        ventanas.preparar_ventana(win, self, redimensionable=False, modal=True, minimo=None)
         entry.focus_set()
         entry.select_range(0, tk.END)
 
@@ -418,7 +455,7 @@ class EditorUBIGUIA(tk.Tk):
                 result["value"] = ""
             else:
                 if not codigo_var.get():
-                    messagebox.showwarning("Atención", "Elegí un POI padre de la lista, o marcá 'POI nuevo'.")
+                    messagebox.showwarning("Atención", "Elegí un POI padre de la lista, o marcá 'POI nuevo'.", parent=win)
                     return
                 result["value"] = codigo_var.get()
             win.destroy()
@@ -435,14 +472,7 @@ class EditorUBIGUIA(tk.Tk):
         win.bind("<Escape>", on_cancel)
         win.protocol("WM_DELETE_WINDOW", on_cancel)
 
-        win.update_idletasks()
-        x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2
-        y = self.winfo_rooty() + (self.winfo_height() - win.winfo_height()) // 2
-        win.geometry(f"+{x}+{y}")
-
-        win.grab_set()
-        win.lift()
-        win.focus_force()
+        ventanas.preparar_ventana(win, self, redimensionable=False, modal=True, minimo=None)
 
         self.wait_window(win)
         return result["value"]
@@ -543,19 +573,19 @@ class EditorUBIGUIA(tk.Tk):
             if not lat_txt and not lng_txt:
                 lat, lng = None, None
             elif not lat_txt or not lng_txt:
-                messagebox.showwarning("Atención", "Completá latitud Y longitud juntas, o dejá ambas vacías.")
+                messagebox.showwarning("Atención", "Completá latitud Y longitud juntas, o dejá ambas vacías.", parent=win)
                 return
             else:
                 try:
                     lat, lng = float(lat_txt), float(lng_txt)
                 except ValueError:
-                    messagebox.showwarning("Atención", "Latitud y longitud deben ser números.")
+                    messagebox.showwarning("Atención", "Latitud y longitud deben ser números.", parent=win)
                     return
                 if not (-90 <= lat <= 90):
-                    messagebox.showwarning("Atención", "La latitud debe estar entre -90 y 90.")
+                    messagebox.showwarning("Atención", "La latitud debe estar entre -90 y 90.", parent=win)
                     return
                 if not (-180 <= lng <= 180):
-                    messagebox.showwarning("Atención", "La longitud debe estar entre -180 y 180.")
+                    messagebox.showwarning("Atención", "La longitud debe estar entre -180 y 180.", parent=win)
                     return
             result["value"] = {"lat": lat, "lng": lng, "destino_ref": destino_var.get().strip()}
             win.destroy()
@@ -573,14 +603,7 @@ class EditorUBIGUIA(tk.Tk):
         win.bind("<Escape>", on_cancel)
         win.protocol("WM_DELETE_WINDOW", on_cancel)
 
-        win.update_idletasks()
-        x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2
-        y = self.winfo_rooty() + (self.winfo_height() - win.winfo_height()) // 2
-        win.geometry(f"+{x}+{y}")
-
-        win.grab_set()
-        win.lift()
-        win.focus_force()
+        ventanas.preparar_ventana(win, self, redimensionable=False, modal=True, minimo=None)
 
         self.wait_window(win)
         return result["value"]
@@ -661,25 +684,59 @@ class EditorUBIGUIA(tk.Tk):
         if not file_path.exists():
             file_path.write_text("", encoding="utf-8")
 
+        ventanas.abrir_unica(self.ventanas_abiertas, ("archivo", str(file_path.resolve())),
+                             lambda: self._crear_editor_archivo(file_path, title))
+
+    def _crear_editor_archivo(self, file_path: Path, title: str):
+        """VIS-09: una ventana por archivo; Guardar / Guardar y cerrar /
+        Cerrar, con aviso de cambios sin guardar y sin sobrescribir un
+        archivo que cambió desde que se abrió."""
         content = file_path.read_text(encoding="utf-8", errors="replace")
+        huella = {"valor": ventanas.huella_archivo(file_path)}
         win = tk.Toplevel(self)
         win.title(title)
-        win.geometry("900x650")
-
-        text = ScrolledText(win, wrap="word", font=("Arial", 11))
-        text.pack(fill="both", expand=True, padx=10, pady=10)
-        text.insert("1.0", content)
-
-        def save():
-            file_path.write_text(text.get("1.0", "end-1c"), encoding="utf-8")
-            self.update_status()
-            messagebox.showinfo("Guardado", "Archivo guardado correctamente.")
-            win.destroy()
 
         bar = ttk.Frame(win)
-        bar.pack(fill="x", padx=10, pady=8)
+        bar.pack(side="bottom", fill="x", padx=10, pady=8)
+        text = ScrolledText(win, wrap="word", font=("Arial", 11), undo=True)
+        text.pack(fill="both", expand=True, padx=10, pady=(10, 0))
+        text.insert("1.0", content)
+        text.edit_modified(False)
+
+        def save(cerrar=False) -> bool:
+            if ventanas.huella_archivo(file_path) != huella["valor"]:
+                messagebox.showerror(
+                    "Archivo modificado",
+                    "El archivo cambió en disco desde que se abrió esta ventana. No se guardó para no "
+                    "sobrescribir esos cambios; cerrá y volvé a abrirlo.",
+                    parent=win,
+                )
+                return False
+            file_path.write_text(text.get("1.0", "end-1c"), encoding="utf-8")
+            huella["valor"] = ventanas.huella_archivo(file_path)
+            text.edit_modified(False)
+            self.update_status()
+            if cerrar:
+                win.destroy()
+            else:
+                messagebox.showinfo("Guardado", "Cambios guardados.", parent=win)
+            return True
+
+        def close():
+            if text.edit_modified():
+                r = messagebox.askyesnocancel("Cambios sin guardar", "¿Guardar los cambios antes de cerrar?", parent=win)
+                if r is None or (r and not save(cerrar=True)):
+                    return
+                if r:
+                    return
+            win.destroy()
+
+        ttk.Button(bar, text="Cerrar", command=close).pack(side="right", padx=4)
+        ttk.Button(bar, text="Guardar y cerrar", command=lambda: save(cerrar=True)).pack(side="right", padx=4)
         ttk.Button(bar, text="Guardar", command=save).pack(side="right", padx=4)
-        ttk.Button(bar, text="Cancelar", command=win.destroy).pack(side="right", padx=4)
+        win.protocol("WM_DELETE_WINDOW", close)
+        ventanas.preparar_ventana(win, self, 900, 650)
+        return win
 
     def edit_master(self):
         path = self.selected_path()
@@ -702,264 +759,23 @@ class EditorUBIGUIA(tk.Tk):
             folder.mkdir(parents=True, exist_ok=True)
             open_folder(folder)
 
-    def _codigos_entidad_del_poi_package(self, path: Path) -> list[str]:
-        """Códigos de entidad conocidos (poi/obras/elementos/
-        subelementos/personas/simbolos/relaciones) del
-        `poi_package.json` ya ensamblado de este POI, para poblar el
-        combo de `entidad_ref` del gestor de imágenes. `[]` si todavía
-        no hay ningún `poi_package.json` (POI nuevo, sin investigar)."""
-        paquete = adaptador_poi.leer_poi_package(path)
-        if not paquete:
-            return []
-        codigos = [paquete["poi"]["codigo"]] if paquete.get("poi", {}).get("codigo") else []
-        for coleccion in ("obras", "elementos", "subelementos", "personas", "simbolos", "relaciones"):
-            codigos += [o["codigo"] for o in paquete.get(coleccion, []) if o.get("codigo")]
-        return codigos
-
-    def _copiar_imagen_local(self, origen: Path, carpeta_imagenes: Path) -> Path:
-        """Copia `origen` dentro de `carpeta_imagenes` (la carpeta
-        `imagenes/` ya existente del POI -- mismo almacenamiento que
-        usa el botón "Imágenes" legado). Nunca sobrescribe un destino
-        con contenido distinto: si el nombre ya existe con otro
-        contenido, agrega un sufijo numérico. Si el nombre ya existe
-        con el MISMO contenido, reutiliza el archivo existente (no
-        duplica)."""
-        import hashlib
-        import shutil
-
-        def _sha256(p: Path) -> str:
-            h = hashlib.sha256()
-            with open(p, "rb") as f:
-                for bloque in iter(lambda: f.read(65536), b""):
-                    h.update(bloque)
-            return h.hexdigest()
-
-        carpeta_imagenes.mkdir(parents=True, exist_ok=True)
-        nombre_base = "".join(c for c in origen.stem if c.isalnum() or c in "._- ") or "imagen"
-        sufijo = origen.suffix.lower()
-        destino = carpeta_imagenes / f"{nombre_base}{sufijo}"
-        contador = 1
-        while destino.exists() and _sha256(destino) != _sha256(origen):
-            contador += 1
-            destino = carpeta_imagenes / f"{nombre_base}_{contador}{sufijo}"
-        if not destino.exists():
-            shutil.copy2(origen, destino)
-        return destino
-
     def manage_poi_images(self):
-        """Bloque B del cierre de producción (sección 1.4/4 del plan
-        de cierre): gestión mínima completa de `imagenes[]` -- incorporar
-        una imagen local, previsualizarla, asociarla a una entidad,
-        editar su metadata (autor/derechos/fuente/orden), eliminar la
-        asociación (nunca el archivo físico) y persistir en
-        `_research/imagenes.json` (lo mismo que exporta
-        `imagenes.cargar_imagenes()` al `poi_package.json`)."""
+        """Gestor "Imágenes POI v1.0" (ver `ui_imagenes.py`): una sola
+        ventana por POI (VIS-09)."""
         path = self.selected_path()
         if not path:
             return
-        if not _PIL_DISPONIBLE:
-            messagebox.showwarning(
-                "Atención",
-                "El paquete Pillow no está instalado -- el gestor funciona igual, "
-                "pero sin previsualización de la imagen seleccionada.",
-            )
+        ventanas.abrir_unica(self.ventanas_abiertas, ("imagenes", str(path)),
+                             lambda: ui_imagenes.abrir_gestor_imagenes(self, path))
 
-        win = tk.Toplevel(self)
-        win.title(f"Imágenes POI v1.0 — {path.name}")
-        win.geometry("760x520")
-        win.transient(self)
-
-        entradas = imagenes_package.leer_entradas_crudas(path)
-        codigos_entidad = self._codigos_entidad_del_poi_package(path)
-        preview_img = {"ref": None}  # evita que el GC se lleve la imagen de Tk
-
-        izquierda = ttk.Frame(win, padding=8)
-        izquierda.pack(side="left", fill="y")
-        ttk.Label(izquierda, text="Imágenes asociadas:").pack(anchor="w")
-        lista = tk.Listbox(izquierda, width=34, height=20, exportselection=False)
-        lista.pack(fill="y", expand=True)
-
-        derecha = ttk.Frame(win, padding=8)
-        derecha.pack(side="left", fill="both", expand=True)
-
-        preview_label = ttk.Label(derecha, text="(sin previsualización)", anchor="center")
-        preview_label.pack(fill="x", pady=(0, 8))
-
-        form = ttk.Frame(derecha)
-        form.pack(fill="x")
-
-        entidad_var = tk.StringVar()
-        descripcion_var = tk.StringVar()
-        alt_var = tk.StringVar()
-        autor_var = tk.StringVar()
-        derechos_var = tk.StringVar()
-        fuente_var = tk.StringVar()
-        url_var = tk.StringVar()
-        orden_var = tk.StringVar()
-        archivo_local_var = tk.StringVar(value="(ninguno -- solo URL remota)")
-
-        ttk.Label(form, text="Entidad (entidad_ref):").grid(row=0, column=0, sticky="w")
-        combo_entidad = ttk.Combobox(form, textvariable=entidad_var, values=codigos_entidad, width=40)
-        combo_entidad.grid(row=0, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="Descripción:").grid(row=1, column=0, sticky="w")
-        ttk.Entry(form, textvariable=descripcion_var, width=50).grid(row=1, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="Texto alternativo:").grid(row=2, column=0, sticky="w")
-        ttk.Entry(form, textvariable=alt_var, width=50).grid(row=2, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="Autor:").grid(row=3, column=0, sticky="w")
-        ttk.Entry(form, textvariable=autor_var, width=50).grid(row=3, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="Derechos / licencia:").grid(row=4, column=0, sticky="w")
-        ttk.Entry(form, textvariable=derechos_var, width=50).grid(row=4, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="Fuente (fuente_ref, opcional):").grid(row=5, column=0, sticky="w")
-        ttk.Entry(form, textvariable=fuente_var, width=50).grid(row=5, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="URL remota (publicable):").grid(row=6, column=0, sticky="w")
-        ttk.Entry(form, textvariable=url_var, width=50).grid(row=6, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="Orden:").grid(row=7, column=0, sticky="w")
-        ttk.Entry(form, textvariable=orden_var, width=10).grid(row=7, column=1, sticky="w", pady=2)
-
-        ttk.Label(form, text="Archivo local incorporado:").grid(row=8, column=0, sticky="w")
-        ttk.Label(form, textvariable=archivo_local_var, foreground="#555").grid(row=8, column=1, sticky="w")
-
-        ttk.Label(
-            derecha,
-            text="Sin URL remota, la imagen queda incorporada al proyecto pero NO es publicable todavía "
-                 "(Validar lo marcará como error hasta que tenga un REMOTE_URL real).",
-            foreground="#a00", wraplength=420, justify="left",
-        ).pack(anchor="w", pady=(8, 0))
-
-        def _refrescar_lista(seleccionar: int | None = None):
-            lista.delete(0, tk.END)
-            for e in entradas:
-                lista.insert(tk.END, f"{e.get('codigo') or '(sin código)'} — {e.get('entidad_ref') or '(sin entidad)'}")
-            if seleccionar is not None and 0 <= seleccionar < len(entradas):
-                lista.selection_set(seleccionar)
-                lista.activate(seleccionar)
-                _cargar_formulario(seleccionar)
-
-        def _mostrar_preview(archivo_local: str):
-            if not archivo_local or not _PIL_DISPONIBLE:
-                preview_label.configure(image="", text="(sin previsualización)")
-                preview_img["ref"] = None
-                return
-            ruta = path / archivo_local
-            if not ruta.is_file():
-                preview_label.configure(image="", text="(archivo local no encontrado)")
-                preview_img["ref"] = None
-                return
-            try:
-                with Image.open(ruta) as im:
-                    im = im.copy()
-                im.thumbnail((360, 240))
-                tkimg = ImageTk.PhotoImage(im)
-            except Exception:
-                preview_label.configure(image="", text="(no se pudo abrir la imagen)")
-                preview_img["ref"] = None
-                return
-            preview_img["ref"] = tkimg  # mantener referencia viva
-            preview_label.configure(image=tkimg, text="")
-
-        def _cargar_formulario(indice: int):
-            e = entradas[indice]
-            entidad_var.set(e.get("entidad_ref", ""))
-            descripcion_var.set(e.get("descripcion", ""))
-            alt_var.set(e.get("alt", ""))
-            autor_var.set(e.get("autor", ""))
-            derechos_var.set(e.get("derechos", ""))
-            fuente_var.set(e.get("fuente_ref", ""))
-            url_var.set(e.get("url", ""))
-            orden_var.set(str(e.get("orden", indice + 1)))
-            archivo_local_var.set(e.get("archivo_local") or "(ninguno -- solo URL remota)")
-            _mostrar_preview(e.get("archivo_local", ""))
-
-        def _on_select(event=None):
-            seleccion = lista.curselection()
-            if seleccion:
-                _cargar_formulario(seleccion[0])
-
-        lista.bind("<<ListboxSelect>>", _on_select)
-
-        def _indice_seleccionado() -> int | None:
-            seleccion = lista.curselection()
-            return seleccion[0] if seleccion else None
-
-        def agregar_imagen_local():
-            origen = filedialog.askopenfilename(
-                title="Elegir imagen",
-                filetypes=[("Imágenes", "*.jpg *.jpeg *.png *.webp"), ("Todos los archivos", "*.*")],
-            )
-            if not origen:
-                return
-            origen = Path(origen)
-            destino = self._copiar_imagen_local(origen, path / SHARED_IMAGES_FOLDER)
-            archivo_local = destino.relative_to(path).as_posix()
-            nueva = {
-                "codigo": "", "entidad_ref": codigos_entidad[0] if codigos_entidad else "",
-                "archivo_local": archivo_local, "url": "",
-                "descripcion": "", "alt": "", "autor": "", "derechos": "", "fuente_ref": "",
-                "orden": len(entradas) + 1,
-            }
-            entradas.append(nueva)
-            imagenes_package.escribir_entradas(path, entradas)
-            _refrescar_lista(seleccionar=len(entradas) - 1)
-
-        def guardar_cambios():
-            indice = _indice_seleccionado()
-            if indice is None:
-                messagebox.showwarning("Atención", "Seleccioná una imagen de la lista.")
-                return
-            if not entidad_var.get().strip():
-                messagebox.showwarning("Atención", "La entidad asociada (entidad_ref) es obligatoria.")
-                return
-            try:
-                orden = int(orden_var.get())
-            except ValueError:
-                messagebox.showwarning("Atención", "'Orden' debe ser un número entero.")
-                return
-            e = entradas[indice]
-            e["entidad_ref"] = entidad_var.get().strip()
-            e["descripcion"] = descripcion_var.get().strip()
-            e["alt"] = alt_var.get().strip()
-            e["autor"] = autor_var.get().strip()
-            e["derechos"] = derechos_var.get().strip()
-            e["fuente_ref"] = fuente_var.get().strip()
-            e["url"] = url_var.get().strip()
-            e["orden"] = orden
-            if not (e.get("codigo") or "").strip():
-                e["codigo"] = f"img-{e['entidad_ref']}-{indice + 1:02d}"
-            imagenes_package.escribir_entradas(path, entradas)
-            _refrescar_lista(seleccionar=indice)
-            messagebox.showinfo("Listo", "Cambios guardados correctamente.")
-
-        def eliminar_asociacion():
-            indice = _indice_seleccionado()
-            if indice is None:
-                messagebox.showwarning("Atención", "Seleccioná una imagen de la lista.")
-                return
-            if not messagebox.askyesno(
-                "Confirmar",
-                "¿Eliminar esta asociación? El archivo local (si lo hay) NO se borra del disco.",
-            ):
-                return
-            del entradas[indice]
-            imagenes_package.escribir_entradas(path, entradas)
-            preview_label.configure(image="", text="(sin previsualización)")
-            preview_img["ref"] = None
-            _refrescar_lista()
-
-        botones = ttk.Frame(derecha)
-        botones.pack(fill="x", pady=(16, 0))
-        ttk.Button(botones, text="Agregar imagen local...", command=agregar_imagen_local).pack(side="left", padx=3)
-        ttk.Button(botones, text="Guardar cambios", command=guardar_cambios).pack(side="left", padx=3)
-        ttk.Button(botones, text="Eliminar asociación", command=eliminar_asociacion).pack(side="left", padx=3)
-        ttk.Button(botones, text="Cerrar", command=win.destroy).pack(side="right", padx=3)
-
-        _refrescar_lista(seleccionar=0 if entradas else None)
+    def manage_poi_audios(self):
+        """Gestor "Audios POI v1.0" (Tarea 4, ver `ui_audios.py`): una
+        sola ventana por POI (VIS-09)."""
+        path = self.selected_path()
+        if not path:
+            return
+        ventanas.abrir_unica(self.ventanas_abiertas, ("audios", str(path)),
+                             lambda: ui_audios.abrir_gestor_audios(self, path))
 
     def open_videos(self):
         path = self.selected_path()
@@ -980,10 +796,87 @@ class EditorUBIGUIA(tk.Tk):
         if path:
             open_folder(path)
 
+    def _mostrar_informe(self, titulo: str, texto: str, ancho=760, alto=520):
+        """Ventana de solo lectura, desplazable, para informes largos
+        (un messagebox recorta el texto y no se puede desplazar)."""
+        win = tk.Toplevel(self)
+        win.title(titulo)
+        ttk.Button(win, text="Cerrar", command=win.destroy).pack(side="bottom", anchor="e", padx=10, pady=8)
+        caja = ScrolledText(win, wrap="word", font=("Segoe UI", 10))
+        caja.pack(fill="both", expand=True, padx=10, pady=(10, 0))
+        caja.insert("1.0", texto)
+        caja.configure(state="disabled")
+        ventanas.preparar_ventana(win, self, ancho, alto)
+        return win
+
     def validate_selected(self):
+        """Validación POI v1.0 del POI seleccionado (POI_PACKAGE +
+        requisitos de entrega importable) y, aparte, el chequeo de
+        archivos del flujo legado."""
         path = self.selected_path()
-        if path:
-            messagebox.showinfo("Validación", validate_text(path))
+        if not path:
+            return
+        lineas = [path.name, ""]
+        paquete = adaptador_poi.leer_poi_package(path)
+        if paquete is None:
+            lineas += ["POI v1.0: todavía no hay poi_package.json (falta la investigación).", ""]
+        else:
+            if multimedia.sincronizar_multimedia(path) != {"imagenes": None, "audios": None}:
+                paquete = adaptador_poi.leer_poi_package(path)
+            problemas = validar_poi_package(paquete)
+            errores = [p for p in problemas if p.nivel == NIVEL_ERROR]
+            advertencias = [p for p in problemas if p.nivel != NIVEL_ERROR]
+            motivos = cargar_exportador_entrega().motivos_no_importable(path, paquete, problemas)
+            lineas.append(
+                "POI v1.0: LISTO PARA UNA ENTREGA IMPORTABLE" if not motivos
+                else f"POI v1.0: NO importable todavía ({len(motivos)} motivo(s))"
+            )
+            lineas.append(f"Errores: {len(errores)} · Advertencias: {len(advertencias)}")
+            if motivos:
+                lineas += ["", "Pendiente para poder importar:"] + [f"  • {m}" for m in motivos]
+            if advertencias:
+                lineas += ["", "Advertencias:"] + [f"  • {p}" for p in advertencias]
+            lineas.append("")
+        lineas += ["Flujo legado (archivos de texto y carpetas):", validate_text(path)]
+        self._mostrar_informe(f"Validación — {path.name}", "\n".join(lineas))
+
+    def exportar_entrega_poi_v1(self):
+        """VIS-16: entrega POI v1.0 importable en UBIGUIA, con el
+        exportador existente (`tools/exportar_entrega.py`, modo
+        estricto). Si el POI no cumple los requisitos finales, se informa
+        el motivo y no se genera nada."""
+        path = self.selected_path()
+        if not path:
+            return
+        if adaptador_poi.leer_poi_package(path) is None:
+            messagebox.showwarning("Entrega POI v1.0", "Este POI todavía no tiene poi_package.json.", parent=self)
+            return
+        exportador = cargar_exportador_entrega()
+        multimedia.sincronizar_multimedia(path)
+        destino = project_root() / "export" / "entregas_poi_v1" / datetime.now().strftime("%Y%m%d-%H%M%S")
+        try:
+            resumen = exportador.exportar_poi(path, destino, estricto=True)
+        except exportador.ErrorExportacion as exc:
+            motivos = getattr(exc, "motivos", []) or [str(exc)]
+            self._mostrar_informe(
+                "Entrega POI v1.0 bloqueada",
+                f"{path.name}\n\nNo se generó la entrega: el POI no cumple los requisitos para importarse en UBIGUIA.\n\n"
+                "Motivos:\n" + "\n".join(f"  • {m}" for m in motivos)
+                + "\n\nResolvé estos puntos (Validar, Imágenes POI v1.0, Audios POI v1.0) y volvé a exportar.\n"
+                "Para un respaldo de la carpeta usá «ZIP de respaldo (legado)» (no es importable).",
+            )
+            return
+        audios = sum(1 for r in resumen.archivos if r.startswith("audios/"))
+        imagenes = sum(1 for r in resumen.archivos if r.startswith("imagenes/"))
+        texto = (
+            f"Entrega POI v1.0 generada: LISTA PARA IMPORTAR\n\nPOI: {resumen.poi_codigo}\n"
+            f"Archivos en el MANIFEST: {len(resumen.archivos)} (audios: {audios}, imágenes: {imagenes})\n"
+            f"Carpeta: {resumen.carpeta_salida}\nZIP: {resumen.zip_path}\n"
+        )
+        if resumen.advertencias:
+            texto += "\nAdvertencias:\n" + "\n".join(f"  • {a}" for a in resumen.advertencias)
+        self._mostrar_informe("Entrega POI v1.0", texto)
+        open_folder(destino)
 
     def repair_current_city(self):
         city = self.current_city_path()
@@ -1014,11 +907,14 @@ class EditorUBIGUIA(tk.Tk):
         )
 
         messagebox.showinfo(
-            "Exportación correcta",
+            "ZIP de respaldo (legado)",
             f"{zip_path.name}\n\n"
+            "Respaldo de las carpetas completas de los POI seleccionados.\n"
+            "NO es una entrega importable en UBIGUIA (para eso: «Entrega POI v1.0»).\n\n"
             f"POIs: {len(paths)}\n"
-            f"Imágenes: {images}\n"
-            f"Audios: {audios}\n\n"
-            f"Ubicación:\n{zip_path.parent}"
+            f"Archivos de imagen en carpetas: {images}\n"
+            f"Archivos de audio en carpetas <IDIOMA>/audio: {audios}\n\n"
+            f"Ubicación:\n{zip_path.parent}",
+            parent=self,
         )
         open_folder(project_root() / "export")

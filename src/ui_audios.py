@@ -58,8 +58,8 @@ def abrir_gestor_audios(parent, poi_dir: Path):
     ttk.Label(izquierda, text="Audios asociados:").pack(anchor="w")
     columnas = ("contenido", "idioma", "tipo", "estado")
     tabla = ttk.Treeview(izquierda, columns=columnas, show="headings", selectmode="browse", height=18)
-    for col, texto, ancho in (("contenido", "Contenido", 260), ("idioma", "Idioma", 70),
-                              ("tipo", "Tipo", 110), ("estado", "Estado", 170)):
+    for col, texto, ancho in (("contenido", "Contenido", 240), ("idioma", "Idioma", 62),
+                              ("tipo", "Tipo", 96), ("estado", "Estado", 120)):
         tabla.heading(col, text=texto)
         tabla.column(col, width=ancho, anchor="w", stretch=(col == "contenido"))
     barra_tabla = ttk.Scrollbar(izquierda, orient="vertical", command=tabla.yview)
@@ -144,15 +144,17 @@ def abrir_gestor_audios(parent, poi_dir: Path):
     btn_revisado.grid(row=fila, column=0, columnspan=2, sticky="w", pady=(4, 0))
     fila += 1
 
-    botones = ttk.Frame(form)
-    botones.grid(row=fila, column=0, columnspan=2, sticky="w", pady=(14, 4))
-    ttk.Button(botones, text="Nuevo audio", command=lambda: nuevo()).pack(side="left", padx=(0, 4))
-    ttk.Button(botones, text="Guardar cambios", command=lambda: guardar()).pack(side="left", padx=4)
-    ttk.Button(botones, text="Guardar y cerrar", command=lambda: guardar(cerrar=True)).pack(side="left", padx=4)
-    ttk.Button(botones, text="Descartar cambios", command=lambda: descartar()).pack(side="left", padx=4)
-    btn_eliminar = ttk.Button(botones, text="Eliminar asociación…", command=lambda: eliminar())
-    btn_eliminar.pack(side="left", padx=4)
-    ttk.Button(botones, text="Cerrar", command=lambda: cerrar()).pack(side="left", padx=4)
+    # Botones fuera del área desplazable: siempre visibles.
+    botones = ventanas.botonera(derecha, [
+        [("Guardar cambios", lambda: guardar()), ("Guardar y cerrar", lambda: guardar(cerrar=True)),
+         ("Descartar cambios", lambda: descartar())],
+        [("Nuevo audio", lambda: nuevo()), ("Eliminar asociación…", lambda: eliminar()), ("Cerrar", lambda: cerrar())],
+    ])
+    botones.pack(side="bottom", anchor="w", padx=8, pady=(8, 0), before=marco)
+    btn_eliminar = botones.botones["Eliminar asociación…"]
+    ventanas.ajustar_texto_al_ancho(form, [w for w in form.grid_slaves() if isinstance(w, ttk.Label)
+                                           and str(w.cget("wraplength")) not in ("", "0")], margen=160)
+    ventanas.ubicar_separador(paned, win, 0.42)
 
     # --- Lógica -----------------------------------------------------------
     def _snapshot():

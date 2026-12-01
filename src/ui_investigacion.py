@@ -66,7 +66,7 @@ def apply_investigacion_ui(EditorClass):
 
     def build_ui(self):
         original_build_ui(self)
-        main = self.winfo_children()[0]
+        main = getattr(self, "contenedor_acciones", None) or self.winfo_children()[0]
         box = ttk.LabelFrame(main, text="Motor de Investigación")
         box.pack(fill="x", pady=(8, 0))
         self.btn_investigar_poi = ttk.Button(

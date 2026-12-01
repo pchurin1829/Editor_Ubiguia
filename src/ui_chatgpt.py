@@ -15,7 +15,7 @@ def apply_chatgpt_workflow(EditorClass):
 
     def build_ui(self):
         original_build_ui(self)
-        main = self.winfo_children()[0]
+        main = getattr(self, "contenedor_acciones", None) or self.winfo_children()[0]
         box = ttk.LabelFrame(main, text="Generación de contenido con ChatGPT")
         box.pack(fill="x", pady=(8, 0))
         ttk.Button(box, text="1. Generar Texto ES", command=lambda: self.prepare_stage_prompt("ES")).pack(side="left", padx=5, pady=5)

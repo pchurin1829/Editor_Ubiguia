@@ -212,8 +212,11 @@ def guardar_entradas(poi_dir: Path, entradas: list[dict], codigos_contenido: set
 def estado_publicacion(entrada: dict, poi_dir: Path) -> list[str]:
     """Lo que le falta a un audio para ser publicable (vacío = listo)."""
     faltan = []
-    if not (entrada.get("archivo") or "").strip():
+    archivo = (entrada.get("archivo") or "").strip()
+    if not archivo:
         faltan.append("ruta UBIGUIA")
+    elif not ruta_ubiguia_valida(archivo):
+        faltan.append("ruta UBIGUIA válida (hoy es una ruta local)")
     if not entrada.get("duracion_seg"):
         faltan.append("duración")
     local = entrada.get("archivo_local")

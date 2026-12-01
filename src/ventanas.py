@@ -197,6 +197,48 @@ def abrir_unica(registro: dict, clave, crear):
     return win
 
 
+def botonera(master, filas) -> ttk.Frame:
+    """Botones en varias filas (nunca una fila más ancha que el panel):
+    `filas` = [[(texto, comando), ...], ...]. Devuelve el frame; cada
+    botón queda accesible en `frame.botones[texto]`."""
+    marco = ttk.Frame(master)
+    marco.botones = {}
+    for fila in filas:
+        f = ttk.Frame(marco)
+        f.pack(anchor="w", pady=2)
+        for texto, comando in fila:
+            b = ttk.Button(f, text=texto, command=comando)
+            b.pack(side="left", padx=(0, 6))
+            marco.botones[texto] = b
+    return marco
+
+
+def ajustar_texto_al_ancho(contenedor, etiquetas, margen=24) -> None:
+    """Las etiquetas largas se reacomodan al ancho real del contenedor."""
+    def _ajustar(event):
+        for etiqueta in etiquetas:
+            etiqueta.configure(wraplength=max(200, event.width - margen))
+    contenedor.bind("<Configure>", _ajustar, add="+")
+
+
+def ubicar_separador(paned, win, proporcion=0.42) -> None:
+    """Posición inicial del separador de un PanedWindow horizontal."""
+    def _ubicar():
+        try:
+            paned.sashpos(0, int(win.winfo_width() * proporcion))
+        except tk.TclError:
+            pass
+    identificador = win.after(80, _ubicar)
+    paned.bind("<Destroy>", lambda _e: _cancelar(win, identificador), add="+")
+
+
+def _cancelar(win, identificador) -> None:
+    try:
+        win.after_cancel(identificador)
+    except (tk.TclError, ValueError):
+        pass
+
+
 def huella_archivo(ruta) -> tuple | None:
     """(mtime_ns, tamaño) de `ruta`, o `None` si no existe."""
     ruta = Path(ruta)
@@ -252,7 +294,7 @@ class FilaAdaptable(ttk.Frame):
                 x += widget.winfo_reqwidth() + self._sep
                 alto = max(alto, widget.winfo_reqheight())
             y += alto + self._sep
-        if int(self.cget("height") or 0) != y:
+        if int(str(self.cget("height") or 0)) != y:
             self.configure(height=y)
 
 
