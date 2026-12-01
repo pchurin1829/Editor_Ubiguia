@@ -1,0 +1,14 @@
+{
+  "destino_verificado": "http://127.0.0.1:8001",
+  "publicacion": {
+    "poi": "poi-paseo-del-bosque-la-plata",
+    "ya_estaba_publicado": true,
+    "entidades_publicadas_por_tipo": {
+      "POI": 0,
+      "OBRA": 0,
+      "ELEMENTO": 0
+    },
+    "contenidos_publicados": 0,
+    "juegos_publicados": 0
+  }
+}

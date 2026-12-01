@@ -1,0 +1,23 @@
+{
+  "destino_verificado": "http://127.0.0.1:8001",
+  "audios": [
+    {
+      "archivo": "audio-bosque-principal-es.mp3",
+      "estado": "ya presente, SHA-256 idéntico (no se copió)",
+      "sha256_instalado": "5b2d047f3f0c945d02d24f9d963724b472b2466a81e257a89cace16ee109a309",
+      "coincide_manifest": true
+    },
+    {
+      "archivo": "audio-bosque-saber-mas-es.mp3",
+      "estado": "ya presente, SHA-256 idéntico (no se copió)",
+      "sha256_instalado": "0de461827ec8a42fd1cec9e99102b4da902ef899836393625772183aae97c0fb",
+      "coincide_manifest": true
+    },
+    {
+      "archivo": "audio-principal-bosque-es-01.mp3",
+      "estado": "copiado (no existía)",
+      "sha256_instalado": "b440086d4cd4298d9430f2d068e95b841997ab6a52b962e7bd12cc9235eb1c11",
+      "coincide_manifest": true
+    }
+  ]
+}

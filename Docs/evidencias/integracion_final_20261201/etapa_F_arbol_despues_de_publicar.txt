@@ -1,0 +1,1 @@
+﻿clase | codigo | estado_actual

@@ -1,6 +1,15 @@
 # Guía de pruebas visuales — Cierre de producción POI v1.0
 
-## Segundo ciclo (2026-12-01) — repetir primero
+## Estado al 2026-12-01: aceptación e integración cerradas
+
+El usuario aprobó las pruebas manuales del segundo ciclo (idiomas,
+Ubicación sin backend, creación/eliminación de obras, audios,
+generación de la entrega). La prueba final de integración con ese ZIP
+real quedó **APROBADA CON LIMITACIONES**:
+`Docs/INFORME_CIERRE_INTEGRACION_EDITOR_UBIGUIA_20261201.md`. Las
+secciones siguientes quedan como referencia para repetir pruebas.
+
+## Segundo ciclo (2026-12-01)
 
 Detalle en `Docs/INFORME_SEGUNDO_CICLO_VISUAL_20261201.md`. Usar
 `04-Paseo del Bosque (copia limpia idiomas)` (la `03` conserva la

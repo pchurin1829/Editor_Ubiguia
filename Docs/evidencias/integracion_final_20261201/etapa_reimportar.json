@@ -1,0 +1,34 @@
+{
+  "destino_verificado": "http://127.0.0.1:8001",
+  "ingesta": {
+    "success": true,
+    "poi_codigo": "poi-paseo-del-bosque-la-plata",
+    "created": 0,
+    "updated": 0,
+    "reused": 192,
+    "created_by_type": {},
+    "updated_by_type": {},
+    "reused_by_type": {
+      "pois": 1,
+      "personas": 14,
+      "simbolos": 1,
+      "obras": 9,
+      "elementos": 11,
+      "relaciones": 12,
+      "fuentes": 22,
+      "evidencias": 27,
+      "afirmaciones": 23,
+      "afirmacion_evidencias": 31,
+      "discrepancias": 2,
+      "discrepancia_afirmaciones": 3,
+      "contenidos": 8,
+      "contenido_afirmaciones": 22,
+      "audios": 3,
+      "imagenes": 1,
+      "juegos_observacion": 2
+    },
+    "warnings": [],
+    "errors": []
+  },
+  "foto": "foto_4_despues_reimportar.json"
+}

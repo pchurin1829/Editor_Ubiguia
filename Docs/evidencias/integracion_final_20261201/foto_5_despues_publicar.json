@@ -1,0 +1,585 @@
+{
+  "aislamiento": [
+    {
+      "base": "ubiguia_editor_integracion_test",
+      "puerto": 55432,
+      "data_dir": "C:/UBIGUIA_aislado/recorrido02/pgdata"
+    }
+  ],
+  "entidades": [
+    {
+      "id": 488,
+      "codigo": "elemento-busto-almafuerte",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 489,
+      "codigo": "elemento-busto-ameghino",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 493,
+      "codigo": "elemento-busto-favaloro",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 490,
+      "codigo": "elemento-busto-korn",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 491,
+      "codigo": "elemento-busto-spegazzini",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 492,
+      "codigo": "elemento-busto-vucetich",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 494,
+      "codigo": "elemento-columna-granito-brown",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 485,
+      "codigo": "elemento-cupula-telescopio-observatorio",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 486,
+      "codigo": "elemento-fachada-neorrenacentista-observatorio",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 495,
+      "codigo": "elemento-figura-artigas",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 487,
+      "codigo": "elemento-planta-oval-museo",
+      "tipo_entidad": "ELEMENTO",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.612723"
+    },
+    {
+      "id": 482,
+      "codigo": "obra-la-gruta",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 481,
+      "codigo": "obra-lago-del-bosque",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 480,
+      "codigo": "obra-monumento-artigas",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 478,
+      "codigo": "obra-monumento-cinco-sabios",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 479,
+      "codigo": "obra-monumento-guillermo-brown",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 477,
+      "codigo": "obra-museo-ciencias-naturales-la-plata",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 476,
+      "codigo": "obra-observatorio-astronomico-la-plata",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 484,
+      "codigo": "obra-planetario-la-plata",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 483,
+      "codigo": "obra-zoologico-bioparque",
+      "tipo_entidad": "OBRA",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 468,
+      "codigo": "persona-alejandro-korn",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.789333"
+    },
+    {
+      "id": 466,
+      "codigo": "persona-almafuerte",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.789333"
+    },
+    {
+      "id": 469,
+      "codigo": "persona-carlos-spegazzini",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.789333"
+    },
+    {
+      "id": 462,
+      "codigo": "persona-dardo-rocha",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.774217"
+    },
+    {
+      "id": 472,
+      "codigo": "persona-domingo-sarmiento",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.798346"
+    },
+    {
+      "id": 467,
+      "codigo": "persona-florentino-ameghino",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.789333"
+    },
+    {
+      "id": 473,
+      "codigo": "persona-guillermo-brown",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.798346"
+    },
+    {
+      "id": 474,
+      "codigo": "persona-jose-artigas",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.798346"
+    },
+    {
+      "id": 470,
+      "codigo": "persona-juan-vucetich",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.798346"
+    },
+    {
+      "id": 461,
+      "codigo": "persona-martin-iraola",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.774217"
+    },
+    {
+      "id": 464,
+      "codigo": "persona-maximo-maldonado",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.789333"
+    },
+    {
+      "id": 463,
+      "codigo": "persona-pedro-benoit",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.788312"
+    },
+    {
+      "id": 465,
+      "codigo": "persona-pietro-costa",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.789333"
+    },
+    {
+      "id": 471,
+      "codigo": "persona-rene-favaloro",
+      "tipo_entidad": "PERSONA",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.798346"
+    },
+    {
+      "id": 460,
+      "codigo": "poi-paseo-del-bosque-la-plata",
+      "tipo_entidad": "POI",
+      "estado": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.59767"
+    },
+    {
+      "id": 497,
+      "codigo": "rel-benoit-observatorio",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.838153"
+    },
+    {
+      "id": 498,
+      "codigo": "rel-busto-almafuerte-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.839215"
+    },
+    {
+      "id": 499,
+      "codigo": "rel-busto-ameghino-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.839215"
+    },
+    {
+      "id": 503,
+      "codigo": "rel-busto-favaloro-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.847342"
+    },
+    {
+      "id": 500,
+      "codigo": "rel-busto-korn-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.839215"
+    },
+    {
+      "id": 501,
+      "codigo": "rel-busto-spegazzini-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.839215"
+    },
+    {
+      "id": 502,
+      "codigo": "rel-busto-vucetich-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.839215"
+    },
+    {
+      "id": 504,
+      "codigo": "rel-columna-brown-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.848384"
+    },
+    {
+      "id": 505,
+      "codigo": "rel-figura-artigas-representa",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.848384"
+    },
+    {
+      "id": 506,
+      "codigo": "rel-iraola-poi",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.848384"
+    },
+    {
+      "id": 496,
+      "codigo": "rel-maldonado-cinco-sabios",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.8231"
+    },
+    {
+      "id": 507,
+      "codigo": "rel-rocha-observatorio",
+      "tipo_entidad": "RELACION",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.848384"
+    },
+    {
+      "id": 475,
+      "codigo": "simbolo-higienismo-urbano",
+      "tipo_entidad": "SIMBOLO",
+      "estado": "BORRADOR",
+      "updated_at": "2026-12-01T02:12:54.804926"
+    }
+  ],
+  "poi": [
+    {
+      "id": 460,
+      "codigo": "poi-paseo-del-bosque-la-plata",
+      "estado": "PUBLICADO",
+      "latitud": -34.909722,
+      "longitud": -57.933611,
+      "destino": "destino.argentina.buenos-aires.la-plata"
+    }
+  ],
+  "contenidos": [
+    {
+      "id": 83,
+      "codigo": "cont-principal-bosque",
+      "entidad": "poi-paseo-del-bosque-la-plata",
+      "tipo": "PRINCIPAL",
+      "titulo": {
+        "en": "English test"
+      },
+      "texto": {
+        "en": "Before La Plata existed, this forest was already here.",
+        "es": "Antes de que existiera La Plata, ya existía este bosque. Todo empezó como la estancia de la familia Iraola, que desde 1856 plantó miles de árboles donde antes había solo pampa. Cuando se fundó la ciudad en 1882, el gobierno decidió conservar esa arboleda y convertirla en un gran parque público: el Paseo del Bosque. Hoy reúne, en un mismo paseo, el Observatorio Astronómico, el Museo de Ciencias Naturales, el Zoológico, un lago, una gruta y varios monumentos. Caminarlo es, en cierto modo, caminar por la primera idea de la ciudad: un pulmón verde pensado para dar salud, ciencia y prestigio a la nueva capital provincial."
+      },
+      "orden": 1,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T23:01:39.862668"
+    },
+    {
+      "id": 89,
+      "codigo": "cont-principal-cinco-sabios",
+      "entidad": "obra-monumento-cinco-sabios",
+      "tipo": "PRINCIPAL",
+      "titulo": null,
+      "texto": {
+        "es": "Cinco bustos reunidos en un mismo monumento rinden homenaje a figuras platenses que se destacaron en campos muy distintos: el poeta Almafuerte, el paleontólogo Florentino Ameghino, el filósofo Alejandro Korn, el botánico Carlos Spegazzini y Juan Vucetich, creador del sistema de huellas dactilares que hoy se usa en todo el mundo. La obra, del escultor Máximo Carlos Maldonado, se inauguró en 1942. Pronto tendrá un sexto integrante: el célebre cardiocirujano René Favaloro, lo que convertirá al monumento en el de los 'Seis Sabios de La Plata'."
+      },
+      "orden": 1,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.613901"
+    },
+    {
+      "id": 86,
+      "codigo": "cont-principal-observatorio",
+      "entidad": "obra-observatorio-astronomico-la-plata",
+      "tipo": "PRINCIPAL",
+      "titulo": null,
+      "texto": {
+        "es": "Con su cúpula metálica asomando entre los árboles, el Observatorio Astronómico es una de las postales más reconocibles del Bosque. Lo impulsó el propio fundador de la ciudad, Dardo Rocha, y lo diseñó el arquitecto Pedro Benoit con un estilo neorrenacentista alemán. Las obras arrancaron en 1883 y el edificio abrió en 1888. La gran cúpula que corona el telescopio principal mide unos 15 metros de diámetro y 26 de altura, y sus mecanismos de giro llegaron especialmente fabricados desde Francia a fines del siglo XIX, toda una proeza técnica para la época."
+      },
+      "orden": 1,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.613901"
+    },
+    {
+      "id": 85,
+      "codigo": "cont-saber-mas-bosque-favaloro",
+      "entidad": "poi-paseo-del-bosque-la-plata",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "Un bosque, dos nombres"
+      },
+      "texto": {
+        "es": "Aunque todos lo siguen llamando 'el Bosque', desde 2018 su nombre oficial es Paseo El Bosque Dr. René G. Favaloro, en homenaje al célebre cardiocirujano platense. El gesto no fue casual: unos años más tarde, Favaloro también se sumaría como 'sexto sabio' al histórico monumento de los Cinco Sabios que está dentro del propio parque, cerrando un círculo entre el nombre del paseo y uno de sus monumentos más queridos."
+      },
+      "orden": 3,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.613901"
+    },
+    {
+      "id": 87,
+      "codigo": "cont-saber-mas-cupula-francesa",
+      "entidad": "obra-observatorio-astronomico-la-plata",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "Una cúpula traída de París"
+      },
+      "texto": {
+        "es": "El sofisticado sistema que permite rotar y abrir la cúpula del telescopio fue encargado a la firma Cail de París, y su llegada se demoró hasta fines de 1890. Tanta fue su importancia histórica y técnica que, junto con los murales del edificio, fue declarada monumento histórico nacional en 1975. Hoy, además, un sector del conjunto del Observatorio está postulado como candidato a Patrimonio Cultural de la UNESCO."
+      },
+      "orden": 2,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.613901"
+    },
+    {
+      "id": 84,
+      "codigo": "cont-saber-mas-estancia-iraola",
+      "entidad": "poi-paseo-del-bosque-la-plata",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "El bosque que ya estaba ahí"
+      },
+      "texto": {
+        "es": "La familia Iraola comenzó a forestar este terreno en 1856, primero con robles europeos y después con una plantación masiva de eucaliptos. Cuando la provincia expropió la estancia para fundar La Plata en 1882, se cuenta que terminó pagando más por el valor del arbolado que por la propia mansión de la familia: el bosque ya era, en sí mismo, un tesoro. Según una investigación arqueológica, en la casona del casco de la estancia llegó a pernoctar el propio Dardo Rocha, antes de que la ciudad existiera siquiera en los planos."
+      },
+      "orden": 2,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.613901"
+    },
+    {
+      "id": 90,
+      "codigo": "cont-saber-mas-favaloro-sexto-sabio",
+      "entidad": "obra-monumento-cinco-sabios",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "El sexto sabio, un homenaje que tardó años"
+      },
+      "texto": {
+        "es": "La idea de sumar a Favaloro como 'Sexto Sabio' no es nueva: ya en 2022 se había anunciado la iniciativa y hasta se presentó un boceto, pero no llegó a concretarse. Finalmente, un proyecto de ordenanza impulsado en el Concejo Deliberante permitió avanzar con la obra, que incluye restaurar los bustos existentes, sumar iluminación LED y colocar una placa con los nombres de los seis homenajeados."
+      },
+      "orden": 2,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.613901"
+    },
+    {
+      "id": 88,
+      "codigo": "cont-saber-mas-nichos-vacios",
+      "entidad": "obra-observatorio-astronomico-la-plata",
+      "tipo": "SABER_MAS",
+      "titulo": {
+        "es": "Los sabios que nunca llegaron a la fachada"
+      },
+      "texto": {
+        "es": "El plano original de Pedro Benoit preveía nichos en la fachada para esculturas de grandes nombres de la astronomía y la física: Arago, Le Verrier, Kepler, Laplace, Newton y Galileo. Nunca se completaron por falta de fondos, y esos espacios siguen vacíos hasta hoy. Si mirás con atención la fachada, podés descubrir ese detalle: un homenaje pensado que nunca se terminó de construir."
+      },
+      "orden": 3,
+      "estado_editorial": "PUBLICADO",
+      "updated_at": "2026-12-01T02:12:55.613901"
+    }
+  ],
+  "audios": [
+    {
+      "id": 23,
+      "codigo": "audio-bosque-principal-es",
+      "contenido": "cont-principal-bosque",
+      "idioma": "es",
+      "tipo_audio": "GENERAL",
+      "orden": 0,
+      "archivo_url": "/uploads/poi-audios/audio-bosque-principal-es.mp3",
+      "duracion_seg": 112,
+      "mime": "audio/mpeg",
+      "origen": "IA_TTS",
+      "estado_editorial": "PUBLICADO",
+      "version": 1,
+      "updated_at": "2026-12-01T02:12:55.622045"
+    },
+    {
+      "id": 26,
+      "codigo": "audio-principal-bosque-es-01",
+      "contenido": "cont-principal-bosque",
+      "idioma": "es",
+      "tipo_audio": "COMPLEMENTARIO",
+      "orden": 1,
+      "archivo_url": "/uploads/poi-audios/audio-principal-bosque-es-01.mp3",
+      "duracion_seg": 60,
+      "mime": "audio/mpeg",
+      "origen": "HUMANO",
+      "estado_editorial": "PUBLICADO",
+      "version": 1,
+      "updated_at": "2026-12-01T23:02:49.414226"
+    },
+    {
+      "id": 24,
+      "codigo": "audio-bosque-saber-mas-es",
+      "contenido": "cont-saber-mas-estancia-iraola",
+      "idioma": "es",
+      "tipo_audio": "GENERAL",
+      "orden": 0,
+      "archivo_url": "/uploads/poi-audios/audio-bosque-saber-mas-es.mp3",
+      "duracion_seg": 173,
+      "mime": "audio/mpeg",
+      "origen": "IA_TTS",
+      "estado_editorial": "PUBLICADO",
+      "version": 1,
+      "updated_at": "2026-12-01T02:12:55.622045"
+    }
+  ],
+  "imagenes": [
+    {
+      "id": 4,
+      "codigo": "img-recorrido-la-plata-bosque",
+      "entidad": "poi-paseo-del-bosque-la-plata",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Lagodelbosque.jpg",
+      "descripcion": {
+        "es": "Orilla del lago del Paseo del Bosque"
+      },
+      "alt": {
+        "es": "Orilla del lago del Paseo del Bosque"
+      },
+      "autor": "Lmalena",
+      "derechos": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Original sin modificaciones.",
+      "fuente_id": null,
+      "orden": 1
+    }
+  ],
+  "juegos": [
+    {
+      "id": 9,
+      "codigo": "juego-encontrar-nichos-vacios",
+      "entidad": "obra-observatorio-astronomico-la-plata",
+      "tipo": "ENCONTRAR",
+      "estado_editorial": "PUBLICADO"
+    },
+    {
+      "id": 8,
+      "codigo": "juego-identificar-sabios",
+      "entidad": "obra-monumento-cinco-sabios",
+      "tipo": "IDENTIFICAR",
+      "estado_editorial": "PUBLICADO"
+    }
+  ],
+  "conteos_por_tabla": {
+    "fuentes": 22,
+    "evidencias": 27,
+    "afirmaciones": 23,
+    "discrepancias": 2,
+    "contenidos": 8,
+    "audios": 3,
+    "imagenes": 1,
+    "juegos_observacion": 2
+  },
+  "residual_obras": [],
+  "residual_contenidos": [],
+  "residual_audios": [],
+  "residual_juegos": [],
+  "residual_imagenes": [],
+  "duplicados_audio": [],
+  "totales_base": [
+    {
+      "entidades": 69,
+      "contenidos": 15,
+      "audios": 5,
+      "imagenes": 2,
+      "fuentes": 33,
+      "afirmaciones": 45
+    }
+  ],
+  "entidades_presentes": 48,
+  "entidades_esperadas": 48
+}

@@ -1,0 +1,375 @@
+{
+  "id": "poi-paseo-del-bosque-la-plata",
+  "tipo": "PARQUE",
+  "nombre": {
+    "es": "Paseo del Bosque (Paseo El Bosque Dr. René G. Favaloro), La Plata"
+  },
+  "contenido": {
+    "resumen_visitante": {
+      "en": "Before La Plata existed, this forest was already here.",
+      "es": "Antes de que existiera La Plata, ya existía este bosque. Todo empezó como la estancia de la familia Iraola, que desde 1856 plantó miles de árboles donde antes había solo pampa. Cuando se fundó la ciudad en 1882, el gobierno decidió conservar esa arboleda y convertirla en un gran parque público: el Paseo del Bosque. Hoy reúne, en un mismo paseo, el Observatorio Astronómico, el Museo de Ciencias Naturales, el Zoológico, un lago, una gruta y varios monumentos. Caminarlo es, en cierto modo, caminar por la primera idea de la ciudad: un pulmón verde pensado para dar salud, ciencia y prestigio a la nueva capital provincial."
+    },
+    "saber_mas": [
+      {
+        "id": "cont-saber-mas-estancia-iraola",
+        "titulo": {
+          "es": "El bosque que ya estaba ahí"
+        },
+        "texto": {
+          "es": "La familia Iraola comenzó a forestar este terreno en 1856, primero con robles europeos y después con una plantación masiva de eucaliptos. Cuando la provincia expropió la estancia para fundar La Plata en 1882, se cuenta que terminó pagando más por el valor del arbolado que por la propia mansión de la familia: el bosque ya era, en sí mismo, un tesoro. Según una investigación arqueológica, en la casona del casco de la estancia llegó a pernoctar el propio Dardo Rocha, antes de que la ciudad existiera siquiera en los planos."
+        },
+        "audios": [
+          {
+            "codigo": "audio-bosque-saber-mas-es",
+            "idioma": "es",
+            "tipo_audio": "GENERAL",
+            "orden": 0,
+            "url": "/uploads/poi-audios/audio-bosque-saber-mas-es.mp3",
+            "duracion_seg": 173,
+            "mime": "audio/mpeg"
+          }
+        ]
+      },
+      {
+        "id": "cont-saber-mas-bosque-favaloro",
+        "titulo": {
+          "es": "Un bosque, dos nombres"
+        },
+        "texto": {
+          "es": "Aunque todos lo siguen llamando 'el Bosque', desde 2018 su nombre oficial es Paseo El Bosque Dr. René G. Favaloro, en homenaje al célebre cardiocirujano platense. El gesto no fue casual: unos años más tarde, Favaloro también se sumaría como 'sexto sabio' al histórico monumento de los Cinco Sabios que está dentro del propio parque, cerrando un círculo entre el nombre del paseo y uno de sus monumentos más queridos."
+        },
+        "audios": []
+      }
+    ],
+    "audios": [
+      {
+        "codigo": "audio-bosque-principal-es",
+        "idioma": "es",
+        "tipo_audio": "GENERAL",
+        "orden": 0,
+        "url": "/uploads/poi-audios/audio-bosque-principal-es.mp3",
+        "duracion_seg": 112,
+        "mime": "audio/mpeg"
+      },
+      {
+        "codigo": "audio-principal-bosque-es-01",
+        "idioma": "es",
+        "tipo_audio": "COMPLEMENTARIO",
+        "orden": 1,
+        "url": "/uploads/poi-audios/audio-principal-bosque-es-01.mp3",
+        "duracion_seg": 60,
+        "mime": "audio/mpeg"
+      }
+    ]
+  },
+  "obras": [
+    {
+      "id": "obra-observatorio-astronomico-la-plata",
+      "tipo": "EDIFICIO_HISTORICO",
+      "nombre": {
+        "es": "Observatorio Astronómico de La Plata"
+      },
+      "contenido": {
+        "resumen_visitante": {
+          "es": "Con su cúpula metálica asomando entre los árboles, el Observatorio Astronómico es una de las postales más reconocibles del Bosque. Lo impulsó el propio fundador de la ciudad, Dardo Rocha, y lo diseñó el arquitecto Pedro Benoit con un estilo neorrenacentista alemán. Las obras arrancaron en 1883 y el edificio abrió en 1888. La gran cúpula que corona el telescopio principal mide unos 15 metros de diámetro y 26 de altura, y sus mecanismos de giro llegaron especialmente fabricados desde Francia a fines del siglo XIX, toda una proeza técnica para la época."
+        },
+        "saber_mas": [
+          {
+            "id": "cont-saber-mas-cupula-francesa",
+            "titulo": {
+              "es": "Una cúpula traída de París"
+            },
+            "texto": {
+              "es": "El sofisticado sistema que permite rotar y abrir la cúpula del telescopio fue encargado a la firma Cail de París, y su llegada se demoró hasta fines de 1890. Tanta fue su importancia histórica y técnica que, junto con los murales del edificio, fue declarada monumento histórico nacional en 1975. Hoy, además, un sector del conjunto del Observatorio está postulado como candidato a Patrimonio Cultural de la UNESCO."
+            },
+            "audios": []
+          },
+          {
+            "id": "cont-saber-mas-nichos-vacios",
+            "titulo": {
+              "es": "Los sabios que nunca llegaron a la fachada"
+            },
+            "texto": {
+              "es": "El plano original de Pedro Benoit preveía nichos en la fachada para esculturas de grandes nombres de la astronomía y la física: Arago, Le Verrier, Kepler, Laplace, Newton y Galileo. Nunca se completaron por falta de fondos, y esos espacios siguen vacíos hasta hoy. Si mirás con atención la fachada, podés descubrir ese detalle: un homenaje pensado que nunca se terminó de construir."
+            },
+            "audios": []
+          }
+        ],
+        "audios": []
+      },
+      "elementos": [
+        {
+          "id": "elemento-cupula-telescopio-observatorio",
+          "tipo": "ELEMENTO_ARQUITECTONICO",
+          "nombre": {
+            "es": "Cúpula del gran telescopio ecuatorial"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        },
+        {
+          "id": "elemento-fachada-neorrenacentista-observatorio",
+          "tipo": "ELEMENTO_ARQUITECTONICO",
+          "nombre": {
+            "es": "Fachada de estilo neorrenacentista alemán (Pedro Benoit)"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        }
+      ],
+      "experiencias": [
+        {
+          "id": "juego-encontrar-nichos-vacios",
+          "tipo": "ENCONTRAR",
+          "habilitado": true,
+          "consigna": {
+            "es": "Observá la fachada del Observatorio: ¿podés encontrar nichos vacíos que parecen esperar una escultura que nunca llegó?"
+          },
+          "pista": {
+            "es": "Mirá en los sectores superiores de la fachada, cerca de las ventanas."
+          },
+          "explicacion_post_respuesta": {
+            "es": "Esos nichos estaban pensados por el arquitecto Pedro Benoit para colocar esculturas de grandes científicos como Galileo, Newton o Kepler, pero nunca se completaron por falta de fondos."
+          }
+        }
+      ]
+    },
+    {
+      "id": "obra-museo-ciencias-naturales-la-plata",
+      "tipo": "EDIFICIO_HISTORICO",
+      "nombre": {
+        "es": "Museo de La Plata (Museo de Ciencias Naturales)"
+      },
+      "contenido": null,
+      "elementos": [
+        {
+          "id": "elemento-planta-oval-museo",
+          "tipo": "ELEMENTO_ARQUITECTONICO",
+          "nombre": {
+            "es": "Planta ovalada de estilo neoclásico con motivos americanistas"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        }
+      ],
+      "experiencias": []
+    },
+    {
+      "id": "obra-monumento-cinco-sabios",
+      "tipo": "MONUMENTO",
+      "nombre": {
+        "es": "Monumento a los Cinco (hoy Seis) Sabios de La Plata"
+      },
+      "contenido": {
+        "resumen_visitante": {
+          "es": "Cinco bustos reunidos en un mismo monumento rinden homenaje a figuras platenses que se destacaron en campos muy distintos: el poeta Almafuerte, el paleontólogo Florentino Ameghino, el filósofo Alejandro Korn, el botánico Carlos Spegazzini y Juan Vucetich, creador del sistema de huellas dactilares que hoy se usa en todo el mundo. La obra, del escultor Máximo Carlos Maldonado, se inauguró en 1942. Pronto tendrá un sexto integrante: el célebre cardiocirujano René Favaloro, lo que convertirá al monumento en el de los 'Seis Sabios de La Plata'."
+        },
+        "saber_mas": [
+          {
+            "id": "cont-saber-mas-favaloro-sexto-sabio",
+            "titulo": {
+              "es": "El sexto sabio, un homenaje que tardó años"
+            },
+            "texto": {
+              "es": "La idea de sumar a Favaloro como 'Sexto Sabio' no es nueva: ya en 2022 se había anunciado la iniciativa y hasta se presentó un boceto, pero no llegó a concretarse. Finalmente, un proyecto de ordenanza impulsado en el Concejo Deliberante permitió avanzar con la obra, que incluye restaurar los bustos existentes, sumar iluminación LED y colocar una placa con los nombres de los seis homenajeados."
+            },
+            "audios": []
+          }
+        ],
+        "audios": []
+      },
+      "elementos": [
+        {
+          "id": "elemento-busto-almafuerte",
+          "tipo": "ESCULTURA",
+          "nombre": {
+            "es": "Busto de Pedro Bonifacio Palacios (Almafuerte)"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        },
+        {
+          "id": "elemento-busto-ameghino",
+          "tipo": "ESCULTURA",
+          "nombre": {
+            "es": "Busto de Florentino Ameghino"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        },
+        {
+          "id": "elemento-busto-korn",
+          "tipo": "ESCULTURA",
+          "nombre": {
+            "es": "Busto de Alejandro Korn"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        },
+        {
+          "id": "elemento-busto-spegazzini",
+          "tipo": "ESCULTURA",
+          "nombre": {
+            "es": "Busto de Carlos Spegazzini"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        },
+        {
+          "id": "elemento-busto-vucetich",
+          "tipo": "ESCULTURA",
+          "nombre": {
+            "es": "Busto de Juan Vucetich"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        },
+        {
+          "id": "elemento-busto-favaloro",
+          "tipo": "ESCULTURA",
+          "nombre": {
+            "es": "Busto de René Favaloro (incorporación 2026)"
+          },
+          "observable": null,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        }
+      ],
+      "experiencias": [
+        {
+          "id": "juego-identificar-sabios",
+          "tipo": "IDENTIFICAR",
+          "habilitado": true,
+          "consigna": {
+            "es": "Frente al monumento, intentá identificar cuál busto corresponde a cada disciplina: ¿cuál es el poeta, cuál el paleontólogo y cuál el creador del sistema de huellas dactilares?"
+          },
+          "pista": {
+            "es": "Fijate si hay alguna inscripción con el nombre debajo de cada busto."
+          },
+          "explicacion_post_respuesta": {
+            "es": "Los cinco sabios son: Almafuerte (poeta), Florentino Ameghino (paleontólogo), Alejandro Korn (filósofo y médico), Carlos Spegazzini (botánico) y Juan Vucetich (creador del sistema dactiloscópico)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "obra-monumento-guillermo-brown",
+      "tipo": "MONUMENTO",
+      "nombre": {
+        "es": "Monumento y fuente al Almirante Guillermo Brown"
+      },
+      "contenido": null,
+      "elementos": [
+        {
+          "id": "elemento-columna-granito-brown",
+          "tipo": "ELEMENTO_ARQUITECTONICO",
+          "nombre": {
+            "es": "Columna de granito con figura del Almirante Brown"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        }
+      ],
+      "experiencias": []
+    },
+    {
+      "id": "obra-monumento-artigas",
+      "tipo": "MONUMENTO",
+      "nombre": {
+        "es": "Monumento al General José Artigas"
+      },
+      "contenido": null,
+      "elementos": [
+        {
+          "id": "elemento-figura-artigas",
+          "tipo": "ESCULTURA",
+          "nombre": {
+            "es": "Figura escultórica del General Artigas"
+          },
+          "observable": true,
+          "contenido": null,
+          "subelementos": [],
+          "experiencias": []
+        }
+      ],
+      "experiencias": []
+    },
+    {
+      "id": "obra-lago-del-bosque",
+      "tipo": "ESPACIO_VERDE",
+      "nombre": {
+        "es": "Lago del Bosque (Lago de los Locos)"
+      },
+      "contenido": null,
+      "elementos": [],
+      "experiencias": []
+    },
+    {
+      "id": "obra-la-gruta",
+      "tipo": "ELEMENTO_ARQUITECTONICO_PAISAJISTICO",
+      "nombre": {
+        "es": "La Gruta"
+      },
+      "contenido": null,
+      "elementos": [],
+      "experiencias": []
+    },
+    {
+      "id": "obra-zoologico-bioparque",
+      "tipo": "EDIFICIO_HISTORICO",
+      "nombre": {
+        "es": "Jardín Zoológico y Botánico (hoy BioParque)"
+      },
+      "contenido": null,
+      "elementos": [],
+      "experiencias": []
+    },
+    {
+      "id": "obra-planetario-la-plata",
+      "tipo": "EDIFICIO_HISTORICO",
+      "nombre": {
+        "es": "Planetario de La Plata"
+      },
+      "contenido": null,
+      "elementos": [],
+      "experiencias": []
+    }
+  ],
+  "experiencias": [],
+  "geodata": {
+    "latitud": -34.909722,
+    "longitud": -57.933611
+  },
+  "ubicacion": {
+    "destino": {
+      "codigo": "destino.argentina.buenos-aires.la-plata",
+      "nombre": {
+        "es": "La Plata"
+      },
+      "tipo": "CIUDAD"
+    },
+    "geodata": {
+      "latitud": -34.909722,
+      "longitud": -57.933611
+    }
+  }
+}

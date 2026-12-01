@@ -1,0 +1,151 @@
+{
+  "poi_codigo": {
+    "ok": true,
+    "detalle": "poi-paseo-del-bosque-la-plata"
+  },
+  "poi_coordenadas": {
+    "ok": true,
+    "detalle": [
+      -34.909722,
+      -57.933611
+    ]
+  },
+  "poi_destino": {
+    "ok": true,
+    "detalle": "destino.argentina.buenos-aires.la-plata"
+  },
+  "entidades_todas_presentes": {
+    "ok": true,
+    "detalle": {
+      "ELEMENTO": 11,
+      "OBRA": 9,
+      "PERSONA": 14,
+      "POI": 1,
+      "RELACION": 12,
+      "SIMBOLO": 1
+    }
+  },
+  "conteos_por_tabla": {
+    "ok": true,
+    "detalle": {
+      "fuentes": 22,
+      "evidencias": 27,
+      "afirmaciones": 23,
+      "discrepancias": 2,
+      "contenidos": 8,
+      "audios": 3,
+      "imagenes": 1,
+      "juegos_observacion": 2
+    }
+  },
+  "inventario_entidades_paquete": {
+    "ok": true,
+    "detalle": {
+      "obras": 9,
+      "elementos": 11,
+      "personas": 14,
+      "simbolos": 1,
+      "relaciones": 12
+    }
+  },
+  "contenidos_identicos_al_paquete_por_idioma": {
+    "ok": true,
+    "detalle": "8 contenidos"
+  },
+  "titulo_ingles_English_test": {
+    "ok": true,
+    "detalle": {
+      "en": "English test"
+    }
+  },
+  "sin_portugues_en_ningun_contenido": {
+    "ok": true
+  },
+  "espanol_conservado": {
+    "ok": true
+  },
+  "tipos_contenido": {
+    "ok": true,
+    "detalle": {
+      "PRINCIPAL": 3,
+      "SABER_MAS": 5
+    }
+  },
+  "imagen_y_metadatos": {
+    "ok": true,
+    "detalle": {
+      "codigo": "img-recorrido-la-plata-bosque",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Lagodelbosque.jpg",
+      "autor": "Lmalena",
+      "entidad": "poi-paseo-del-bosque-la-plata"
+    }
+  },
+  "juegos_observacion": {
+    "ok": true,
+    "detalle": [
+      [
+        "juego-encontrar-nichos-vacios",
+        "obra-observatorio-astronomico-la-plata"
+      ],
+      [
+        "juego-identificar-sabios",
+        "obra-monumento-cinco-sabios"
+      ]
+    ]
+  },
+  "tres_audios_identicos_al_paquete": {
+    "ok": true,
+    "detalle": [
+      [
+        "audio-bosque-principal-es",
+        "cont-principal-bosque",
+        "GENERAL",
+        0,
+        112,
+        "/uploads/poi-audios/audio-bosque-principal-es.mp3"
+      ],
+      [
+        "audio-principal-bosque-es-01",
+        "cont-principal-bosque",
+        "COMPLEMENTARIO",
+        1,
+        60,
+        "/uploads/poi-audios/audio-principal-bosque-es-01.mp3"
+      ],
+      [
+        "audio-bosque-saber-mas-es",
+        "cont-saber-mas-estancia-iraola",
+        "GENERAL",
+        0,
+        173,
+        "/uploads/poi-audios/audio-bosque-saber-mas-es.mp3"
+      ]
+    ]
+  },
+  "sin_duplicados_de_audio": {
+    "ok": true,
+    "detalle": []
+  },
+  "identificadores_conservados": {
+    "ok": true,
+    "detalle": "62 comparados; cambiados: []"
+  },
+  "registros_nuevos_respecto_de_referencia": [],
+  "sin_residuales": {
+    "ok": true
+  },
+  "totales_base": {
+    "entidades": 69,
+    "contenidos": 15,
+    "audios": 5,
+    "imagenes": 2,
+    "fuentes": 33,
+    "afirmaciones": 45
+  },
+  "estados_entidades": {
+    "PUBLICADO": 21,
+    "BORRADOR": 27
+  },
+  "estado_poi": "PUBLICADO",
+  "TODO_OK": true
+}

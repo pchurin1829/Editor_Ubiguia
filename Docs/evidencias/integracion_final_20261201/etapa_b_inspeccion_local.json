@@ -1,0 +1,270 @@
+{
+  "zip": "C:\\Proyectos\\Editor_Ubiguia\\export\\entregas_poi_v1\\20261201-193700\\poi-paseo-del-bosque-la-plata.zip",
+  "zip_sha256": "0e5c3305aabe8e217dc404ceba4a9b8458c0032235d26fcbf7b6a83e527bbc0a",
+  "zip_testzip": null,
+  "manifest_estado": "LISTA_PARA_IMPORTAR",
+  "manifest_importable": true,
+  "manifest_campos": 20,
+  "manifest_advertencias": [],
+  "manifest_hash_tamano_incorrectos": [],
+  "huerfanos_en_zip": [],
+  "faltantes_en_zip": [],
+  "json_utf8_valido": true,
+  "campos_primer_nivel": 20,
+  "claves": [
+    "schema_version",
+    "package",
+    "poi",
+    "obras",
+    "elementos",
+    "subelementos",
+    "personas",
+    "historias",
+    "acontecimientos",
+    "simbolos",
+    "relaciones",
+    "fuentes",
+    "evidencias",
+    "afirmaciones",
+    "discrepancias",
+    "contenidos",
+    "imagenes",
+    "zonas_imagen",
+    "juegos_observacion",
+    "audios"
+  ],
+  "inventario": {
+    "obras": 9,
+    "elementos": 11,
+    "subelementos": 0,
+    "personas": 14,
+    "historias": 0,
+    "acontecimientos": 0,
+    "simbolos": 1,
+    "relaciones": 12,
+    "fuentes": 22,
+    "evidencias": 27,
+    "afirmaciones": 23,
+    "discrepancias": 2,
+    "contenidos": 8,
+    "imagenes": 1,
+    "zonas_imagen": 0,
+    "juegos_observacion": 2,
+    "audios": 3
+  },
+  "poi": {
+    "codigo": "poi-paseo-del-bosque-la-plata",
+    "tipo": "PARQUE",
+    "nombre": "Paseo del Bosque (Paseo El Bosque Dr. René G. Favaloro), La Plata",
+    "geodata": {
+      "latitud": -34.909722,
+      "longitud": -57.933611
+    },
+    "destino_ref": "destino.argentina.buenos-aires.la-plata"
+  },
+  "validacion_local_errores": [],
+  "validacion_local_advertencias": [],
+  "contenidos": [
+    {
+      "codigo": "cont-principal-bosque",
+      "tipo": "PRINCIPAL",
+      "entidad_ref": "poi-paseo-del-bosque-la-plata",
+      "orden": 1,
+      "titulo": {
+        "en": "English test"
+      },
+      "texto_idiomas": [
+        "en",
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "Antes de que existiera La Plata, ya existía este bosque. Tod",
+        "en": "Before La Plata existed, this forest was already here."
+      }
+    },
+    {
+      "codigo": "cont-saber-mas-estancia-iraola",
+      "tipo": "SABER_MAS",
+      "entidad_ref": "poi-paseo-del-bosque-la-plata",
+      "orden": 2,
+      "titulo": {
+        "es": "El bosque que ya estaba ahí"
+      },
+      "texto_idiomas": [
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "La familia Iraola comenzó a forestar este terreno en 1856, p"
+      }
+    },
+    {
+      "codigo": "cont-saber-mas-bosque-favaloro",
+      "tipo": "SABER_MAS",
+      "entidad_ref": "poi-paseo-del-bosque-la-plata",
+      "orden": 3,
+      "titulo": {
+        "es": "Un bosque, dos nombres"
+      },
+      "texto_idiomas": [
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "Aunque todos lo siguen llamando 'el Bosque', desde 2018 su n"
+      }
+    },
+    {
+      "codigo": "cont-principal-observatorio",
+      "tipo": "PRINCIPAL",
+      "entidad_ref": "obra-observatorio-astronomico-la-plata",
+      "orden": 1,
+      "titulo": null,
+      "texto_idiomas": [
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "Con su cúpula metálica asomando entre los árboles, el Observ"
+      }
+    },
+    {
+      "codigo": "cont-saber-mas-cupula-francesa",
+      "tipo": "SABER_MAS",
+      "entidad_ref": "obra-observatorio-astronomico-la-plata",
+      "orden": 2,
+      "titulo": {
+        "es": "Una cúpula traída de París"
+      },
+      "texto_idiomas": [
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "El sofisticado sistema que permite rotar y abrir la cúpula d"
+      }
+    },
+    {
+      "codigo": "cont-saber-mas-nichos-vacios",
+      "tipo": "SABER_MAS",
+      "entidad_ref": "obra-observatorio-astronomico-la-plata",
+      "orden": 3,
+      "titulo": {
+        "es": "Los sabios que nunca llegaron a la fachada"
+      },
+      "texto_idiomas": [
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "El plano original de Pedro Benoit preveía nichos en la facha"
+      }
+    },
+    {
+      "codigo": "cont-principal-cinco-sabios",
+      "tipo": "PRINCIPAL",
+      "entidad_ref": "obra-monumento-cinco-sabios",
+      "orden": 1,
+      "titulo": null,
+      "texto_idiomas": [
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "Cinco bustos reunidos en un mismo monumento rinden homenaje "
+      }
+    },
+    {
+      "codigo": "cont-saber-mas-favaloro-sexto-sabio",
+      "tipo": "SABER_MAS",
+      "entidad_ref": "obra-monumento-cinco-sabios",
+      "orden": 2,
+      "titulo": {
+        "es": "El sexto sabio, un homenaje que tardó años"
+      },
+      "texto_idiomas": [
+        "es"
+      ],
+      "texto_inicio": {
+        "es": "La idea de sumar a Favaloro como 'Sexto Sabio' no es nueva: "
+      }
+    }
+  ],
+  "audios": [
+    {
+      "codigo": "audio-bosque-principal-es",
+      "contenido_ref": "cont-principal-bosque",
+      "idioma": "es",
+      "tipo_audio": "GENERAL",
+      "orden": 0,
+      "archivo": "/uploads/poi-audios/audio-bosque-principal-es.mp3",
+      "duracion_seg": 112,
+      "mime": "audio/mpeg",
+      "origen": "IA_TTS",
+      "mp3_en_zip": true,
+      "nombre_coincide_ruta": true,
+      "duracion_real_ffprobe": 111.67,
+      "mp3_sha256": "5b2d047f3f0c945d02d24f9d963724b472b2466a81e257a89cace16ee109a309"
+    },
+    {
+      "codigo": "audio-bosque-saber-mas-es",
+      "contenido_ref": "cont-saber-mas-estancia-iraola",
+      "idioma": "es",
+      "tipo_audio": "GENERAL",
+      "orden": 0,
+      "archivo": "/uploads/poi-audios/audio-bosque-saber-mas-es.mp3",
+      "duracion_seg": 173,
+      "mime": "audio/mpeg",
+      "origen": "IA_TTS",
+      "mp3_en_zip": true,
+      "nombre_coincide_ruta": true,
+      "duracion_real_ffprobe": 173.23,
+      "mp3_sha256": "0de461827ec8a42fd1cec9e99102b4da902ef899836393625772183aae97c0fb"
+    },
+    {
+      "codigo": "audio-principal-bosque-es-01",
+      "contenido_ref": "cont-principal-bosque",
+      "idioma": "es",
+      "tipo_audio": "COMPLEMENTARIO",
+      "orden": 1,
+      "archivo": "/uploads/poi-audios/audio-principal-bosque-es-01.mp3",
+      "duracion_seg": 60,
+      "mime": "audio/mpeg",
+      "origen": "HUMANO",
+      "mp3_en_zip": true,
+      "nombre_coincide_ruta": true,
+      "duracion_real_ffprobe": 60.0,
+      "mp3_sha256": "b440086d4cd4298d9430f2d068e95b841997ab6a52b962e7bd12cc9235eb1c11"
+    }
+  ],
+  "imagenes": [
+    {
+      "codigo": "img-recorrido-la-plata-bosque",
+      "entidad_ref": "poi-paseo-del-bosque-la-plata",
+      "asset": {
+        "kind": "REMOTE_URL",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Lagodelbosque.jpg"
+      },
+      "descripcion": {
+        "es": "Orilla del lago del Paseo del Bosque"
+      },
+      "alt": {
+        "es": "Orilla del lago del Paseo del Bosque"
+      },
+      "autor": "Lmalena",
+      "derechos": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Original sin modificaciones.",
+      "fuente_ref": null,
+      "orden": 1,
+      "archivo_en_zip": [
+        "imagenes/img-recorrido-la-plata-bosque.jpg"
+      ]
+    }
+  ],
+  "atribuciones": "# Atribuciones — Paseo del Bosque (Paseo El Bosque Dr. René G. Favaloro), La Plata\r\n\r\n| Imagen | Autor | Derechos | Fuente |\r\n|---|---|---|---|\r\n| `img-recorrido-la-plata-bosque` | Lmalena | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Original sin modificaciones. | - |\r\n",
+  "juegos": [
+    {
+      "codigo": "juego-identificar-sabios",
+      "entidad_ref": "obra-monumento-cinco-sabios",
+      "tipo": "IDENTIFICAR"
+    },
+    {
+      "codigo": "juego-encontrar-nichos-vacios",
+      "entidad_ref": "obra-observatorio-astronomico-la-plata",
+      "tipo": "ENCONTRAR"
+    }
+  ]
+}

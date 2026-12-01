@@ -1,0 +1,89 @@
+{
+  "http_200_json": {
+    "ok": true,
+    "detalle": 200
+  },
+  "poi_identidad": {
+    "ok": true,
+    "detalle": "poi-paseo-del-bosque-la-plata"
+  },
+  "geodata": {
+    "ok": true,
+    "detalle": {
+      "latitud": -34.909722,
+      "longitud": -57.933611
+    }
+  },
+  "obras_accesibles": {
+    "ok": true,
+    "detalle": 9
+  },
+  "texto_principal_es": {
+    "ok": true
+  },
+  "texto_principal_en": {
+    "ok": true,
+    "detalle": "Before La Plata existed, this forest was already here."
+  },
+  "sin_portugues_en_respuesta": {
+    "ok": true
+  },
+  "titulo_principal_proyectado": {
+    "ok": false,
+    "detalle": "la proyección pública del contenido PRINCIPAL del POI expone resumen_visitante (texto), no su título"
+  },
+  "audios_principal_orden": {
+    "ok": true,
+    "detalle": [
+      [
+        "audio-bosque-principal-es",
+        "GENERAL",
+        0,
+        112
+      ],
+      [
+        "audio-principal-bosque-es-01",
+        "COMPLEMENTARIO",
+        1,
+        60
+      ]
+    ]
+  },
+  "audio_saber_mas_general": {
+    "ok": true
+  },
+  "audios_servidos": [
+    {
+      "url": "/uploads/poi-audios/audio-bosque-principal-es.mp3",
+      "status": 200,
+      "content_type": "audio/mpeg",
+      "bytes": 1341066,
+      "size_manifest": 1341066,
+      "sha256_coincide": true
+    },
+    {
+      "url": "/uploads/poi-audios/audio-principal-bosque-es-01.mp3",
+      "status": 200,
+      "content_type": "audio/mpeg",
+      "bytes": 480462,
+      "size_manifest": 480462,
+      "sha256_coincide": true
+    },
+    {
+      "url": "/uploads/poi-audios/audio-bosque-saber-mas-es.mp3",
+      "status": 200,
+      "content_type": "audio/mpeg",
+      "bytes": 2079913,
+      "size_manifest": 2079913,
+      "sha256_coincide": true
+    }
+  ],
+  "tres_mp3_servidos_integros": {
+    "ok": true
+  },
+  "imagenes_en_api_publica": {
+    "ok": false,
+    "detalle": "LIMITACIÓN CONOCIDA: la proyección pública del POI no expone imágenes (claves: id, tipo, nombre, contenido, obras, experiencias, geodata, ubicacion)"
+  },
+  "RESULTADO_PRINCIPAL_OK": true
+}

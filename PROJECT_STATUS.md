@@ -401,6 +401,16 @@ Detalle: `Docs/INFORME_SEGUNDO_CICLO_VISUAL_20261201.md`.
 - Pruebas relacionadas: 137 + nuevas específicas, 0 fallos; sin
   llamadas reales a proveedores.
 
+## Cierre de integración Editor → UBIGUIA (2026-12-01)
+
+Detalle: `Docs/INFORME_CIERRE_INTEGRACION_EDITOR_UBIGUIA_20261201.md`.
+**Dictamen: APROBADO CON LIMITACIONES.** El ZIP real generado por el
+usuario (Paseo del Bosque, 3 audios) se validó, importó (1 creado, 1
+actualizado, 190 reutilizados), reimportó sin cambios (0/0/192), publicó
+y se sirvió por la API pública del entorno aislado con los 3 MP3
+íntegros. Limitaciones de UBIGUIA: la API pública no proyecta imágenes
+ni el título del contenido PRINCIPAL del POI; Flutter no verificado.
+
 ---
 
 # Etapa Actual
@@ -415,10 +425,10 @@ FASE 3 — Motor de Investigación
 
 ## Editor
 
-- Pruebas de aceptación manual del segundo ciclo (idiomas, Ubicación,
-  creación de obra) y del cierre visual POI v1.0
-  (`Docs/GUIA_PRUEBAS_VISUALES_POI_V1.md`, secciones "Segundo ciclo" y
-  "Cierre visual").
+- Aceptación manual del Editor y prueba final de integración: cerradas
+  el 2026-12-01 (ver informe de integración). Pendiente: aceptación
+  real en Flutter y, en UBIGUIA, proyección pública de imágenes y del
+  título del contenido PRINCIPAL.
 - Validar manualmente el modal de Categoría.
 - Hosting de imágenes: UBIGUIA solo admite imágenes por URL remota; las
   imágenes locales no son publicables hasta tener una URL real
