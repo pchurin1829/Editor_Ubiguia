@@ -27,6 +27,7 @@ from pathlib import Path
 
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
 from motor_investigacion.estados import escribir_archivo_atomico
+from motor_investigacion.poi_package import contrato
 from motor_investigacion.poi_package.validador import NIVEL_ERROR, validar_poi_package
 
 ARCHIVO_AVISOS = "avisos_edicion.json"
@@ -43,8 +44,29 @@ ARCHIVO_AVISOS = "avisos_edicion.json"
 CAMPOS_EDITABLES_POR_COLECCION = {
     "obras": ("nombre",),
     "elementos": ("nombre", "observable"),
+    "subelementos": ("nombre",),
     "personas": ("nombre", "nombre_alternativo", "resumen_identificacion"),
+    "simbolos": ("nombre", "descripcion_general"),
+    "historias": ("titulo", "resumen"),
+    "acontecimientos": ("titulo", "descripcion_breve"),
 }
+# Campo que identifica a la entidad para el operador (nunca puede quedar
+# vacío). VIS-12: `tipo` de catálogo, fechas de acontecimientos y
+# relaciones no se editan todavía (cambian clasificación/semántica).
+CAMPO_NOMBRE = {"historias": "titulo", "acontecimientos": "titulo"}
+
+# Creación manual controlada (VIS-12): solo colecciones cuyos campos
+# obligatorios se pueden completar sin decisiones editoriales nuevas.
+# `tipo` se elige del catálogo conocido de UBIGUIA (`contrato.
+# CATALOGOS_CONOCIDOS`); la referencia al padre debe existir. Subelementos
+# no se crean: `tipos_subelemento` no tiene valores conocidos.
+CREACION_POR_COLECCION = {
+    "obras": {"prefijo": "obra", "catalogo": "tipos_obra", "ref": ("poi_ref", "poi")},
+    "elementos": {"prefijo": "elemento", "catalogo": "tipos_elemento", "ref": ("obra_ref", "obras")},
+    "personas": {"prefijo": "persona", "catalogo": None, "ref": None},
+    "simbolos": {"prefijo": "simbolo", "catalogo": None, "ref": None},
+}
+IDIOMAS_CONTENIDO = ("es", "en", "pt")
 
 
 class ErrorEdicionManual(ValueError):
@@ -124,17 +146,27 @@ def listar_contenidos_editables(poi_dir: Path) -> list[dict]:
         if a.get("contenido_ref") in audios_posiblemente_desactualizados(poi_dir)
         or a.get("codigo") in audios_posiblemente_desactualizados(poi_dir)
     }
+    pendientes = set(audios_posiblemente_desactualizados(poi_dir))
     resultado = []
     for contenido in paquete.get("contenidos", []):
-        codigos_audio = [a["codigo"] for a in paquete.get("audios", []) if a.get("contenido_ref") == contenido["codigo"]]
+        audios_contenido = [a for a in paquete.get("audios", []) if a.get("contenido_ref") == contenido["codigo"]]
         resultado.append({
             "codigo": contenido["codigo"],
             "tipo": contenido["tipo"],
             "entidad_ref": contenido["entidad_ref"],
             "titulo": (contenido.get("titulo") or {}).get("es", ""),
             "texto": (contenido.get("texto") or {}).get("es", ""),
+            "titulos": dict(contenido.get("titulo") or {}),
+            "textos": dict(contenido.get("texto") or {}),
             "orden": contenido.get("orden", 0),
-            "audios": codigos_audio,
+            "audios": [a["codigo"] for a in audios_contenido],
+            "audios_por_idioma": {
+                i: [a["codigo"] for a in audios_contenido if a.get("idioma") == i] for i in IDIOMAS_CONTENIDO
+            },
+            "audios_pendientes_por_idioma": {
+                i: [a["codigo"] for a in audios_contenido if a.get("idioma") == i and a["codigo"] in pendientes]
+                for i in IDIOMAS_CONTENIDO
+            },
             "tiene_aviso_audio": contenido["codigo"] in avisos_audio,
         })
     return resultado
@@ -142,6 +174,7 @@ def listar_contenidos_editables(poi_dir: Path) -> list[dict]:
 
 def aplicar_edicion_contenido(
     poi_dir: Path, codigo_contenido: str, *, titulo: str | None = None, texto: str | None = None,
+    idioma: str = "es",
 ) -> dict:
     """Edita `titulo.es`/`texto.es` del `CONTENIDO` `codigo_contenido`
     dentro de `poi_package.json`, sin tocar ninguna otra colección ni
@@ -155,7 +188,14 @@ def aplicar_edicion_contenido(
     -- los `codigo` de audio que pasaron a estar "posiblemente
     desactualizados" por este cambio (solo si `texto` efectivamente
     cambió) y los errores preexistentes que el package conserva (ver
-    `_verificar_sin_errores_nuevos`)."""
+    `_verificar_sin_errores_nuevos`).
+
+    `idioma` (VIS-05): solo se modifica esa clave de `titulo`/`texto`;
+    los demás idiomas quedan intactos y nunca se traduce nada. En
+    inglés/portugués un texto vacío elimina esa traducción (el español
+    es obligatorio). Solo los audios de ESE idioma pasan a revisión."""
+    if idioma not in IDIOMAS_CONTENIDO:
+        raise ErrorEdicionManual(f"Idioma no soportado: {idioma!r}.")
     paquete = adaptador_poi.leer_poi_package(poi_dir)
     if paquete is None:
         raise ErrorEdicionManual(f"'{poi_dir}' no tiene poi_package.json todavía.")
@@ -167,15 +207,24 @@ def aplicar_edicion_contenido(
 
     texto_cambio = False
     if titulo is not None:
+        titulos = dict(contenido.get("titulo") or {})
         if titulo.strip():
-            contenido["titulo"] = {"es": titulo}
+            titulos[idioma] = titulo
         else:
-            contenido["titulo"] = None
+            titulos.pop(idioma, None)
+        contenido["titulo"] = titulos or None
     if texto is not None:
+        textos = dict(contenido.get("texto") or {})
+        anterior = textos.get(idioma, "")
         if not texto.strip():
-            raise ErrorEdicionManual("'texto' es obligatorio -- no puede quedar vacío.")
-        texto_cambio = texto != (contenido.get("texto") or {}).get("es", "")
-        contenido["texto"] = {"es": texto}
+            if idioma == "es":
+                raise ErrorEdicionManual("'texto' es obligatorio -- no puede quedar vacío.")
+            textos.pop(idioma, None)
+            texto_cambio = bool(anterior)
+        else:
+            textos[idioma] = texto
+            texto_cambio = texto != anterior
+        contenido["texto"] = textos
 
     errores_pendientes = _verificar_sin_errores_nuevos(paquete_antes, paquete)
 
@@ -184,7 +233,8 @@ def aplicar_edicion_contenido(
     audios_afectados = []
     if texto_cambio:
         audios_afectados = [
-            a["codigo"] for a in paquete.get("audios", []) if a.get("contenido_ref") == codigo_contenido
+            a["codigo"] for a in paquete.get("audios", [])
+            if a.get("contenido_ref") == codigo_contenido and a.get("idioma", "es") == idioma
         ]
         if audios_afectados:
             avisos = _leer_avisos(poi_dir)
@@ -239,8 +289,9 @@ def aplicar_edicion_entidad(poi_dir: Path, coleccion: str, codigo: str, **campos
     if objeto is None:
         raise ErrorEdicionManual(f"No existe ningún elemento con codigo={codigo!r} en '{coleccion}'.")
 
-    if "nombre" in campos and not (campos["nombre"] or "").strip():
-        raise ErrorEdicionManual("'nombre' no puede quedar vacío.")
+    campo_nombre = CAMPO_NOMBRE.get(coleccion, "nombre")
+    if campo_nombre in campos and not (campos[campo_nombre] or "").strip():
+        raise ErrorEdicionManual(f"'{campo_nombre}' no puede quedar vacío.")
 
     paquete_antes = copy.deepcopy(paquete)
     objeto.update(campos)
@@ -249,3 +300,129 @@ def aplicar_edicion_entidad(poi_dir: Path, coleccion: str, codigo: str, **campos
 
     adaptador_poi.escribir_poi_package(poi_dir, paquete)
     return {"errores_pendientes": errores_pendientes}
+
+
+def _slug(texto: str) -> str:
+    import unicodedata
+    base = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c)).lower()
+    partes = "".join(c if c.isalnum() else "-" for c in base).split("-")
+    return "-".join(p for p in partes if p)[:60] or "sin-nombre"
+
+
+def _codigos_entidad(paquete: dict) -> set[str]:
+    codigos = {paquete.get("poi", {}).get("codigo")}
+    for coleccion in contrato.COLECCIONES_ENTIDAD:
+        codigos |= {o.get("codigo") for o in paquete.get(coleccion) or [] if isinstance(o, dict)}
+    return {c for c in codigos if c}
+
+
+def opciones_creacion(poi_dir: Path, coleccion: str) -> dict | None:
+    """Lo que necesita la UI para crear una entidad de `coleccion`:
+    `{"tipos": [...], "referencias": [(codigo, nombre), ...], "campo_ref": str|None}`,
+    o `None` si la colección no admite creación manual."""
+    regla = CREACION_POR_COLECCION.get(coleccion)
+    if regla is None:
+        return None
+    paquete = adaptador_poi.leer_poi_package(poi_dir) or {}
+    tipos = list(contrato.CATALOGOS_CONOCIDOS.get(regla["catalogo"], ())) if regla["catalogo"] else []
+    referencias, campo_ref = [], None
+    if regla["ref"]:
+        campo_ref, origen = regla["ref"]
+        padres = [paquete.get("poi")] if origen == "poi" else (paquete.get(origen) or [])
+        referencias = [(p["codigo"], p.get("nombre") or p["codigo"]) for p in padres if isinstance(p, dict) and p.get("codigo")]
+    return {"tipos": tipos, "referencias": referencias, "campo_ref": campo_ref}
+
+
+def crear_entidad(poi_dir: Path, coleccion: str, *, nombre: str, tipo: str | None = None,
+                  ref: str | None = None, **extras) -> str:
+    """Crea una entidad nueva (VIS-12) con código único derivado del
+    nombre (nunca modifica códigos existentes). Exige `tipo` del
+    catálogo conocido y una referencia al padre existente cuando la
+    colección los requiere. Devuelve el código creado."""
+    opciones = opciones_creacion(poi_dir, coleccion)
+    if opciones is None:
+        raise ErrorEdicionManual(f"No se pueden crear entidades de '{coleccion}' desde el Editor todavía.")
+    if not (nombre or "").strip():
+        raise ErrorEdicionManual("El nombre es obligatorio.")
+    paquete = adaptador_poi.leer_poi_package(poi_dir)
+    if paquete is None:
+        raise ErrorEdicionManual(f"'{poi_dir}' no tiene poi_package.json todavía.")
+    regla = CREACION_POR_COLECCION[coleccion]
+    if regla["catalogo"] and tipo not in opciones["tipos"]:
+        raise ErrorEdicionManual(f"Elegí un tipo del catálogo de UBIGUIA ({', '.join(opciones['tipos'])}).")
+    if opciones["campo_ref"] and ref not in {c for c, _ in opciones["referencias"]}:
+        raise ErrorEdicionManual("Elegí la entidad a la que pertenece (debe existir en este POI).")
+    permitidos = set(CAMPOS_EDITABLES_POR_COLECCION.get(coleccion, ())) - {"nombre"}
+    if set(extras) - permitidos:
+        raise ErrorEdicionManual(f"Campos no admitidos al crear: {sorted(set(extras) - permitidos)}.")
+
+    existentes = _codigos_entidad(paquete)
+    base = f"{regla['prefijo']}-{_slug(nombre)}"
+    codigo, n = base, 2
+    while codigo in existentes:
+        codigo, n = f"{base}-{n}", n + 1
+
+    nuevo = {"codigo": codigo}
+    if opciones["campo_ref"]:
+        nuevo[opciones["campo_ref"]] = ref
+    if regla["catalogo"]:
+        nuevo["tipo"] = tipo
+    nuevo["nombre"] = nombre.strip()
+    defaults = {"elementos": {"observable": None}, "personas": {"nombre_alternativo": "", "resumen_identificacion": ""},
+                "simbolos": {"descripcion_general": ""}}
+    nuevo.update(defaults.get(coleccion, {}))
+    nuevo.update(extras)
+
+    paquete_antes = copy.deepcopy(paquete)
+    paquete.setdefault(coleccion, []).append(nuevo)
+    _verificar_sin_errores_nuevos(paquete_antes, paquete)
+    adaptador_poi.escribir_poi_package(poi_dir, paquete)
+    return codigo
+
+
+def referencias_a(poi_dir: Path, codigo: str) -> list[str]:
+    """Todo lo que referencia a la entidad `codigo` (cualquier campo
+    `*_ref` del package, más los manifiestos de imágenes). Lista vacía =
+    se puede eliminar sin romper referencias."""
+    from motor_investigacion.poi_package import imagenes as imagenes_package
+
+    paquete = adaptador_poi.leer_poi_package(poi_dir) or {}
+    encontradas = []
+    for coleccion, objetos in paquete.items():
+        if not isinstance(objetos, list):
+            continue
+        for objeto in objetos:
+            if not isinstance(objeto, dict) or objeto.get("codigo") == codigo:
+                continue
+            for clave, valor in objeto.items():
+                if clave.endswith("_ref") and (valor == codigo or (isinstance(valor, list) and codigo in valor)):
+                    encontradas.append(f"{coleccion}: {objeto.get('codigo') or '(sin código)'} ({clave})")
+    # Imágenes del manifiesto todavía no sincronizadas al package.
+    ya_vistas = {i.get("codigo") for i in paquete.get("imagenes") or [] if isinstance(i, dict)}
+    for entrada in imagenes_package.leer_entradas_crudas(Path(poi_dir)):
+        if entrada.get("entidad_ref") == codigo and (not entrada.get("codigo") or entrada["codigo"] not in ya_vistas):
+            encontradas.append(f"imagenes.json: {entrada.get('codigo') or entrada.get('archivo_local')} (entidad_ref)")
+    return encontradas
+
+
+def eliminar_entidad(poi_dir: Path, coleccion: str, codigo: str) -> None:
+    """Elimina una entidad creada o investigada SOLO si nada la
+    referencia (nunca en cascada). No afecta a UBIGUIA si el POI ya fue
+    importado: la importación es aditiva."""
+    if coleccion not in CAMPOS_EDITABLES_POR_COLECCION:
+        raise ErrorEdicionManual(f"'{coleccion}' no admite eliminación desde el Editor.")
+    paquete = adaptador_poi.leer_poi_package(poi_dir)
+    if paquete is None:
+        raise ErrorEdicionManual(f"'{poi_dir}' no tiene poi_package.json todavía.")
+    if not any(o.get("codigo") == codigo for o in paquete.get(coleccion, [])):
+        raise ErrorEdicionManual(f"No existe '{codigo}' en '{coleccion}'.")
+    dependientes = referencias_a(poi_dir, codigo)
+    if dependientes:
+        raise ErrorEdicionManual(
+            "No se elimina: otras partes del POI la referencian (no hay eliminación en cascada):\n- "
+            + "\n- ".join(dependientes)
+        )
+    paquete_antes = copy.deepcopy(paquete)
+    paquete[coleccion] = [o for o in paquete[coleccion] if o.get("codigo") != codigo]
+    _verificar_sin_errores_nuevos(paquete_antes, paquete)
+    adaptador_poi.escribir_poi_package(poi_dir, paquete)

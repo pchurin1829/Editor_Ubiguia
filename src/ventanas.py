@@ -131,7 +131,9 @@ def preparar_ventana(win, padre=None, ancho=None, alto=None, *, minimo=(320, 160
     if minimo:
         win.minsize(min(minimo[0], w), min(minimo[1], h))
     win.resizable(redimensionable, redimensionable)
-    if padre is not None:
+    # Solo los diálogos modales quedan "pegados" encima de su ventana
+    # padre; las ventanas de trabajo no modales no deben taparla.
+    if modal and padre is not None:
         try:
             win.transient(padre.winfo_toplevel())
         except tk.TclError:
@@ -223,13 +225,25 @@ def ajustar_texto_al_ancho(contenedor, etiquetas, margen=24) -> None:
 
 def ubicar_separador(paned, win, proporcion=0.42) -> None:
     """Posición inicial del separador de un PanedWindow horizontal."""
-    def _ubicar():
+    # Se ubica la primera vez que el propio panel tiene ancho real (una
+    # pestaña todavía no visible mide 1 px: ubicarlo antes dejaba el
+    # panel izquierdo colapsado en 0).
+    estado = {"hecho": False}
+
+    def _ubicar(ancho):
         try:
-            paned.sashpos(0, int(win.winfo_width() * proporcion))
+            paned.sashpos(0, max(160, int(ancho * proporcion)))
         except tk.TclError:
             pass
-    identificador = win.after(80, _ubicar)
-    paned.bind("<Destroy>", lambda _e: _cancelar(win, identificador), add="+")
+
+    def _al_configurar(event):
+        if estado["hecho"] or event.width <= 1:
+            return
+        estado["hecho"] = True
+        identificador = paned.after_idle(lambda: _ubicar(event.width))
+        paned.bind("<Destroy>", lambda _e: _cancelar(paned, identificador), add="+")
+
+    paned.bind("<Configure>", _al_configurar, add="+")
 
 
 def _cancelar(win, identificador) -> None:
