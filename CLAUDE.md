@@ -113,6 +113,17 @@ El orden oficial de producción es:
 
 ---
 
+# Pruebas automatizadas y APIs pagas
+
+- Las pruebas ordinarias (`tests/`) nunca consumen APIs pagas: usan proveedores simulados o mocks, con cualquier valor de `USAR_PROVEEDOR_REAL`.
+- `src/motor_investigacion/proteccion_api_real.py` lo garantiza: dentro de `unittest`/`pytest`, `crear_proveedor*()` devuelve el simulado y se bloquea la construcción del cliente real del SDK de Anthropic.
+- `USAR_PROVEEDOR_REAL` es configuración operativa del usuario: no modificarla ni commitearla.
+- Las pruebas contra APIs reales van fuera de `tests/` y solo se ejecutan con autorización explícita del usuario y `UBIGUIA_PERMITIR_API_REAL=1` puesto solo para esa corrida. Nunca setear esa variable de forma persistente.
+- Antes de ejecutar cualquier prueba que pueda llamar a un servicio externo pago, confirmar con el usuario. Como resguardo adicional, ejecutar las pruebas con `ANTHROPIC_API_KEY` falsa en el proceso.
+- No usar ni mostrar credenciales.
+
+---
+
 # Documentación
 
 El proyecto utiliza únicamente estos documentos como referencia permanente:

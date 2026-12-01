@@ -60,7 +60,7 @@ from pathlib import Path
 import anthropic
 from dotenv import load_dotenv
 
-from motor_investigacion import costos
+from motor_investigacion import costos, proteccion_api_real
 from motor_investigacion.entidad import (
     NIVELES_CONFIANZA_VALIDOS,
     RESULTADO_ERROR,
@@ -437,6 +437,11 @@ class ProveedorInvestigacionAnthropic(ProveedorInvestigacion):
                 "No se encontró la variable de entorno ANTHROPIC_API_KEY. "
                 "Configurala antes de usar el proveedor de Anthropic."
             )
+        # Barrera contra consumo accidental en pruebas automatizadas: solo
+        # se rechaza el cliente REAL del SDK (una clase); un cliente
+        # mockeado por la prueba (no es una clase) sigue funcionando.
+        if isinstance(anthropic.Anthropic, type) and proteccion_api_real.api_real_bloqueada():
+            raise ErrorProveedorAnthropic(proteccion_api_real.MENSAJE_BLOQUEO)
         # max_retries=0: el Paso 5A controla el costo de la primera
         # validación real limitándola a una única solicitud lógica, sin
         # los reintentos automáticos que el SDK aplica por defecto.

@@ -285,16 +285,19 @@ class PruebasCargaEnvLocal(unittest.TestCase):
 
 
 class PruebasCrearProveedor(unittest.TestCase):
-    def test_valor_por_defecto_de_la_constante_es_false(self):
-        self.assertFalse(proveedor_activo.USAR_PROVEEDOR_REAL)
+    # El valor operativo de USAR_PROVEEDOR_REAL no se verifica acá: las
+    # pruebas ordinarias deben pasar con cualquier valor (ver
+    # test_proteccion_api_real.py).
 
     def test_por_defecto_devuelve_el_proveedor_simulado(self):
         with mock.patch.object(proveedor_activo, "USAR_PROVEEDOR_REAL", False):
             proveedor = proveedor_activo.crear_proveedor()
         self.assertIsInstance(proveedor, ProveedorInvestigacionSimulado)
 
-    def test_con_la_constante_en_true_devuelve_el_proveedor_anthropic(self):
-        with mock.patch.object(proveedor_activo, "USAR_PROVEEDOR_REAL", True):
+    def test_con_la_constante_en_true_y_autorizacion_devuelve_el_proveedor_anthropic(self):
+        # Solo instancia el proveedor: no crea cliente ni llama a la API.
+        with mock.patch.object(proveedor_activo, "USAR_PROVEEDOR_REAL", True), \
+                mock.patch.dict(os.environ, {"UBIGUIA_PERMITIR_API_REAL": "1"}):
             proveedor = proveedor_activo.crear_proveedor()
         self.assertIsInstance(proveedor, ProveedorInvestigacionAnthropic)
 
@@ -368,7 +371,7 @@ class PruebasProveedorAnthropicUsaSistemaDePrompts(unittest.TestCase):
         with mock.patch(
             "motor_investigacion.proveedor_anthropic.cargar_prompt",
             side_effect=PromptNoEncontradoError("no se encontró PROMPT_MAESTRO_INVESTIGACION_v1.0.md"),
-        ):
+        ), mock.patch("motor_investigacion.proveedor_anthropic.anthropic.Anthropic"):
             with self.assertRaises(ErrorProveedorAnthropic) as ctx:
                 ProveedorInvestigacionAnthropic().investigar_entidad(_contexto_de_prueba())
         self.assertNotIsInstance(ctx.exception, PromptNoEncontradoError)
