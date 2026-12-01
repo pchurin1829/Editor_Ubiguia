@@ -150,6 +150,24 @@ def preparar_ventana(win, padre=None, ancho=None, alto=None, *, minimo=(320, 160
     return win
 
 
+def reajustar_al_contenido(win, padre=None) -> None:
+    """Recalcula el tamaño de una ventana ya visible cuando su contenido
+    creció (p. ej. apareció un mensaje de error) y la vuelve a centrar
+    sobre su padre dentro del área visible. Nunca la achica por debajo
+    de su tamaño actual."""
+    try:
+        win.update_idletasks()
+        ancho = max(win.winfo_width(), win.winfo_reqwidth())
+        alto = max(win.winfo_height(), win.winfo_reqheight())
+        rect = _rect_padre(padre)
+        area = area_trabajo(padre if rect else win, *((rect[0] + rect[2] // 2, rect[1] + rect[3] // 2) if rect
+                                                    else (win.winfo_rootx(), win.winfo_rooty())))
+        w, h, x, y = calcular_geometria(area, rect, ancho, alto)
+        win.geometry(f"{w}x{h}+{x}+{y}")
+    except tk.TclError:
+        pass
+
+
 def _ajustar_al_mostrar(event):
     win = event.widget
     if not isinstance(win, tk.Toplevel) or getattr(win, "_ubiguia_ajustada", False):

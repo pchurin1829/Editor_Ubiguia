@@ -1,4 +1,5 @@
 from datetime import datetime
+import logging
 import importlib.util
 from pathlib import Path
 import threading
@@ -20,6 +21,8 @@ from motor_investigacion.poi_package.validador import NIVEL_ERROR, validar_poi_p
 import ui_audios
 import ui_imagenes
 import ventanas
+
+registro = logging.getLogger("editor_ubiguia")
 
 
 def cargar_exportador_entrega():
@@ -418,7 +421,10 @@ class EditorUBIGUIA(tk.Tk):
                     return
                 cargados["listo"] = True
                 if "error" in resultado:
-                    estado_var.set(f"No se pudo consultar UBIGUIA: {resultado['error']}")
+                    registro.warning("POI padre: no se pudo consultar POIs en UBIGUIA: %s", resultado["error"])
+                    estado_var.set("UBIGUIA no está disponible." + (
+                        " Se conserva el código de POI padre previamente asignado." if codigo_var.get() else ""))
+                    ventanas.reajustar_al_contenido(win, self)
                     return
                 pois_por_nombre.clear()
                 for p in resultado["pois"]:
@@ -464,8 +470,8 @@ class EditorUBIGUIA(tk.Tk):
             result["value"] = None
             win.destroy()
 
-        btns = ttk.Frame(frame)
-        btns.grid(row=6, column=0, columnspan=2, pady=(12, 0))
+        btns = ttk.Frame(win)
+        btns.pack(side="bottom", pady=(0, 12), before=frame)
         ttk.Button(btns, text="OK", command=on_ok).pack(side="left", padx=4)
         ttk.Button(btns, text="Cancelar", command=on_cancel).pack(side="left", padx=4)
 
@@ -549,7 +555,15 @@ class EditorUBIGUIA(tk.Tk):
                     win.after(150, verificar)
                     return
                 if "error" in resultado:
-                    estado_var.set(f"No se pudo consultar UBIGUIA: {resultado['error']}")
+                    # Detalle técnico solo al registro; al usuario, un mensaje comprensible.
+                    registro.warning("Ubicación: no se pudo consultar destinos en UBIGUIA: %s", resultado["error"])
+                    if destino_var.get():
+                        combo.set(destino_var.get())
+                        estado_var.set("UBIGUIA no está disponible. Se conserva el destino previamente asignado.")
+                    else:
+                        estado_var.set("UBIGUIA no está disponible. Podés guardar las coordenadas; el destino "
+                                       "se elige cuando UBIGUIA esté disponible.")
+                    ventanas.reajustar_al_contenido(win, self)
                     return
                 destinos_por_nombre.clear()
                 for c in resultado["ciudades"]:
@@ -561,6 +575,7 @@ class EditorUBIGUIA(tk.Tk):
                     if codigo == destino_var.get():
                         combo.set(nombre)
                         break
+                ventanas.reajustar_al_contenido(win, self)
 
             win.after(150, verificar)
 
@@ -594,8 +609,9 @@ class EditorUBIGUIA(tk.Tk):
             result["value"] = None
             win.destroy()
 
-        btns = ttk.Frame(frame)
-        btns.grid(row=6, column=0, columnspan=2, pady=(12, 0))
+        # Botones anclados al pie: un mensaje largo nunca los desplaza fuera.
+        btns = ttk.Frame(win)
+        btns.pack(side="bottom", pady=(0, 12), before=frame)
         ttk.Button(btns, text="Sin destino", command=_limpiar_destino).pack(side="left", padx=4)
         ttk.Button(btns, text="OK", command=on_ok).pack(side="left", padx=4)
         ttk.Button(btns, text="Cancelar", command=on_cancel).pack(side="left", padx=4)
