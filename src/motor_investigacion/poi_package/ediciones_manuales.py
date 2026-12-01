@@ -21,12 +21,13 @@ D2 (sección D2 del plan de cierre) extiende el mismo criterio a
 `listar_entidades_editables()`/`aplicar_edicion_entidad()`: nunca
 `codigo` ni ningún `*_ref`, solo un allowlist chico de campos de texto/
 booleanos por colección."""
+import copy
 import json
 from pathlib import Path
 
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
 from motor_investigacion.estados import escribir_archivo_atomico
-from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
+from motor_investigacion.poi_package.validador import NIVEL_ERROR, validar_poi_package
 
 ARCHIVO_AVISOS = "avisos_edicion.json"
 
@@ -48,8 +49,31 @@ CAMPOS_EDITABLES_POR_COLECCION = {
 
 class ErrorEdicionManual(ValueError):
     """La edición solicitada no se puede aplicar (contenido
-    inexistente, o el package resultante queda con un error
-    estructural real) -- nunca se escribe nada parcial."""
+    inexistente, o la edición introduce un error estructural nuevo)
+    -- nunca se escribe nada parcial."""
+
+
+def _clave_problema(p) -> tuple:
+    return (p.nivel, p.coleccion, p.codigo, p.campo, p.mensaje)
+
+
+def _verificar_sin_errores_nuevos(paquete_antes: dict, paquete_despues: dict) -> list[str]:
+    """Validación incremental de una edición manual local.
+
+    Rechaza la edición solo si introduce ERRORES que el package no
+    tenía antes (estructura/referencias). Los errores preexistentes y
+    ajenos a la edición (p. ej. audio sin URL servible o imagen sin
+    REMOTE_URL de un POI todavía no publicable) no bloquean el guardado
+    local: se devuelven como pendientes para mostrarlos. La validación
+    estricta de exportación/importación/publicación no pasa por acá y
+    sigue exigiendo un package sin errores."""
+    previos = {_clave_problema(p) for p in validar_poi_package(paquete_antes) if p.nivel == NIVEL_ERROR}
+    errores = [p for p in validar_poi_package(paquete_despues) if p.nivel == NIVEL_ERROR]
+    nuevos = [p for p in errores if _clave_problema(p) not in previos]
+    if nuevos:
+        detalle = "; ".join(str(p) for p in nuevos)
+        raise ErrorEdicionManual(f"La edición introduce errores estructurales nuevos: {detalle}")
+    return [str(p) for p in errores]
 
 
 def _ruta_avisos(poi_dir: Path) -> Path:
@@ -127,12 +151,15 @@ def aplicar_edicion_contenido(
     obligatorio en el contrato real (`PoiPackageContenido.texto`), así
     que un `texto=""` explícito se rechaza acá antes de escribir nada.
 
-    Devuelve `{"audios_afectados": [...]}` -- los `codigo` de audio
-    que pasaron a estar "posiblemente desactualizados" por este
-    cambio (solo si `texto` efectivamente cambió)."""
+    Devuelve `{"audios_afectados": [...], "errores_pendientes": [...]}`
+    -- los `codigo` de audio que pasaron a estar "posiblemente
+    desactualizados" por este cambio (solo si `texto` efectivamente
+    cambió) y los errores preexistentes que el package conserva (ver
+    `_verificar_sin_errores_nuevos`)."""
     paquete = adaptador_poi.leer_poi_package(poi_dir)
     if paquete is None:
         raise ErrorEdicionManual(f"'{poi_dir}' no tiene poi_package.json todavía.")
+    paquete_antes = copy.deepcopy(paquete)
 
     contenido = next((c for c in paquete.get("contenidos", []) if c["codigo"] == codigo_contenido), None)
     if contenido is None:
@@ -150,10 +177,7 @@ def aplicar_edicion_contenido(
         texto_cambio = texto != (contenido.get("texto") or {}).get("es", "")
         contenido["texto"] = {"es": texto}
 
-    problemas = validar_poi_package(paquete)
-    if tiene_errores(problemas):
-        detalle = "; ".join(str(p) for p in problemas if p.nivel != "ADVERTENCIA")
-        raise ErrorEdicionManual(f"La edición deja el package con errores estructurales: {detalle}")
+    errores_pendientes = _verificar_sin_errores_nuevos(paquete_antes, paquete)
 
     adaptador_poi.escribir_poi_package(poi_dir, paquete)
 
@@ -169,7 +193,7 @@ def aplicar_edicion_contenido(
             avisos["audios_posiblemente_desactualizados"] = sorted(pendientes)
             _escribir_avisos(poi_dir, avisos)
 
-    return {"audios_afectados": audios_afectados}
+    return {"audios_afectados": audios_afectados, "errores_pendientes": errores_pendientes}
 
 
 def listar_entidades_editables(poi_dir: Path, coleccion: str) -> list[dict]:
@@ -189,14 +213,17 @@ def listar_entidades_editables(poi_dir: Path, coleccion: str) -> list[dict]:
     ]
 
 
-def aplicar_edicion_entidad(poi_dir: Path, coleccion: str, codigo: str, **campos) -> None:
+def aplicar_edicion_entidad(poi_dir: Path, coleccion: str, codigo: str, **campos) -> dict:
     """Edita uno o más campos de texto/booleanos de una entidad de
     `coleccion` (`"obras"`/`"elementos"`/`"personas"`) dentro de
     `poi_package.json`. Nunca `codigo` ni ningún `*_ref` -- solo los
     campos listados en `CAMPOS_EDITABLES_POR_COLECCION[coleccion]`.
     `nombre` (presente en las tres colecciones) nunca puede quedar
     vacío; el resto de los campos sí admiten cadena vacía (son
-    opcionales en el contrato real)."""
+    opcionales en el contrato real).
+
+    Devuelve `{"errores_pendientes": [...]}` (errores preexistentes que
+    el package conserva; ver `_verificar_sin_errores_nuevos`)."""
     permitidos = CAMPOS_EDITABLES_POR_COLECCION.get(coleccion)
     if permitidos is None:
         raise ErrorEdicionManual(f"'{coleccion}' no es una colección editable en este bloque.")
@@ -215,11 +242,10 @@ def aplicar_edicion_entidad(poi_dir: Path, coleccion: str, codigo: str, **campos
     if "nombre" in campos and not (campos["nombre"] or "").strip():
         raise ErrorEdicionManual("'nombre' no puede quedar vacío.")
 
+    paquete_antes = copy.deepcopy(paquete)
     objeto.update(campos)
 
-    problemas = validar_poi_package(paquete)
-    if tiene_errores(problemas):
-        detalle = "; ".join(str(p) for p in problemas if p.nivel != "ADVERTENCIA")
-        raise ErrorEdicionManual(f"La edición deja el package con errores estructurales: {detalle}")
+    errores_pendientes = _verificar_sin_errores_nuevos(paquete_antes, paquete)
 
     adaptador_poi.escribir_poi_package(poi_dir, paquete)
+    return {"errores_pendientes": errores_pendientes}

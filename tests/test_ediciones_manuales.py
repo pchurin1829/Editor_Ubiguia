@@ -124,22 +124,121 @@ class PruebasAplicarEdicionContenido(_Base):
         for clave in ("poi", "obras", "elementos", "personas", "fuentes", "audios", "afirmaciones"):
             self.assertEqual(antes[clave], despues[clave])
 
-    def test_error_estructural_preexistente_bloquea_la_edicion(self):
-        """Si el package YA tenía un error estructural real antes de
-        esta edición, la edición no lo esconde -- el safety-net de
-        `validar_poi_package()` sigue corriendo sobre el package
-        completo, no solo sobre el contenido tocado."""
-        paquete = _paquete_base()
-        paquete["imagenes"] = [{
-            "codigo": "img-rota", "entidad_ref": "poi-test",
-            "asset": {"kind": "LOCAL_UPLOAD", "url": "", "asset_ref": "x"},
-            "descripcion": {"es": ""}, "alt": {"es": ""}, "autor": "", "derechos": "",
-            "fuente_ref": "", "orden": 1,
-        }]
+
+def _paquete_con_errores_multimedia() -> dict:
+    """Package con los dos errores preexistentes del POI de prueba
+    visual: imagen sin REMOTE_URL y audio sin URL servible."""
+    paquete = _paquete_base()
+    paquete["obras"] = [{"codigo": "obra-1", "nombre": "Obra original"}]
+    paquete["imagenes"] = [{
+        "codigo": "img-rota", "entidad_ref": "poi-test",
+        "asset": {"kind": "REMOTE_URL", "url": ""},
+        "descripcion": {"es": "x"}, "alt": {"es": "x"}, "autor": "a", "derechos": "d",
+        "fuente_ref": None, "orden": 1,
+    }]
+    paquete["audios"][0]["archivo"] = "ESPAÑOL/audio-local.mp3"
+    return paquete
+
+
+class PruebasErroresPreexistentes(_Base):
+    """Corrección: una edición local válida no debe quedar bloqueada
+    por errores preexistentes ajenos (multimedia sin URL); sí debe
+    rechazarse si introduce errores nuevos."""
+
+    def _errores(self, paquete):
+        from motor_investigacion.poi_package.validador import NIVEL_ERROR, validar_poi_package
+        return [p for p in validar_poi_package(paquete) if p.nivel == NIVEL_ERROR]
+
+    def test_fixture_tiene_errores_multimedia_preexistentes(self):
+        errores = self._errores(_paquete_con_errores_multimedia())
+        colecciones = {p.coleccion for p in errores}
+        self.assertIn("imagenes", colecciones)
+        self.assertIn("audios", colecciones)
+
+    def test_guarda_texto_persiste_y_marca_audio_pendiente(self):
         with tempfile.TemporaryDirectory() as tmp:
-            poi_dir = self._poi_con_package(tmp, paquete)
-            with self.assertRaises(em.ErrorEdicionManual):
-                em.aplicar_edicion_contenido(poi_dir, "cont-principal", texto="Nuevo texto.")
+            poi_dir = self._poi_con_package(tmp, _paquete_con_errores_multimedia())
+            resultado = em.aplicar_edicion_contenido(poi_dir, "cont-saber-mas", texto="Texto editado localmente.")
+            paquete = adaptador_poi.leer_poi_package(poi_dir)
+            avisos = em.audios_posiblemente_desactualizados(poi_dir)
+
+        contenido = next(c for c in paquete["contenidos"] if c["codigo"] == "cont-saber-mas")
+        self.assertEqual(contenido["texto"], {"es": "Texto editado localmente."})
+        self.assertEqual(resultado["audios_afectados"], ["audio-saber-mas-es"])
+        self.assertEqual(avisos, ["audio-saber-mas-es"])
+        self.assertEqual(len(resultado["errores_pendientes"]), len(self._errores(paquete)))
+        self.assertTrue(resultado["errores_pendientes"])
+
+    def test_errores_multimedia_siguen_en_validacion_integral(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            poi_dir = self._poi_con_package(tmp, _paquete_con_errores_multimedia())
+            em.aplicar_edicion_contenido(poi_dir, "cont-principal", texto="Otro texto.")
+            paquete = adaptador_poi.leer_poi_package(poi_dir)
+        colecciones = {p.coleccion for p in self._errores(paquete)}
+        self.assertIn("imagenes", colecciones)
+        self.assertIn("audios", colecciones)
+        # Nunca se inventa una URL.
+        self.assertEqual(paquete["imagenes"][0]["asset"]["url"], "")
+        self.assertEqual(paquete["audios"][0]["archivo"], "ESPAÑOL/audio-local.mp3")
+
+    def test_edicion_entidad_con_errores_preexistentes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            poi_dir = self._poi_con_package(tmp, _paquete_con_errores_multimedia())
+            resultado = em.aplicar_edicion_entidad(poi_dir, "obras", "obra-1", nombre="Obra renombrada")
+            paquete = adaptador_poi.leer_poi_package(poi_dir)
+        self.assertEqual(paquete["obras"][0]["nombre"], "Obra renombrada")
+        self.assertTrue(resultado["errores_pendientes"])
+
+    def _validador_que_agrega_error_tras_editar(self, campo_editado):
+        """Simula una edición que introduce un error estructural nuevo:
+        el validador real, más un ERROR extra si el package ya contiene
+        el valor editado."""
+        from unittest import mock
+        from motor_investigacion.poi_package.validador import (
+            NIVEL_ERROR, ProblemaPaquete, validar_poi_package,
+        )
+
+        def falso(paquete, *a, **k):
+            problemas = validar_poi_package(paquete, *a, **k)
+            if campo_editado in json.dumps(paquete, ensure_ascii=False):
+                problemas.append(ProblemaPaquete(NIVEL_ERROR, "contenidos", "x", "entidad_ref", "referencia rota."))
+            return problemas
+
+        return mock.patch.object(em, "validar_poi_package", side_effect=falso)
+
+    def test_rechaza_contenido_que_introduce_error_nuevo_sin_escribir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            poi_dir = self._poi_con_package(tmp, _paquete_con_errores_multimedia())
+            antes = adaptador_poi.leer_poi_package(poi_dir)
+            with self._validador_que_agrega_error_tras_editar("VALOR-ROTO"):
+                with self.assertRaises(em.ErrorEdicionManual) as ctx:
+                    em.aplicar_edicion_contenido(poi_dir, "cont-principal", texto="VALOR-ROTO")
+            despues = adaptador_poi.leer_poi_package(poi_dir)
+            avisos = em.audios_posiblemente_desactualizados(poi_dir)
+        self.assertIn("referencia rota", str(ctx.exception))
+        self.assertNotIn("imagenes", str(ctx.exception))  # solo informa lo nuevo
+        self.assertEqual(antes, despues)
+        self.assertEqual(avisos, [])
+
+    def test_rechaza_entidad_que_introduce_error_nuevo_sin_escribir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            poi_dir = self._poi_con_package(tmp, _paquete_con_errores_multimedia())
+            antes = adaptador_poi.leer_poi_package(poi_dir)
+            with self._validador_que_agrega_error_tras_editar("NOMBRE-ROTO"):
+                with self.assertRaises(em.ErrorEdicionManual):
+                    em.aplicar_edicion_entidad(poi_dir, "obras", "obra-1", nombre="NOMBRE-ROTO")
+            despues = adaptador_poi.leer_poi_package(poi_dir)
+        self.assertEqual(antes, despues)
+
+    def test_exportacion_sigue_bloqueada_por_errores(self):
+        """Las operaciones finales no usan la validación incremental:
+        el package editado sigue teniendo errores bloqueantes."""
+        from motor_investigacion.poi_package.validador import tiene_errores, validar_poi_package
+        with tempfile.TemporaryDirectory() as tmp:
+            poi_dir = self._poi_con_package(tmp, _paquete_con_errores_multimedia())
+            em.aplicar_edicion_contenido(poi_dir, "cont-principal", texto="Texto.")
+            paquete = adaptador_poi.leer_poi_package(poi_dir)
+        self.assertTrue(tiene_errores(validar_poi_package(paquete)))
 
 
 class PruebasAvisosAudio(_Base):

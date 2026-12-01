@@ -907,6 +907,21 @@ def _agregar_pestana_validacion(notebook, poi_dir):
     return tabla
 
 
+def _texto_errores_pendientes(errores: list[str]) -> str:
+    """Aviso de errores preexistentes que el package conserva tras una
+    edición manual local (no bloquean el guardado, sí la exportación/
+    importación/publicación)."""
+    if not errores:
+        return ""
+    lineas = "\n".join(f"- {e}" for e in errores[:5])
+    resto = f"\n(y {len(errores) - 5} más)" if len(errores) > 5 else ""
+    return (
+        f"\n\nEl POI conserva {len(errores)} error(es) pendiente(s), ajenos a esta edición "
+        "(no bloquean el guardado local, sí la exportación/importación/publicación):\n"
+        f"{lineas}{resto}\nVer pestaña 'Validación'."
+    )
+
+
 def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
     """Bloque D del cierre de producción (sección 1.2/D1 del plan de
     cierre): edición manual de `titulo`/`texto` de los `CONTENIDO`
@@ -1036,13 +1051,17 @@ def _agregar_pestana_editar_contenido(notebook, poi_dir, ventana):
         _refrescar_texto_poi_package(ventana.texto_poi_package, poi_dir)
         _refrescar_tabla_validacion(ventana.tabla_validacion, poi_dir)
 
+        pendientes = _texto_errores_pendientes(resultado.get("errores_pendientes", []))
         if resultado["audios_afectados"]:
             messagebox.showwarning(
                 "Guardado -- revisar audio",
                 "Cambios guardados. El texto cambió y tiene audio asociado "
                 f"({', '.join(resultado['audios_afectados'])}): puede haber quedado desactualizado. "
-                "No se borró ni se regeneró ningún archivo -- revisá si hace falta regrabarlo.",
+                "No se borró ni se regeneró ningún archivo -- revisá si hace falta regrabarlo."
+                + pendientes,
             )
+        elif pendientes:
+            messagebox.showwarning("Guardado -- errores pendientes", "Cambios guardados correctamente." + pendientes)
         else:
             messagebox.showinfo("Listo", "Cambios guardados correctamente.")
 
@@ -1224,7 +1243,9 @@ def _agregar_pestana_editar_entidades(notebook, poi_dir, ventana):
             campos["nombre_alternativo"] = alternativo_var.get()
             campos["resumen_identificacion"] = resumen_widget.get("1.0", "end-1c")
         try:
-            ediciones_manuales.aplicar_edicion_entidad(poi_dir, coleccion_var.get(), estado["codigo_actual"], **campos)
+            resultado = ediciones_manuales.aplicar_edicion_entidad(
+                poi_dir, coleccion_var.get(), estado["codigo_actual"], **campos,
+            )
         except ediciones_manuales.ErrorEdicionManual as exc:
             messagebox.showerror("Error", str(exc))
             return
@@ -1232,7 +1253,11 @@ def _agregar_pestana_editar_entidades(notebook, poi_dir, ventana):
         _refrescar_lista(seleccionar_codigo=estado["codigo_actual"])
         _refrescar_texto_poi_package(ventana.texto_poi_package, poi_dir)
         _refrescar_tabla_validacion(ventana.tabla_validacion, poi_dir)
-        messagebox.showinfo("Listo", "Cambios guardados correctamente.")
+        pendientes = _texto_errores_pendientes((resultado or {}).get("errores_pendientes", []))
+        if pendientes:
+            messagebox.showwarning("Guardado -- errores pendientes", "Cambios guardados correctamente." + pendientes)
+        else:
+            messagebox.showinfo("Listo", "Cambios guardados correctamente.")
 
     ttk.Button(derecha, text="Guardar cambios", command=guardar).pack(anchor="w", pady=(12, 0))
 

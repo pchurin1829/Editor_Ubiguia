@@ -316,6 +316,12 @@ hallazgos reales). Resumen:
   nombre/observable/alternativo/resumen de obras-elementos-personas).
   Dos pestañas nuevas en la ventana de revisión: "Editar contenido",
   "Editar entidades".
+  *Corrección (pruebas visuales, 2026-11-30):* el guardado usa
+  validación incremental -- solo rechaza errores **nuevos** que
+  introduzca la edición; los errores preexistentes ajenos (audio sin
+  URL servible, imagen sin REMOTE_URL) ya no bloquean el guardado
+  local y se muestran como pendientes. Exportación/importación/
+  publicación mantienen la validación estricta completa.
 - **Bloque E** -- verificación real de los 4 bloques juntos contra un
   backend aislado real (`127.0.0.1:8001`, base
   `ubiguia_editor_integracion_test`, nueva e independiente de la de
