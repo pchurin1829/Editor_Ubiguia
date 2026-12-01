@@ -1,0 +1,44 @@
+{
+  "si": {
+    "selector": "pt",
+    "formulario": {
+      "titulo": "",
+      "texto": ""
+    },
+    "json_titulo": {
+      "en": "titulo ingles"
+    },
+    "json_texto": {
+      "es": "Antes de que existiera La Plata, ya existía este bosque. Todo empezó c",
+      "en": "Before La Plata existed, this forest was already here. TEST SIN GUARDA"
+    }
+  },
+  "no": {
+    "selector": "pt",
+    "formulario": {
+      "titulo": "",
+      "texto": ""
+    },
+    "json_titulo": {
+      "en": "titulo ingles"
+    },
+    "json_texto": {
+      "es": "Antes de que existiera La Plata, ya existía este bosque. Todo empezó c",
+      "en": "Before La Plata existed, this forest was already here."
+    }
+  },
+  "cancelar": {
+    "selector": "en",
+    "formulario": {
+      "titulo": "titulo ingles",
+      "texto": "Before La Plata existed, this forest was already here. TEST SIN GUARDA"
+    },
+    "json_titulo": {
+      "en": "titulo ingles"
+    },
+    "json_texto": {
+      "es": "Antes de que existiera La Plata, ya existía este bosque. Todo empezó c",
+      "en": "Before La Plata existed, this forest was already here."
+    }
+  }
+}

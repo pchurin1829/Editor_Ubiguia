@@ -1,5 +1,31 @@
 # Guía de pruebas visuales — Cierre de producción POI v1.0
 
+## Segundo ciclo (2026-12-01) — repetir primero
+
+Detalle en `Docs/INFORME_SEGUNDO_CICLO_VISUAL_20261201.md`. Usar
+`04-Paseo del Bosque (copia limpia idiomas)` (la `03` conserva la
+evidencia del defecto de idiomas: no usarla para estas pruebas).
+
+1. **Idiomas con cambios pendientes.** "Revisar investigación" →
+   "Editar contenido" → contenido Principal → Inglés: escribir título y
+   texto, "Guardar cambios". Pasar a Español y volver a Inglés (deben
+   estar). Agregar "TEST SIN GUARDAR" y pulsar Portugués:
+   - **Cancelar**: queda en Inglés con el texto agregado.
+   - Repetir con **No**: pasa a Portugués vacío; al volver a Inglés, el
+     texto NO tiene "TEST SIN GUARDAR".
+   - Repetir con **Sí**: pasa a Portugués vacío; Inglés sí lo tiene.
+   - Comprobar en la pestaña POI_PACKAGE que nunca aparece texto en
+     `"pt"` que no hayas escrito en Portugués.
+   - Mismo criterio al cambiar de contenido en la lista con cambios
+     pendientes (Cancelar conserva lo escrito).
+2. **Ubicación sin UBIGUIA** (backend detenido, estado actual): botón
+   "Ubicación": se ven Latitud/Longitud, el destino asignado, el mensaje
+   «UBIGUIA no está disponible. Se conserva el destino previamente
+   asignado.» y los botones Sin destino / OK / Cancelar. Cambiar la
+   latitud y OK: se guarda sin perder el destino.
+3. **Creación de una nueva obra** (quedó iniciada): "Editar entidades" →
+   Obras → "Nueva entidad…".
+
 ## Cierre visual (2026-11-30) — aceptación de lo nuevo
 
 Solo lo nuevo de esta sesión; lo ya aprobado (VIS-07, imágenes básicas)

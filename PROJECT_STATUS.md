@@ -388,6 +388,19 @@ Detalle completo: `Docs/INFORME_CIERRE_VISUAL_EDITOR_POI_V1.md`.
   servidos con SHA-256 idéntico.
 - Regresión final: **515 pruebas, 0 fallos**.
 
+## Segundo ciclo de correcciones visuales (2026-12-01)
+
+Detalle: `Docs/INFORME_SEGUNDO_CICLO_VISUAL_20261201.md`.
+
+- **Escritura cruzada entre idiomas** (confirmada en el JSON: inglés
+  guardado en `titulo.pt`/`texto.pt`): el guardado usaba el idioma ya
+  seleccionado en el radiobutton en vez del cargado. Corregido; Cancelar
+  al cambiar de contenido/entidad ya no descarta lo escrito.
+- **Ventana Ubicación** sin botones visibles con UBIGUIA detenido:
+  corregida (botones fijos, mensaje comprensible, destino conservado).
+- Pruebas relacionadas: 137 + nuevas específicas, 0 fallos; sin
+  llamadas reales a proveedores.
+
 ---
 
 # Etapa Actual
@@ -402,8 +415,10 @@ FASE 3 — Motor de Investigación
 
 ## Editor
 
-- Pruebas de aceptación manual del cierre visual POI v1.0
-  (`Docs/GUIA_PRUEBAS_VISUALES_POI_V1.md`, sección "Cierre visual").
+- Pruebas de aceptación manual del segundo ciclo (idiomas, Ubicación,
+  creación de obra) y del cierre visual POI v1.0
+  (`Docs/GUIA_PRUEBAS_VISUALES_POI_V1.md`, secciones "Segundo ciclo" y
+  "Cierre visual").
 - Validar manualmente el modal de Categoría.
 - Hosting de imágenes: UBIGUIA solo admite imágenes por URL remota; las
   imágenes locales no son publicables hasta tener una URL real
