@@ -102,6 +102,13 @@ class PruebasSincronizacion(_Base):
         self.assertNotIn("geodata", poi)
         self.assertNotIn("destino_ref", poi)
 
+    def test_imagen_sin_fuente_se_exporta_con_fuente_ref_null(self):
+        """Contrato real de UBIGUIA: `fuente_ref: Optional[str] = None`;
+        un "" se resuelve como código y la importación falla."""
+        self._manifiestos()
+        multimedia.sincronizar_multimedia(self.poi)
+        self.assertIsNone(adaptador_poi.leer_poi_package(self.poi)["imagenes"][0]["fuente_ref"])
+
     def test_sin_package_lanza_error(self):
         vacio = self.tmp / "VACIO"
         vacio.mkdir()

@@ -69,7 +69,10 @@ def _normalizar_entrada(crudo: dict, indice: int) -> dict:
         "alt": {"es": str(crudo.get("alt") or "")},
         "autor": str(crudo.get("autor") or "").strip(),
         "derechos": str(crudo.get("derechos") or "").strip(),
-        "fuente_ref": str(crudo.get("fuente_ref") or "").strip(),
+        # Sin fuente = null: en el contrato real de UBIGUIA es
+        # `Optional[str] = None` y solo se ignora si es None (un "" se
+        # busca como código y la importación falla: UNKNOWN_REFERENCE).
+        "fuente_ref": str(crudo.get("fuente_ref") or "").strip() or None,
         "orden": crudo.get("orden", indice + 1),
     }
     return entrada
