@@ -14,7 +14,7 @@ from pathlib import Path
 
 from content_status import has_real_text
 from motor_investigacion.entidades.poi import adaptador as adaptador_poi
-from motor_investigacion.poi_package import ediciones_manuales
+from motor_investigacion.poi_package import ediciones_manuales, multimedia
 from motor_investigacion.poi_package.validador import NIVEL_ERROR, validar_poi_package
 from poi_manager import get_poi_destino_ref, get_poi_geodata
 
@@ -52,6 +52,8 @@ def resumen_estado(poi_dir: Path) -> str:
     if paquete is None:
         lineas += ["✗ POI_PACKAGE: todavía no generado", ""]
     else:
+        if not multimedia.ubicacion_sincronizada(poi_dir, paquete):
+            lineas.append("⚠ Ubicación/destino aún no reflejados en el POI_PACKAGE (se sincronizan al Validar o Exportar)")
         contenidos = paquete.get("contenidos") or []
         principales = sum(1 for c in contenidos if c.get("tipo") == "PRINCIPAL")
         por_idioma = {i: sum(1 for c in contenidos if ((c.get("texto") or {}).get(i) or "").strip()) for i in IDIOMAS}

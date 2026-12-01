@@ -215,6 +215,16 @@ class PruebasImagenes(_ConTk):
         self.assertEqual(paquete["imagenes"][0]["asset"]["url"], "https://ejemplo.org/lago.jpg")
         self.assertEqual(paquete["imagenes"][0]["entidad_ref"], "obra-1")
 
+    def test_fuente_ref_fuera_de_la_lista_se_conserva_al_guardar(self):
+        entradas = imagenes_package.leer_entradas_crudas(self.poi)
+        entradas[0]["fuente_ref"] = "fuente-existente-en-ubiguia"
+        imagenes_package.escribir_entradas(self.poi, entradas)
+        win = self._abrir()
+        win.imagenes_vars["autor"].set("Otro autor")
+        with mock.patch("tkinter.messagebox.showinfo"):
+            self.assertTrue(win.imagenes_guardar())
+        self.assertEqual(imagenes_package.leer_entradas_crudas(self.poi)[0]["fuente_ref"], "fuente-existente-en-ubiguia")
+
     def test_url_no_http_se_rechaza(self):
         win = self._abrir()
         win.imagenes_vars["url"].set("C:/fotos/lago.jpg")

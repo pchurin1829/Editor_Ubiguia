@@ -623,6 +623,10 @@ class EditorUBIGUIA(tk.Tk):
             return
         set_poi_geodata(path, valor["lat"], valor["lng"])
         set_poi_destino_ref(path, valor["destino_ref"])
+        # La ubicación también se refleja en el POI_PACKAGE (sin
+        # re-ejecutar la ETAPA 3): antes solo quedaba en poi.json.
+        if adaptador_poi.leer_poi_package(path) is not None:
+            multimedia.sincronizar_multimedia(path)
         self.update_status()
         messagebox.showinfo("Listo", "Ubicación actualizada correctamente.")
 
@@ -821,8 +825,8 @@ class EditorUBIGUIA(tk.Tk):
         if paquete is None:
             lineas += ["POI v1.0: todavía no hay poi_package.json (falta la investigación).", ""]
         else:
-            if multimedia.sincronizar_multimedia(path) != {"imagenes": None, "audios": None}:
-                paquete = adaptador_poi.leer_poi_package(path)
+            multimedia.sincronizar_multimedia(path)
+            paquete = adaptador_poi.leer_poi_package(path)
             problemas = validar_poi_package(paquete)
             errores = [p for p in problemas if p.nivel == NIVEL_ERROR]
             advertencias = [p for p in problemas if p.nivel != NIVEL_ERROR]

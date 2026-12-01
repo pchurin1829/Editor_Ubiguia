@@ -349,7 +349,10 @@ def abrir_gestor_imagenes(parent, poi_dir: Path):
         e.update({
             "entidad_ref": entidad, "descripcion": v["descripcion"].get().strip(), "alt": v["alt"].get().strip(),
             "autor": v["autor"].get().strip(), "derechos": v["derechos"].get().strip(),
-            "fuente_ref": fuente_por_etiqueta.get(v["fuente"].get(), ""), "url": url, "orden": orden,
+            # Una fuente_ref que no está en la lista (p. ej. reutilización de
+            # una fuente ya existente en UBIGUIA) se conserva tal cual: nunca
+            # se borra en silencio.
+            "fuente_ref": fuente_por_etiqueta.get(v["fuente"].get(), v["fuente"].get().strip()), "url": url, "orden": orden,
         })
         if not (e.get("codigo") or "").strip():
             e["codigo"] = codigo_nuevo(entidad, {x.get("codigo") for x in entradas})

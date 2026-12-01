@@ -85,6 +85,23 @@ class PruebasSincronizacion(_Base):
         self.assertEqual(resultado, {"imagenes": None, "audios": None})
         self.assertEqual(adaptador_poi.leer_poi_package(self.poi)["imagenes"], [])
 
+    def test_refleja_ubicacion_de_poi_json_y_la_quita_si_se_borra(self):
+        from poi_manager import set_poi_destino_ref, set_poi_geodata
+        set_poi_geodata(self.poi, -34.909722, -57.933611)
+        set_poi_destino_ref(self.poi, "destino.argentina.buenos-aires.la-plata")
+        self.assertFalse(multimedia.ubicacion_sincronizada(self.poi, adaptador_poi.leer_poi_package(self.poi)))
+        multimedia.sincronizar_multimedia(self.poi)
+        poi = adaptador_poi.leer_poi_package(self.poi)["poi"]
+        self.assertEqual(poi["geodata"], {"latitud": -34.909722, "longitud": -57.933611})
+        self.assertEqual(poi["destino_ref"], "destino.argentina.buenos-aires.la-plata")
+        self.assertTrue(multimedia.ubicacion_sincronizada(self.poi, adaptador_poi.leer_poi_package(self.poi)))
+        set_poi_geodata(self.poi, None, None)
+        set_poi_destino_ref(self.poi, "")
+        multimedia.sincronizar_multimedia(self.poi)
+        poi = adaptador_poi.leer_poi_package(self.poi)["poi"]
+        self.assertNotIn("geodata", poi)
+        self.assertNotIn("destino_ref", poi)
+
     def test_sin_package_lanza_error(self):
         vacio = self.tmp / "VACIO"
         vacio.mkdir()
