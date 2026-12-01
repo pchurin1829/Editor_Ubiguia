@@ -1,5 +1,14 @@
 # Guía de pruebas visuales — Cierre de producción POI v1.0
 
+## Etapa cerrada (2026-12-01)
+
+Etapa POI v1.0 cerrada formalmente: `Docs/ACTA_CIERRE_ETAPA_POI_V1_20261201.md`.
+Pendientes: `Docs/PENDIENTES_POST_CIERRE_POI_V1.md`. La configuración
+habitual del Editor fue restaurada (TURISMO real); para volver a usar el
+proyecto aislado de pruebas, copiar
+`C:\UBIGUIA_aislado\editor_pruebas_visuales\config.local.json.pruebas_aisladas_20261201`
+sobre `config.local.json`.
+
 ## Estado al 2026-12-01: aceptación e integración cerradas
 
 El usuario aprobó las pruebas manuales del segundo ciclo (idiomas,

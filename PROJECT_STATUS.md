@@ -425,17 +425,14 @@ FASE 3 — Motor de Investigación
 
 ## Editor
 
-- Aceptación manual del Editor y prueba final de integración: cerradas
-  el 2026-12-01 (ver informe de integración). Pendiente: aceptación
-  real en Flutter y, en UBIGUIA, proyección pública de imágenes y del
-  título del contenido PRINCIPAL.
+- **Etapa POI v1.0 cerrada formalmente el 2026-12-01: APROBADO CON
+  LIMITACIONES** (`Docs/ACTA_CIERRE_ETAPA_POI_V1_20261201.md`).
+- Pendientes priorizados (P0 imágenes, P1 consolidación, P2 mejoras
+  menores) y próxima etapa propuesta — Cementerio de Recoleta, POI
+  complejos y experiencias interactivas (no iniciada):
+  `Docs/PENDIENTES_POST_CIERRE_POI_V1.md`.
+- Próxima tarea recomendada: P0 — circuito de imágenes.
 - Validar manualmente el modal de Categoría.
-- Hosting de imágenes: UBIGUIA solo admite imágenes por URL remota; las
-  imágenes locales no son publicables hasta tener una URL real
-  (dependencia de infraestructura, no del Editor).
-- Pendientes de edición (VIS-12): fechas de acontecimientos, `tipo` de
-  catálogo de entidades existentes, relaciones y creación de
-  subelementos/historias/acontecimientos.
 - `USAR_PROVEEDOR_REAL=True` sigue sin commitear (configuración
   operativa del usuario; las pruebas ya no dependen de su valor).
 
@@ -482,7 +479,12 @@ Motor de Investigación
 
 # Última actualización
 
-Cierre funcional y visual POI v1.0 (2026-11-30): entrega importable
+Cierre formal de la etapa POI v1.0 (2026-12-01): APROBADO CON
+LIMITACIONES. Editor aceptado por el usuario; integración con el backend
+UBIGUIA aprobada en entorno aislado; aceptación en Flutter pendiente.
+Ver `Docs/ACTA_CIERRE_ETAPA_POI_V1_20261201.md`.
+
+Anterior — cierre funcional y visual POI v1.0 (2026-11-30): entrega importable
 desde la interfaz, audios POI v1.0, sincronización local → package,
 ventanas y edición por idioma, integración real aislada del Paseo del
 Bosque. Ver `Docs/INFORME_CIERRE_VISUAL_EDITOR_POI_V1.md`.
